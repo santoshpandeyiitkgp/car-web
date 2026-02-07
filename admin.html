@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800;900&display=swap" rel="stylesheet">
+
+<style>
+body {
+  font-family: 'Orbitron', sans-serif;
+  background: #050505;
+}
+.glass {
+  backdrop-filter: blur(20px);
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(0,255,255,0.25);
+}
+.neon {
+  box-shadow: 0 0 20px rgba(0,255,255,.6);
+}
+</style>
+</head>
+
+<body class="text-cyan-400 min-h-screen p-6">
+
+<h1 class="text-4xl text-center mb-8 text-white">
+  ⚙️ <span class="text-pink-500">ULTRA-FX</span> ADMIN DASHBOARD
+</h1>
+
+<!-- ADMIN LOGIN -->
+<div id="loginBox" class="max-w-md mx-auto glass neon p-6 rounded-xl">
+  <input id="adminKey" type="password" placeholder="Admin Authorization Key"
+    class="w-full p-3 bg-black/70 rounded border border-gray-700 mb-4" />
+  <button onclick="adminAuth()"
+    class="w-full bg-red-600 hover:bg-red-500 text-black py-3 rounded font-bold">
+    AUTHENTICATE
+  </button>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard" class="hidden max-w-5xl mx-auto glass neon p-6 rounded-xl">
+  <h2 class="text-2xl mb-4 text-green-400">⏳ Pending Approval Requests</h2>
+
+  <table class="w-full text-left border-collapse">
+    <thead>
+      <tr class="text-cyan-300 border-b border-cyan-500">
+        <th class="p-2">Username</th>
+        <th class="p-2">Email</th>
+        <th class="p-2">Action</th>
+      </tr>
+    </thead>
+    <tbody id="userList"></tbody>
+  </table>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getFirestore,
+  collection,
+  getDocs,
+  updateDoc,
+  doc
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* 🔥 SAME FIREBASE CONFIG */
+const firebaseConfig = {
+  apiKey: "AIzaSyB64eD2VLScOAZHFpwZXZX4FqyNSkN93qM",
+  authDomain: "carinfo-37c1e.firebaseapp.com",
+  projectId: "carinfo-37c1e",
+  storageBucket: "carinfo-37c1e.firebasestorage.app",
+  messagingSenderId: "185315171946",
+  appId: "1:185315171946:web:4d3661fd73908cfe7cb413"
+};
+
+const ADMIN_PASSWORD = "Luv123!";
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+window.adminAuth = async () => {
+  const key = document.getElementById("adminKey").value;
+  if (key !== ADMIN_PASSWORD) return alert("INVALID ADMIN KEY 🚨");
+
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+  loadUsers();
+};
+
+async function loadUsers() {
+  const list = document.getElementById("userList");
+  list.innerHTML = "";
+
+  const snap = await getDocs(collection(db, "users"));
+
+  snap.forEach(docSnap => {
+    const d = docSnap.data();
+    if (!d.approved && d.requestSent) {
+      list.innerHTML += `
+        <tr class="border-b border-gray-700">
+          <td class="p-2">${d.username}</td>
+          <td class="p-2">${d.email}</td>
+          <td class="p-2">
+            <button onclick="approveUser('${docSnap.id}')"
+              class="bg-green-500 hover:bg-green-400 text-black px-4 py-1 rounded">
+              APPROVE
+            </button>
+          </td>
+        </tr>`;
+    }
+  });
+}
+
+window.approveUser = async (uid) => {
+  await updateDoc(doc(db, "users", uid), {
+    approved: true
+  });
+
+  alert("USER APPROVED ✅");
+  loadUsers();
+};
+</script>
+
+</body>
+</html>
+

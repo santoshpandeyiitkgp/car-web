@@ -1,0 +1,1194 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="utf-8">
+  <link rel="icon" href="icon.png" type="image/png">
+  <title>Car infoHub</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="/_sdk/element_sdk.js"></script><!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&amp;family=Rajdhani:wght@300;500;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/primeicons@6.0.1/primeicons.css">
+  <style>
+    /* =========================
+   🚀 CINEMATIC INTRO
+========================= */
+#introScreen{
+  position:fixed;
+  inset:0;
+  background:#000;
+  z-index:100000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  transition:opacity 1s ease, visibility 1s ease;
+}
+
+#introScreen.hide{
+  opacity:0;
+  visibility:hidden;
+}
+
+/* BACKGROUND */
+.intro-bg{
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(circle at center, rgba(0,255,255,0.15), transparent 60%),
+    linear-gradient(180deg, #000, #020215);
+  animation:introBgPulse 3s ease-in-out infinite;
+}
+@keyframes introBgPulse{
+  0%,100%{filter:brightness(1)}
+  50%{filter:brightness(1.3)}
+}
+
+/* CORE */
+.intro-core{
+  position:relative;
+  text-align:center;
+  z-index:2;
+}
+
+/* RINGS */
+.intro-ring{
+  position:absolute;
+  inset:-120px;
+  border:2px solid rgba(0,255,255,0.4);
+  border-radius:50%;
+  animation:introSpin 6s linear infinite;
+}
+.intro-ring.delay{
+  inset:-180px;
+  border-color:rgba(255,0,255,0.4);
+  animation-direction:reverse;
+  animation-duration:8s;
+}
+@keyframes introSpin{
+  to{transform:rotate(360deg)}
+}
+
+/* TITLE */
+.intro-title{
+  font-family:'Orbitron',sans-serif;
+  font-size:5rem;
+  font-weight:900;
+  letter-spacing:6px;
+  background:linear-gradient(45deg,#00ffff,#ff00ff,#ffff00);
+  
+  -webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 40px #00ffff);
+}
+
+/* SUB */
+.intro-sub{
+  margin-top:20px;
+  font-family:'Rajdhani',sans-serif;
+  letter-spacing:4px;
+  color:#00ffff;
+  opacity:0.8;
+}
+
+/* PROGRESS BAR */
+.intro-progress{
+  margin-top:40px;
+  width:320px;
+  height:6px;
+  background:rgba(255,255,255,0.1);
+  overflow:hidden;
+  border-radius:10px;
+}
+.intro-progress span{
+  display:block;
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#00ffff,#ff00ff,#ffff00);
+  animation:introLoad 4s linear forwards;
+}
+@keyframes introLoad{
+  to{width:100%}
+}
+
+/* SKIP */
+.intro-skip{
+  position:absolute;
+  bottom:40px;
+  right:40px;
+  font-family:'Orbitron',sans-serif;
+  font-size:0.9rem;
+  opacity:0.6;
+  cursor:pointer;
+}
+.intro-skip:hover{opacity:1}
+
+body {
+  box-sizing: border-box;
+}
+
+/* ==========================
+   ⚡ HYPER NEON VARIABLES
+========================== */
+:root {
+  --neon-cyan: #00ffff;
+  --neon-pink: #ff00ff;
+  --neon-yellow: #ffff00;
+  --neon-green: #00ff00;
+  --electric-blue: #0099ff;
+  --laser-red: #ff0066;
+  --plasma-purple: #9d00ff;
+  --bg-void: #000000;
+  --bg-deep: #0a0a1a;
+  --white: #ffffff;
+  --glass: rgba(255,255,255,0.08);
+  --glow-intensity: 40px;
+}
+
+/* HYPER RESET */
+*{margin:0;padding:0;box-sizing:border-box}
+html{height:100%;}
+body{
+  font-family:'Rajdhani',sans-serif;
+  color:var(--white);
+  overflow-x:hidden;
+  background:var(--bg-void);
+  min-height:100%;
+  position:relative;
+  cursor:none;
+}
+
+/* CUSTOM CURSOR */
+#customCursor{
+  position:fixed;
+  width:20px;
+  height:20px;
+  border:2px solid var(--neon-cyan);
+  border-radius:50%;
+  pointer-events:none;
+  z-index:10000;
+  transform:translate(-50%,-50%);
+  transition:width 0.2s,height 0.2s,border-color 0.2s;
+  box-shadow:0 0 20px var(--neon-cyan),inset 0 0 10px var(--neon-cyan);
+}
+#customCursor.hover{
+  width:40px;
+  height:40px;
+  border-color:var(--neon-pink);
+  box-shadow:0 0 40px var(--neon-pink),inset 0 0 20px var(--neon-pink);
+}
+
+/* MEGA ANIMATED BACKGROUND */
+.bg-animation{
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  overflow:hidden;
+}
+.bg-layer{
+  position:absolute;
+  inset:0;
+}
+.bg-layer-1{
+  background:radial-gradient(circle at 30% 30%, rgba(0,255,255,0.15) 0%, transparent 50%),
+             radial-gradient(circle at 70% 70%, rgba(255,0,255,0.15) 0%, transparent 50%);
+  animation:float1 20s ease-in-out infinite;
+}
+.bg-layer-2{
+  background:radial-gradient(circle at 50% 50%, rgba(255,255,0,0.1) 0%, transparent 60%);
+  animation:float2 15s ease-in-out infinite reverse;
+}
+.bg-layer-3{
+  background:linear-gradient(45deg, transparent 30%, rgba(0,255,255,0.05) 50%, transparent 70%);
+  animation:scan 8s linear infinite;
+}
+@keyframes float1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(30px,30px) scale(1.1)}}
+@keyframes float2{0%,100%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(-20px,20px) rotate(180deg)}}
+@keyframes scan{0%{transform:translateY(-100%)}100%{transform:translateY(100%)}}
+
+/* PARTICLE SYSTEM */
+#particleCanvas{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:1;
+}
+
+/* ENERGY GRID */
+.energy-grid{
+  position:fixed;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(0,255,255,0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,255,255,0.1) 1px, transparent 1px);
+  background-size:50px 50px;
+  z-index:0;
+  animation:gridPulse 4s ease-in-out infinite;
+  opacity:0.3;
+}
+@keyframes gridPulse{0%,100%{opacity:0.2}50%{opacity:0.4}}
+
+/* HYPER LOADER */
+#loader{
+  position:fixed;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  background:var(--bg-void);
+  z-index:9999;
+  transition:opacity 1s,visibility 1s;
+}
+#loader.hidden{
+  opacity:0;
+  visibility:hidden;
+}
+.loader-container{
+  position:relative;
+  width:200px;
+  height:200px;
+}
+.loader-ring{
+  position:absolute;
+  inset:0;
+  border:4px solid transparent;
+  border-radius:50%;
+  animation:rotate 2s linear infinite;
+}
+.loader-ring:nth-child(1){
+  border-top-color:var(--neon-cyan);
+  animation-duration:1.5s;
+  box-shadow:0 0 30px var(--neon-cyan);
+}
+.loader-ring:nth-child(2){
+  border-right-color:var(--neon-pink);
+  animation-duration:2s;
+  animation-direction:reverse;
+  box-shadow:0 0 30px var(--neon-pink);
+}
+.loader-ring:nth-child(3){
+  border-bottom-color:var(--neon-yellow);
+  animation-duration:2.5s;
+  box-shadow:0 0 30px var(--neon-yellow);
+}
+@keyframes rotate{100%{transform:rotate(360deg)}}
+.loader-text{
+  margin-top:40px;
+  font-family:'Orbitron',sans-serif;
+  font-size:1.5rem;
+  font-weight:700;
+  color:var(--neon-cyan);
+  text-shadow:0 0 20px var(--neon-cyan);
+  animation:textPulse 1.5s ease-in-out infinite;
+}
+@keyframes textPulse{0%,100%{opacity:0.5;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}}
+
+/* EXTREME NAVBAR */
+nav.navbar{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  height:90px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:0 80px;
+  background:rgba(0,0,0,0.8);
+  backdrop-filter:blur(20px) saturate(180%);
+  border-bottom:2px solid var(--neon-cyan);
+  z-index:100;
+  box-shadow:0 0 40px rgba(0,255,255,0.4),0 8px 32px rgba(0,0,0,0.6);
+  animation:navGlow 3s ease-in-out infinite;
+}
+@keyframes navGlow{0%,100%{border-bottom-color:var(--neon-cyan);box-shadow:0 0 40px rgba(0,255,255,0.4),0 8px 32px rgba(0,0,0,0.6)}50%{border-bottom-color:var(--neon-pink);box-shadow:0 0 40px rgba(255,0,255,0.4),0 8px 32px rgba(0,0,0,0.6)}}
+.logo{
+  font-family:'Orbitron',sans-serif;
+  font-size:2.8rem;
+  font-weight:900;
+  color:var(--neon-cyan);
+  text-decoration:none;
+  text-shadow:0 0 20px var(--neon-cyan),0 0 40px var(--neon-cyan),0 0 60px var(--neon-cyan);
+  letter-spacing:3px;
+  animation:logoFlicker 5s steps(4) infinite;
+  position:relative;
+}
+.logo::after{
+  content:'⚡';
+  position:absolute;
+  right:-40px;
+  top:50%;
+  transform:translateY(-50%);
+  font-size:2rem;
+  animation:pulse 1s ease-in-out infinite;
+}
+@keyframes logoFlicker{0%,18%,22%,25%,53%,57%,100%{opacity:1}20%,24.9%,55%{opacity:0.4}}
+@keyframes pulse{0%,100%{transform:translateY(-50%) scale(1)}50%{transform:translateY(-50%) scale(1.3)}}
+.nav-links{
+  display:flex;
+  gap:15px;
+}
+.nav-links a{
+  color:var(--white);
+  text-decoration:none;
+  font-family:'Orbitron',sans-serif;
+  font-weight:700;
+  font-size:1.1rem;
+  padding:12px 28px;
+  border-radius:8px;
+  border:2px solid transparent;
+  transition:all 0.4s cubic-bezier(0.68,-0.55,0.265,1.55);
+  position:relative;
+  overflow:hidden;
+  background:rgba(255,255,255,0.02);
+}
+.nav-links a::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(45deg,var(--neon-cyan),var(--neon-pink),var(--neon-yellow),var(--neon-cyan));
+  background-size:300% 300%;
+  opacity:0;
+  transition:opacity 0.4s;
+  animation:gradientShift 3s ease infinite;
+  z-index:-1;
+}
+@keyframes gradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.nav-links a:hover::before,.nav-links a.active::before{
+  opacity:0.3;
+}
+.nav-links a:hover,.nav-links a.active{
+  color:var(--neon-cyan);
+  border-color:var(--neon-cyan);
+  text-shadow:0 0 15px var(--neon-cyan);
+  box-shadow:0 0 30px rgba(0,255,255,0.5),inset 0 0 20px rgba(0,255,255,0.2);
+  transform:translateY(-3px) scale(1.05);
+}
+
+/* ULTRA HERO SECTION */
+.hero{
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:120px 40px 40px;
+  position:relative;
+  overflow:hidden;
+}
+.hero-content{
+  position:relative;
+  z-index:10;
+  animation:fadeInUp 1.5s ease-out 0.5s both;
+}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:translateY(0)}}
+.hero h1{
+  font-family:'Orbitron',sans-serif;
+  font-size:9rem;
+  font-weight:900;
+  line-height:1.1;
+  margin-bottom:30px;
+  position:relative;
+  background:linear-gradient(45deg,var(--neon-cyan),var(--neon-pink),var(--neon-yellow),var(--neon-cyan));
+  background-size:300% 300%;
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  animation:textGradient 4s ease infinite,textFloat 3s ease-in-out infinite;
+  filter:drop-shadow(0 0 30px rgba(0,255,255,0.8)) drop-shadow(0 0 60px rgba(255,0,255,0.6));
+}
+@keyframes textGradient{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes textFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-15px)}}
+.hero h2{
+  font-family:'Orbitron',sans-serif;
+  font-size:3.5rem;
+  font-weight:700;
+  color:var(--neon-pink);
+  text-shadow:0 0 25px var(--neon-pink),0 0 50px var(--neon-pink);
+  margin-bottom:50px;
+  letter-spacing:8px;
+  animation:flicker 4s steps(6) infinite;
+}
+@keyframes flicker{0%,18%,22%,25%,53%,57%,100%{opacity:1;text-shadow:0 0 25px var(--neon-pink),0 0 50px var(--neon-pink)}20%,24.9%,55%{opacity:0.6;text-shadow:0 0 10px var(--neon-pink)}}
+
+/* HOLOGRAPHIC CTA BUTTON */
+.cta-button{
+  font-family:'Orbitron',sans-serif;
+  font-size:1.8rem;
+  font-weight:700;
+  color:var(--white);
+  padding:20px 60px;
+  border:3px solid var(--neon-cyan);
+  border-radius:50px;
+  background:rgba(0,255,255,0.1);
+  backdrop-filter:blur(10px);
+  cursor:pointer;
+  position:relative;
+  overflow:hidden;
+  transition:all 0.4s ease;
+  text-decoration:none;
+  display:inline-block;
+  box-shadow:0 0 40px rgba(0,255,255,0.6),inset 0 0 20px rgba(0,255,255,0.2);
+  animation:buttonPulse 2s ease-in-out infinite;
+}
+@keyframes buttonPulse{0%,100%{box-shadow:0 0 40px rgba(0,255,255,0.6),inset 0 0 20px rgba(0,255,255,0.2)}50%{box-shadow:0 0 60px rgba(0,255,255,0.9),inset 0 0 30px rgba(0,255,255,0.4)}}
+.cta-button::before{
+  content:'';
+  position:absolute;
+  top:50%;
+  left:50%;
+  width:0;
+  height:0;
+  border-radius:50%;
+  background:rgba(255,255,255,0.3);
+  transform:translate(-50%,-50%);
+  transition:width 0.6s,height 0.6s;
+}
+.cta-button:hover::before{
+  width:400px;
+  height:400px;
+}
+.cta-button:hover{
+  transform:scale(1.1) translateY(-5px);
+  border-color:var(--neon-pink);
+  text-shadow:0 0 20px var(--white);
+  box-shadow:0 0 60px rgba(255,0,255,0.9),inset 0 0 30px rgba(255,0,255,0.4);
+}
+.cta-button:active{
+  transform:scale(1.05) translateY(-2px);
+}
+
+/* FLOATING ELEMENTS */
+.floating-icons{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  overflow:hidden;
+}
+.float-icon{
+  position:absolute;
+  font-size:3rem;
+  opacity:0.3;
+  animation:floatAround 20s linear infinite;
+}
+.float-icon:nth-child(1){left:10%;top:20%;animation-delay:0s;color:var(--neon-cyan)}
+.float-icon:nth-child(2){left:80%;top:30%;animation-delay:2s;color:var(--neon-pink)}
+.float-icon:nth-child(3){left:15%;top:70%;animation-delay:4s;color:var(--neon-yellow)}
+.float-icon:nth-child(4){left:85%;top:60%;animation-delay:6s;color:var(--neon-green)}
+.float-icon:nth-child(5){left:50%;top:15%;animation-delay:8s;color:var(--electric-blue)}
+.float-icon:nth-child(6){left:25%;top:85%;animation-delay:10s;color:var(--laser-red)}
+@keyframes floatAround{0%{transform:translate(0,0) rotate(0deg) scale(1)}25%{transform:translate(50px,-50px) rotate(90deg) scale(1.2)}50%{transform:translate(0,-100px) rotate(180deg) scale(0.8)}75%{transform:translate(-50px,-50px) rotate(270deg) scale(1.1)}100%{transform:translate(0,0) rotate(360deg) scale(1)}}
+
+/* GLITCH EFFECT */
+.glitch{
+  position:relative;
+}
+.glitch::before,
+.glitch::after{
+  content:attr(data-text);
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+}
+.glitch::before{
+  left:2px;
+  text-shadow:-2px 0 var(--neon-cyan);
+  clip:rect(24px,550px,90px,0);
+  animation:glitch-anim-1 3s infinite linear alternate-reverse;
+}
+.glitch::after{
+  left:-2px;
+  text-shadow:-2px 0 var(--neon-pink);
+  clip:rect(85px,550px,140px,0);
+  animation:glitch-anim-2 2.5s infinite linear alternate-reverse;
+}
+@keyframes glitch-anim-1{0%{clip:rect(61px,9999px,90px,0)}20%{clip:rect(80px,9999px,20px,0)}40%{clip:rect(40px,9999px,60px,0)}60%{clip:rect(10px,9999px,100px,0)}80%{clip:rect(70px,9999px,30px,0)}100%{clip:rect(50px,9999px,80px,0)}}
+@keyframes glitch-anim-2{0%{clip:rect(10px,9999px,70px,0)}20%{clip:rect(90px,9999px,40px,0)}40%{clip:rect(20px,9999px,80px,0)}60%{clip:rect(60px,9999px,10px,0)}80%{clip:rect(30px,9999px,90px,0)}100%{clip:rect(50px,9999px,60px,0)}}
+
+/* SCANLINES */
+.scanlines{
+  position:fixed;
+  inset:0;
+  background:linear-gradient(rgba(0,0,0,0) 50%,rgba(0,255,255,0.03) 50%);
+  background-size:100% 4px;
+  z-index:2;
+  pointer-events:none;
+  animation:scan 8s linear infinite;
+}
+
+/* CHROMATIC ABERRATION */
+.chromatic{
+  position:relative;
+}
+.chromatic::before,
+.chromatic::after{
+  content:attr(data-text);
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  mix-blend-mode:screen;
+  animation:chromaticShift 4s ease-in-out infinite;
+}
+.chromatic::before{
+  color:rgba(255,0,0,0.5);
+  animation-delay:0s;
+}
+.chromatic::after{
+  color:rgba(0,255,255,0.5);
+  animation-delay:0.1s;
+}
+@keyframes chromaticShift{
+  0%,100%{transform:translate(0,0)}
+  25%{transform:translate(-2px,2px)}
+  50%{transform:translate(2px,-2px)}
+  75%{transform:translate(-2px,-2px)}
+}
+
+/* HOLOGRAPHIC BORDERS */
+.holo-border{
+  border:3px solid;
+  border-image:linear-gradient(45deg,var(--neon-cyan),var(--neon-pink),var(--neon-yellow),var(--neon-green),var(--neon-cyan)) 1;
+  animation:borderRotate 4s linear infinite;
+}
+@keyframes borderRotate{
+  100%{filter:hue-rotate(360deg)}
+}
+
+/* LIGHT BEAMS */
+.light-beams{
+  position:fixed;
+  inset:0;
+  overflow:hidden;
+  pointer-events:none;
+  z-index:1;
+  opacity:0.4;
+}
+.beam{
+  position:absolute;
+  width:2px;
+  height:100%;
+  background:linear-gradient(transparent,var(--neon-cyan),transparent);
+  animation:beamMove 8s linear infinite;
+  box-shadow:0 0 20px var(--neon-cyan);
+}
+.beam:nth-child(1){left:10%;animation-delay:0s}
+.beam:nth-child(2){left:30%;animation-delay:2s;background:linear-gradient(transparent,var(--neon-pink),transparent);box-shadow:0 0 20px var(--neon-pink)}
+.beam:nth-child(3){left:50%;animation-delay:4s;background:linear-gradient(transparent,var(--neon-yellow),transparent);box-shadow:0 0 20px var(--neon-yellow)}
+.beam:nth-child(4){left:70%;animation-delay:6s;background:linear-gradient(transparent,var(--neon-green),transparent);box-shadow:0 0 20px var(--neon-green)}
+.beam:nth-child(5){left:90%;animation-delay:1s}
+@keyframes beamMove{
+  0%{transform:translateY(-100%) scaleY(0)}
+  50%{transform:translateY(0) scaleY(1)}
+  100%{transform:translateY(100%) scaleY(0)}
+}
+
+/* PULSE RINGS */
+.pulse-rings{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+.pulse-ring{
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:200px;
+  height:200px;
+  border:2px solid var(--neon-cyan);
+  border-radius:50%;
+  animation:pulseRing 3s ease-out infinite;
+  opacity:0;
+}
+.pulse-ring:nth-child(2){animation-delay:1s;border-color:var(--neon-pink)}
+.pulse-ring:nth-child(3){animation-delay:2s;border-color:var(--neon-yellow)}
+@keyframes pulseRing{
+  0%{width:200px;height:200px;opacity:1}
+  100%{width:1000px;height:1000px;opacity:0}
+}
+
+/* SPARKLE EFFECT */
+.sparkles{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  overflow:hidden;
+}
+.sparkle{
+  position:absolute;
+  width:4px;
+  height:4px;
+  background:white;
+  border-radius:50%;
+  box-shadow:0 0 10px white;
+  animation:sparkle 2s ease-in-out infinite;
+}
+@keyframes sparkle{
+  0%,100%{opacity:0;transform:scale(0)}
+  50%{opacity:1;transform:scale(1)}
+}
+
+/* DIGITAL RAIN */
+.digital-rain{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:1;
+  opacity:0.15;
+}
+
+/* 3D PERSPECTIVE CARD */
+.perspective-card{
+  perspective:1000px;
+  transform-style:preserve-3d;
+  transition:transform 0.6s;
+}
+.perspective-card:hover{
+  transform:rotateY(5deg) rotateX(5deg);
+}
+
+/* NEON GLOW TRAIL */
+.glow-trail{
+  position:fixed;
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:var(--neon-cyan);
+  pointer-events:none;
+  z-index:9999;
+  opacity:0;
+  box-shadow:0 0 20px var(--neon-cyan);
+  transition:opacity 0.3s;
+}
+
+/* ELECTRIC ARCS */
+.electric-arcs{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:1;
+  opacity:0.3;
+}
+.arc{
+  position:absolute;
+  width:100%;
+  height:2px;
+  background:linear-gradient(90deg,transparent,var(--neon-cyan),transparent);
+  box-shadow:0 0 10px var(--neon-cyan);
+  animation:arcFlash 3s ease-in-out infinite;
+}
+.arc:nth-child(1){top:20%;animation-delay:0s}
+.arc:nth-child(2){top:50%;animation-delay:1s;background:linear-gradient(90deg,transparent,var(--neon-pink),transparent);box-shadow:0 0 10px var(--neon-pink)}
+.arc:nth-child(3){top:80%;animation-delay:2s;background:linear-gradient(90deg,transparent,var(--neon-yellow),transparent);box-shadow:0 0 10px var(--neon-yellow)}
+@keyframes arcFlash{
+  0%,100%{opacity:0;transform:scaleX(0)}
+  50%{opacity:1;transform:scaleX(1)}
+}
+
+/* VORTEX EFFECT */
+.vortex{
+  position:fixed;
+  top:50%;
+  left:50%;
+  width:500px;
+  height:500px;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+  z-index:0;
+}
+.vortex-ring{
+  position:absolute;
+  inset:0;
+  border:1px solid rgba(0,255,255,0.3);
+  border-radius:50%;
+  animation:vortexSpin 10s linear infinite;
+}
+.vortex-ring:nth-child(2){animation-delay:-2s;animation-duration:8s;border-color:rgba(255,0,255,0.3)}
+.vortex-ring:nth-child(3){animation-delay:-4s;animation-duration:12s;border-color:rgba(255,255,0,0.3)}
+@keyframes vortexSpin{
+  0%{transform:rotate(0deg) scale(1)}
+  50%{transform:rotate(180deg) scale(1.5)}
+  100%{transform:rotate(360deg) scale(1)}
+}
+
+/* RESPONSIVE */
+@media(max-width:1200px){
+  .hero h1{font-size:6rem}
+  .hero h2{font-size:2.5rem}
+  .cta-button{font-size:1.5rem;padding:16px 50px}
+  nav.navbar{padding:0 40px}
+  .logo{font-size:2.2rem}
+}
+@media(max-width:768px){
+  .hero h1{font-size:4rem}
+  .hero h2{font-size:1.8rem}
+  .cta-button{font-size:1.2rem;padding:14px 40px}
+  nav.navbar{padding:0 20px;height:70px}
+  .logo{font-size:1.8rem}
+  .nav-links{gap:8px}
+  .nav-links a{padding:8px 16px;font-size:0.9rem}
+}
+</style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body class="h-full"><!-- LOADER -->
+  <!-- ⚡ CINEMATIC INTRO -->
+<div id="introScreen">
+  <div class="intro-bg"></div>
+
+  <div class="intro-core">
+    <div class="intro-ring"></div>
+    <div class="intro-ring delay"></div>
+
+    <h1 class="intro-title glitch chromatic" data-text="CAR INFO HUB">
+      CAR INFO
+    </h1>
+
+    <p class="intro-sub">SYSTEM BOOTING · PERFORMANCE MODE</p>
+
+    <div class="intro-progress">
+      <span></span>
+    </div>
+  </div>
+
+  <div class="intro-skip">CLICK TO SKIP</div>
+</div>
+
+  <div id="loader">
+   <div class="loader-container">
+    <div class="loader-ring"></div>
+    <div class="loader-ring"></div>
+    <div class="loader-ring"></div>
+   </div>
+   <div class="loader-text">
+    INITIALIZING...
+   </div>
+  </div><!-- BACKGROUND LAYERS -->
+  <div class="bg-animation">
+   <div class="bg-layer bg-layer-1"></div>
+   <div class="bg-layer bg-layer-2"></div>
+   <div class="bg-layer bg-layer-3"></div>
+  </div>
+  <div class="energy-grid"></div>
+  <div class="scanlines"></div><!-- LIGHT BEAMS -->
+  <div class="light-beams">
+   <div class="beam"></div>
+   <div class="beam"></div>
+   <div class="beam"></div>
+   <div class="beam"></div>
+   <div class="beam"></div>
+  </div><!-- ELECTRIC ARCS -->
+  <div class="electric-arcs">
+   <div class="arc"></div>
+   <div class="arc"></div>
+   <div class="arc"></div>
+  </div><!-- VORTEX -->
+  <div class="vortex">
+   <div class="vortex-ring"></div>
+   <div class="vortex-ring"></div>
+   <div class="vortex-ring"></div>
+  </div><!-- DIGITAL RAIN -->
+  <canvas id="digitalRain" class="digital-rain"></canvas><!-- PARTICLE CANVAS -->
+  <canvas id="particleCanvas"></canvas><!-- CUSTOM CURSOR -->
+  <div id="customCursor"></div><!-- NAVBAR -->
+  <nav class="navbar"><a href="#" class="logo">ULTIMATE-FX</a>
+   <div class="nav-links"><a href="si.html" class="active">HOME</a> <a href="game start.html" class="hoverable">GAME</a> <a href="ab.html" class="hoverable">About us</a> <a href="calculater.html" class="hoverable">Calculater</a>
+   </div>
+  </nav><!-- HERO -->
+  <section class="hero">
+   <div class="floating-icons"><i class="pi pi-bolt float-icon"></i> <i class="pi pi-star-fill float-icon"></i> <i class="pi pi-circle-fill float-icon"></i> <i class="pi pi-bolt float-icon"></i> <i class="pi pi-star-fill float-icon"></i> <i class="pi pi-circle-fill float-icon"></i>
+   </div>
+   <div class="hero-content">
+    <div class="pulse-rings">
+     <div class="pulse-ring"></div>
+     <div class="pulse-ring"></div>
+     <div class="pulse-ring"></div>
+    </div>
+    <h1 id="mainTitle" class="glitch chromatic" data-text="Car info hub">Car info hub</h1>
+    <h2 id="subtitle">MAX OVERDRIVE</h2>
+    <div class="sparkles" id="sparkleContainer"></div><a href="car.html" id="ctaButton" class="cta-button hoverable holo-border perspective-card">ENTER THE GARAGE</a>
+   </div>
+  </section>
+  <script>
+    
+    
+// DEFAULT CONFIG
+const defaultConfig = {
+  main_title: "ULTIMATE-FX",
+  subtitle: "MAX OVERDRIVE",
+  cta_button: "ENTER THE GARAGE",
+  background_color: "#000000",
+  primary_glow: "#00ffff",
+  secondary_glow: "#ff00ff",
+  accent_glow: "#ffff00",
+  text_color: "#ffffff",
+  font_family: "Orbitron",
+  font_size: 16
+};
+
+// PARTICLE SYSTEM
+const canvas = document.getElementById('particleCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+class Particle {
+  constructor() {
+    this.reset();
+  }
+  
+  reset() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.size = Math.random() * 3 + 1;
+    this.speedX = Math.random() * 2 - 1;
+    this.speedY = Math.random() * 2 - 1;
+    this.color = ['#00ffff', '#ff00ff', '#ffff00'][Math.floor(Math.random() * 3)];
+    this.opacity = Math.random() * 0.5 + 0.2;
+  }
+  
+  update() {
+    this.x += this.speedX;
+    this.y += this.speedY;
+    
+    if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+    if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+  }
+  
+  draw() {
+    ctx.fillStyle = this.color;
+    ctx.globalAlpha = this.opacity;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+}
+
+const particles = Array.from({length: 100}, () => new Particle());
+
+function animateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  
+  particles.forEach(particle => {
+    particle.update();
+    particle.draw();
+  });
+  
+  requestAnimationFrame(animateParticles);
+}
+
+animateParticles();
+
+window.addEventListener('resize', () => {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  rainCanvas.width = window.innerWidth;
+  rainCanvas.height = window.innerHeight;
+});
+
+// SCREEN SHAKE ON CLICK
+document.addEventListener('click', (e) => {
+  document.body.style.animation = 'shake 0.3s ease-in-out';
+  setTimeout(() => {
+    document.body.style.animation = '';
+  }, 300);
+  
+  // Create explosion effect
+  for (let i = 0; i < 12; i++) {
+    const particle = document.createElement('div');
+    particle.style.position = 'fixed';
+    particle.style.left = e.clientX + 'px';
+    particle.style.top = e.clientY + 'px';
+    particle.style.width = '4px';
+    particle.style.height = '4px';
+    particle.style.borderRadius = '50%';
+    particle.style.background = ['#00ffff', '#ff00ff', '#ffff00'][i % 3];
+    particle.style.pointerEvents = 'none';
+    particle.style.zIndex = '9999';
+    particle.style.boxShadow = `0 0 10px ${['#00ffff', '#ff00ff', '#ffff00'][i % 3]}`;
+    document.body.appendChild(particle);
+    
+    const angle = (i / 12) * Math.PI * 2;
+    const velocity = 100;
+    const vx = Math.cos(angle) * velocity;
+    const vy = Math.sin(angle) * velocity;
+    
+    let x = e.clientX;
+    let y = e.clientY;
+    let opacity = 1;
+    
+    const animate = () => {
+      x += vx * 0.016;
+      y += vy * 0.016;
+      opacity -= 0.02;
+      
+      particle.style.left = x + 'px';
+      particle.style.top = y + 'px';
+      particle.style.opacity = opacity;
+      
+      if (opacity > 0) {
+        requestAnimationFrame(animate);
+      } else {
+        particle.remove();
+      }
+    };
+    
+    animate();
+  }
+});
+
+// Add shake animation
+const style = document.createElement('style');
+style.textContent = `
+  @keyframes shake {
+    0%, 100% { transform: translate(0, 0); }
+    25% { transform: translate(-4px, 4px); }
+    50% { transform: translate(4px, -4px); }
+    75% { transform: translate(-4px, -4px); }
+  }
+`;
+document.head.appendChild(style);
+
+// CUSTOM CURSOR WITH TRAIL
+const cursor = document.getElementById('customCursor');
+const trailPositions = [];
+const maxTrails = 20;
+
+document.addEventListener('mousemove', (e) => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+  
+  // Add trail effect
+  trailPositions.push({x: e.clientX, y: e.clientY, time: Date.now()});
+  if (trailPositions.length > maxTrails) trailPositions.shift();
+  
+  // Create glow trail
+  const trail = document.createElement('div');
+  trail.className = 'glow-trail';
+  trail.style.left = e.clientX + 'px';
+  trail.style.top = e.clientY + 'px';
+  trail.style.opacity = '0.8';
+  document.body.appendChild(trail);
+  
+  setTimeout(() => {
+    trail.style.opacity = '0';
+    setTimeout(() => trail.remove(), 300);
+  }, 100);
+});
+
+document.querySelectorAll('.hoverable').forEach(el => {
+  el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+  el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+});
+
+// DIGITAL RAIN EFFECT
+const rainCanvas = document.getElementById('digitalRain');
+const rainCtx = rainCanvas.getContext('2d');
+rainCanvas.width = window.innerWidth;
+rainCanvas.height = window.innerHeight;
+
+const chars = '01アイウエオカキクケコサシスセソタチツテト';
+const fontSize = 14;
+const columns = rainCanvas.width / fontSize;
+const drops = Array(Math.floor(columns)).fill(1);
+
+function drawRain() {
+  rainCtx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+  rainCtx.fillRect(0, 0, rainCanvas.width, rainCanvas.height);
+  
+  rainCtx.fillStyle = '#00ffff';
+  rainCtx.font = fontSize + 'px monospace';
+  
+  for (let i = 0; i < drops.length; i++) {
+    const text = chars[Math.floor(Math.random() * chars.length)];
+    rainCtx.fillText(text, i * fontSize, drops[i] * fontSize);
+    
+    if (drops[i] * fontSize > rainCanvas.height && Math.random() > 0.975) {
+      drops[i] = 0;
+    }
+    drops[i]++;
+  }
+}
+
+setInterval(drawRain, 50);
+
+// SPARKLE GENERATOR
+const sparkleContainer = document.getElementById('sparkleContainer');
+function createSparkle() {
+  const sparkle = document.createElement('div');
+  sparkle.className = 'sparkle';
+  sparkle.style.left = Math.random() * 100 + '%';
+  sparkle.style.top = Math.random() * 100 + '%';
+  sparkle.style.animationDelay = Math.random() * 2 + 's';
+  sparkleContainer.appendChild(sparkle);
+  
+  setTimeout(() => sparkle.remove(), 2000);
+}
+
+setInterval(createSparkle, 200);
+
+// 3D TILT EFFECT ON BUTTON
+const ctaBtn = document.getElementById('ctaButton');
+ctaBtn.addEventListener('mousemove', (e) => {
+  const rect = ctaBtn.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  
+  const centerX = rect.width / 2;
+  const centerY = rect.height / 2;
+  
+  const rotateX = (y - centerY) / 10;
+  const rotateY = (centerX - x) / 10;
+  
+  ctaBtn.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.1)`;
+});
+
+ctaBtn.addEventListener('mouseleave', () => {
+  ctaBtn.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) scale(1)';
+});
+
+// LOADER
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+  }, 2000);
+});
+
+// ELEMENT SDK IMPLEMENTATION
+async function onConfigChange(config) {
+  const mainTitle = document.getElementById('mainTitle');
+  const subtitle = document.getElementById('subtitle');
+  const ctaButton = document.getElementById('ctaButton');
+  
+  const title = config.main_title || defaultConfig.main_title;
+  const sub = config.subtitle || defaultConfig.subtitle;
+  const cta = config.cta_button || defaultConfig.cta_button;
+  
+  mainTitle.textContent = title;
+  mainTitle.setAttribute('data-text', title);
+  subtitle.textContent = sub;
+  ctaButton.textContent = cta;
+  
+  const fontFamily = config.font_family || defaultConfig.font_family;
+  const fontSize = config.font_size || defaultConfig.font_size;
+  
+  const baseFontStack = 'Rajdhani, sans-serif';
+  document.body.style.fontFamily = `${fontFamily}, ${baseFontStack}`;
+  
+  mainTitle.style.fontSize = `${fontSize * 5.625}px`;
+  subtitle.style.fontSize = `${fontSize * 2.1875}px`;
+  ctaButton.style.fontSize = `${fontSize * 1.125}px`;
+  
+  const bgColor = config.background_color || defaultConfig.background_color;
+  const primaryGlow = config.primary_glow || defaultConfig.primary_glow;
+  const secondaryGlow = config.secondary_glow || defaultConfig.secondary_glow;
+  const accentGlow = config.accent_glow || defaultConfig.accent_glow;
+  const textColor = config.text_color || defaultConfig.text_color;
+  
+  document.body.style.background = bgColor;
+  document.documentElement.style.setProperty('--neon-cyan', primaryGlow);
+  document.documentElement.style.setProperty('--neon-pink', secondaryGlow);
+  document.documentElement.style.setProperty('--neon-yellow', accentGlow);
+  document.documentElement.style.setProperty('--white', textColor);
+}
+
+const capabilities = {
+  recolorables: [
+    {
+      get: () => window.elementSdk.config.background_color || defaultConfig.background_color,
+      set: (value) => {
+        window.elementSdk.config.background_color = value;
+        window.elementSdk.setConfig({ background_color: value });
+      }
+    },
+    {
+      get: () => window.elementSdk.config.primary_glow || defaultConfig.primary_glow,
+      set: (value) => {
+        window.elementSdk.config.primary_glow = value;
+        window.elementSdk.setConfig({ primary_glow: value });
+      }
+    },
+    {
+      get: () => window.elementSdk.config.secondary_glow || defaultConfig.secondary_glow,
+      set: (value) => {
+        window.elementSdk.config.secondary_glow = value;
+        window.elementSdk.setConfig({ secondary_glow: value });
+      }
+    },
+    {
+      get: () => window.elementSdk.config.accent_glow || defaultConfig.accent_glow,
+      set: (value) => {
+        window.elementSdk.config.accent_glow = value;
+        window.elementSdk.setConfig({ accent_glow: value });
+      }
+    },
+    {
+      get: () => window.elementSdk.config.text_color || defaultConfig.text_color,
+      set: (value) => {
+        window.elementSdk.config.text_color = value;
+        window.elementSdk.setConfig({ text_color: value });
+      }
+    }
+  ],
+  borderables: [],
+  fontEditable: {
+    get: () => window.elementSdk.config.font_family || defaultConfig.font_family,
+    set: (value) => {
+      window.elementSdk.config.font_family = value;
+      window.elementSdk.setConfig({ font_family: value });
+    }
+  },
+  fontSizeable: {
+    get: () => window.elementSdk.config.font_size || defaultConfig.font_size,
+    set: (value) => {
+      window.elementSdk.config.font_size = value;
+      window.elementSdk.setConfig({ font_size: value });
+    }
+  }
+};
+document.addEventListener('DOMContentLoaded', () => {
+  const intro = document.getElementById('introScreen');
+  const skipBtn = document.querySelector('.intro-skip');
+
+  function endIntro(){
+    if (!intro) return;
+    intro.classList.add('hide');
+    setTimeout(() => intro.remove(), 1200);
+  }
+
+  setTimeout(endIntro, 4200);
+
+  if (skipBtn) {
+    skipBtn.addEventListener('click', endIntro);
+  }
+});
+
+
+function mapToEditPanelValues(config) {
+  return new Map([
+    ["main_title", config.main_title || defaultConfig.main_title],
+    ["subtitle", config.subtitle || defaultConfig.subtitle],
+    ["cta_button", config.cta_button || defaultConfig.cta_button]
+  ]);
+}
+
+if (window.elementSdk) {
+  window.elementSdk.init({
+    defaultConfig,
+    onConfigChange,
+    mapToCapabilities: () => capabilities,
+    mapToEditPanelValues
+  });
+}
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9af7d69e60a2c195',t:'MTc2NTk4OTM3Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+<link href="https://unpkg.com/primeflex@3.3.1/primeflex.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/primeicons/6.0.1/primeicons.min.css" />
+
+<style>
+  /* ---------- GLOBAL ---------- */
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(180deg, #000, #111, #1a1a1a);
+    color: white;
+    overflow-x: hidden;
+    scroll-behavior: smooth;
+  }
+
+  .card {
+    padding: 4rem 2rem;
+  }
+
+  .text-muted-color { color: #bbb; }
+  .bg-primary { background: #ff003c; }
+  .text-primary-contrast { color: #fff; }
+
+  /* ---------- GLOW + ANIMATIONS ---------- */
+  .glow-card {
+    border: 1px solid #ffffff33;
+    background: rgba(20, 20, 20, 0.8);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 15px #ff003c55;
+    transition: all 0.4s ease-in-out;
+  }
+
+  .glow-card:hover {
+    box-shadow: 0 0 30px #ff003caa, 0 0 60px #ff003c88;
+    transform: translateY(-8px) scale(1.03);
+  }
+
+  .fade-in {
+    opacity: 0;
+    transform: translateY(40px);
+    animation: fadeInUp 1.4s forwards;
+  }
+
+  @keyframes fadeInUp {
+    0% { opacity: 0; transform: translateY(50px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 2rem;
+    background: linear-gradient(90deg, #ff003c, #ff8c00, #ffd700);
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+
+  .scroll-indicator {
+    animation: bounce 1.5s infinite;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(10px); }
+  }
+
+  /* Neon line divider */
+  .divider {
+    width: 80%;
+    height: 2px;
+    margin: 3rem auto;
+    background: linear-gradient(90deg, transparent, #ff003c, transparent);
+    box-shadow: 0 0 20px #ff003c;
+  }
+
+  /* Cool glowing avatars/logos */
+  img.brand-logo {
+    filter: drop-shadow(0 0 10px #ff003c);
+    transition: all 0.3s;
+  }
+
+  img.brand-logo:hover {
+    filter: drop-shadow(0 0 25px #ff8c00);
+    transform: scale(1.1);
+  }
+</style>
+</head>
+
+<body>
+
+<div class="card flex flex-col items-center overflow-hidden">
+
+  <!-- SCROLL DOWN -->
+  <div class="flex flex-col items-center gap-3">
+    <h1 class="text-3xl font-bold tracking-wide glow-text">🚘 Welcome to Car Info Hub</h1>
+    <span class="text-muted-color">Scroll down to explore the ultimate car experience</span>
+    <span class="scroll-indicator h-8 w-8 bg-primary text-primary-contrast rounded-full inline-flex items-center justify-center mt-3">
+      <i class="pi pi-arrow-down"></i>
+    </span>
+  </div>
+
+  <div class="h-[35rem]"></div>
+
+  <!-- CAR TYPES -->
+  <h2 class="section-title">Popular Car Types</h2>
+  <div class="flex flex-wrap justify-center gap-10">
+    <div class="flex flex-col glow-card justify-center items-center max-w-80 rounded-2xl p-8 gap-4 fade-in">
+      <div class="rounded-full bg-primary text-primary-contrast w-12 h-12 flex items-center justify-center">
+        <i class="pi pi-car !text-2xl"></i>
+      </div>
+      <span class="text-2xl font-bold">SUVs</span>
+      <span class="text-muted-color text-center">Bold, powerful rides like MG Hector, XUV700 & Tata Harrier for city + off-road adventures.</span>
+    </div>
+
+    <div class="flex flex-col glow-card justify-center items-center max-w-80 rounded-2xl p-8 gap-4 fade-in">
+      <div class="rounded-full bg-primary text-primary-contrast w-12 h-12 flex items-center justify-center">
+        <i class="pi pi-car"></i>
+      </div>
+      <span class="text-2xl font-bold">Sedans</span>
+      <span class="text-muted-color text-center">Luxury & class—Honda City, Skoda Slavia & Hyundai Verna define smooth cruising.</span>
+    </div>
+
+    <div class="flex flex-col glow-card justify-center items-center max-w-80 rounded-2xl p-8 gap-4 fade-in">
+      <div class="rounded-full bg-primary text-primary-contrast w-12 h-12 flex items-center justify-center">
+        <i class="pi pi-bolt"></i>
+      </div>
+      <span class="text-2xl font-bold">Electric Cars ⚡</span>
+      <span class="text-muted-color text-center">Future-forward EVs like MG ZS EV, Tata Nexon EV & BYD Seal redefine green driving.</span>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- TOP BRANDS -->
+  <h2 class="section-title">Top Indian Car Brands</h2>
+  <div class="flex flex-wrap justify-center gap-10">
+    <div class="flex flex-col glow-card justify-center items-center max-w-80 rounded-2xl p-8 gap-4 fade-in">
+      <img class="brand-logo" src="logo.jpg" width="80" alt="MG Logo">
+      <span class="text-2xl font-medium">MG Motors</span>
+      <span class="text-muted-color text-center">Known for premium interiors & ADAS tech in Hector & Gloster.</span>
+    </div>
+
+    <div class="flex flex-col glow-card justify-center items-center max-w-80 rounded-2xl p-8 gap-4 fade-in">
+      <img class="brand-logo" src="https://upload.wikimedia.org/wikipedia/en/5/5e/Tata_logo.svg" width="80" alt="Tata Logo">
+      <span class="text-2xl font-medium">Tata Motors</span>
+      <span class="text-muted-color text-center">Reliable & safe — Harrier, Safari, and Nexon EV dominate the market.</span>
+    </div>
+
+    <div class="flex flex-col glow-card justify-center items-center max-w-80 rounded-2xl p-8 gap-4 fade-in">
+      <img class="brand-logo" src="https://upload.wikimedia.org/wikipedia/en/0/0b/Mahindra_and_Mahindra_Logo.svg" width="80" alt="Mahindra Logo">
+      <span class="text-2xl font-medium">Mahindra</span>
+      <span class="text-muted-color text-center">The kings of rugged SUVs — Thar, Scorpio-N, and XUV700.</span>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- PERFORMANCE STATS -->
+  <h2 class="section-title">Market Stats & Highlights</h2>
+  <div class="flex flex-wrap justify-center gap-10">
+    <div class="flex flex-col glow-card bg-primary text-primary-contrast justify-center items-center max-w-80 rounded-2xl p-8 gap-4 fade-in">
+      <span class="bg-white/20 text-xl font-medium rounded-xl px-4 py-2">8.5M+</span>
+      <span class="text-2xl font-bold">Cars Sold</span>
+      <span class="text-center">SUVs lead the charts across the Indian auto market.</span>
+    </div>
+
+    <div class="flex flex-col glow-card bg-primary text-primary-contrast justify-center items-center max-w-80 rounded-2xl p-8 gap-4 fade-in">
+      <span class="bg-white/20 text-xl font-medium rounded-xl px-4 py-2">₹15B+</span>
+      <span class="text-2xl font-bold">Revenue</span>
+      <span class="text-center">Indian auto market booming with record-breaking sales.</span>
+    </div>
+
+    <div class="flex flex-col glow-card bg-primary text-primary-contrast justify-center items-center max-w-80 rounded-2xl p-8 gap-4 fade-in">
+      <span class="bg-white/20 text-xl font-medium rounded-xl px-4 py-2">350+</span>
+      <span class="text-2xl font-bold">Car Models</span>
+      <span class="text-center">Petrol, Diesel, Hybrid & Electric — India has them all.</span>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- TECH FEATURES -->
+  <h2 class="section-title">Advanced Car Features</h2>
+  <div class="flex flex-wrap justify-center gap-10">
+    <div class="flex flex-col glow-card bg-purple-600 justify-center items-center max-w-80 rounded-2xl p-8 gap-4 fade-in">
+      <div class="rounded-full border-2 border-white w-12 h-12 flex items-center justify-center">
+        <i class="pi pi-cog !text-2xl"></i>
+      </div>
+      <span class="text-2xl font-bold">ADAS</span>
+      <span class="text-center">Smart safety with lane assist, auto brake & adaptive cruise.</span>
+    </div>
+
+    <div class="flex flex-col glow-card bg-teal-600 justify-center items-center max-w-80 rounded-2xl p-8 gap-4 fade-in">
+      <div class="rounded-full border-2 border-white w-12 h-12 flex items-center justify-center">
+        <i class="pi pi-bolt !text-2xl"></i>
+      </div>
+      <span class="text-2xl font-bold">Electric Power ⚡</span>
+      <span class="text-center">High-performance EVs now reach 400+ km range easily.</span>
+    </div>
+
+    <div class="flex flex-col glow-card bg-indigo-600 justify-center items-center max-w-80 rounded-2xl p-8 gap-4 fade-in">
+      <div class="rounded-full border-2 border-white w-12 h-12 flex items-center justify-center">
+        <i class="pi pi-sun !text-2xl"></i>
+      </div>
+      <span class="text-2xl font-bold">Smart Interiors</span>
+      <span class="text-center">Voice control, panoramic roofs, and HD displays — next level comfort.</span>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
+

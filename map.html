@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css" />
+
+<style>
+/* ======================================================
+   ULTRA PACK F — GLOBAL RESET
+   Black + Green + Cyan Dual Matrix Aura
+====================================================== */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #000;
+  font-family: Poppins, sans-serif;
+  overflow: hidden;
+  color: #00ffaa;
+}
+
+/* Dual Glow Theme */
+:root {
+  --g: #00ff99;   /* Matrix Green */
+  --b: #00e1ff;   /* Cyber Blue */
+  --panel-bg: rgba(0, 50, 60, 0.35);
+  --neon: 0 0 25px;
+}
+
+/* ======================================================
+   MATRIX GRID LAYER
+====================================================== */
+.cyber-grid {
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(var(--g) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, var(--g) 1px, transparent 1px) 0 0 / 40px 40px;
+  opacity: 0.08;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ======================================================
+   MATRIX RAIN CANVAS
+====================================================== */
+#matrixRain {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+}
+
+/* ======================================================
+   TOP SEARCH BAR — Ultra Pack F
+====================================================== */
+.top-bar {
+  position: fixed;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  width: 90%;
+  max-width: 660px;
+
+  background: rgba(0, 30, 40, 0.5);
+  backdrop-filter: blur(12px);
+  border: 2px solid var(--g);
+  border-radius: 14px;
+  padding: 14px;
+
+  box-shadow: 0 0 35px var(--g);
+  z-index: 10000;
+}
+
+.top-bar input {
+  flex: 1;
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--b);
+  font-size: 1em;
+  background: rgba(0, 0, 0, 0.6);
+  color: var(--g);
+  box-shadow: 0 0 12px var(--b);
+}
+
+.top-bar input:focus {
+  box-shadow: 0 0 22px var(--b);
+}
+
+.top-bar button {
+  border: none;
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-weight: bold;
+  cursor: pointer;
+  color: black;
+
+  background: linear-gradient(135deg, var(--g), var(--b));
+  box-shadow: 0 0 25px var(--g);
+  transition: 0.25s ease;
+}
+
+.top-bar button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 32px var(--b);
+}
+
+/* ======================================================
+   MAP
+====================================================== */
+#map {
+  height: 100vh;
+  width: 100%;
+  filter: grayscale(0.7) hue-rotate(40deg) brightness(0.9);
+  box-shadow: inset 0 0 50px var(--g);
+  z-index: 5;
+}
+
+/* Route Glow */
+.leaflet-routing-alt.leaflet-interactive {
+  filter: drop-shadow(0 0 10px var(--b));
+}
+
+/* ======================================================
+   HOLO PANEL — Ultra Pack F
+====================================================== */
+.holo-panel {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  max-width: 520px;
+
+  background: var(--panel-bg);
+  border: 2px solid var(--b);
+  border-radius: 20px;
+  padding: 22px;
+  text-align: center;
+
+  backdrop-filter: blur(12px);
+  box-shadow: 0 0 30px var(--g);
+  color: var(--g);
+  z-index: 10000;
+
+  animation: holoPulse 3s infinite ease-in-out;
+}
+
+@keyframes holoPulse {
+  0% { box-shadow: var(--neon) var(--g); }
+  50% { box-shadow: var(--neon) var(--b); }
+  100% { box-shadow: var(--neon) var(--g); }
+}
+
+.panel-title {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--b);
+  text-shadow: 0 0 12px var(--b);
+}
+
+#navInfo {
+  font-size: 1.15em;
+  font-weight: bold;
+  text-shadow: 0 0 10px var(--g);
+}
+
+/* ======================================================
+   RADAR — Ultra Pack F
+====================================================== */
+.radar {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+
+  width: 190px;
+  height: 190px;
+
+  border: 2px solid var(--b);
+  border-radius: 50%;
+  backdrop-filter: blur(10px);
+  background: rgba(0, 40, 60, 0.4);
+
+  box-shadow: 0 0 25px var(--b);
+  z-index: 10000;
+  overflow: hidden;
+}
+
+.radar-sweep {
+  width: 100%;
+  height: 100%;
+  background: conic-gradient(
+    transparent 0deg,
+    var(--g) 90deg,
+    transparent 180deg
+  );
+  animation: radarSpin 3.5s linear infinite;
+}
+
+@keyframes radarSpin {
+  from { transform: rotate(0); }
+  to { transform: rotate(360deg); }
+}
+
+/* ======================================================
+   3D CAR INDICATOR — Ultra Pack F
+====================================================== */
+.car-3d {
+  position: fixed;
+  bottom: 190px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 180px;
+  height: 110px;
+
+  background: url('https://cdn-icons-png.flaticon.com/512/7435/7435989.png')
+    center/contain no-repeat;
+
+  filter: drop-shadow(0 0 25px var(--b));
+  animation: carGlow 2.2s infinite ease-in-out;
+  z-index: 10000;
+}
+
+@keyframes carGlow {
+  0%,100% {
+    filter: drop-shadow(0 0 18px var(--g));
+  }
+  50% {
+    filter: drop-shadow(0 0 38px var(--b));
+  }
+}
+
+/* ======================================================
+   TURN-BY-TURN / STEPS — Ultra Pack F
+====================================================== */
+#steps {
+  position: fixed;
+  right: 20px;
+  top: 230px;
+
+  width: 330px;
+  max-height: 55vh;
+  overflow-y: auto;
+
+  background: rgba(0, 40, 50, 0.75);
+  backdrop-filter: blur(10px);
+
+  border-radius: 15px;
+  border: 1px solid var(--g);
+  padding: 16px;
+
+  color: var(--g);
+  box-shadow: 0 0 20px var(--b);
+
+  display: none;
+  z-index: 10000;
+}
+
+#steps h3 {
+  margin: 0 0 12px;
+  color: var(--b);
+  border-bottom: 1px solid var(--g);
+  text-shadow: 0 0 8px var(--b);
+}
+
+#steps ul { margin: 0; padding: 0; list-style: none; }
+
+#steps li {
+  margin-bottom: 10px;
+  padding: 8px;
+  border-radius: 8px;
+  background: rgba(0, 255, 150, 0.06);
+}
+
+#steps li.active {
+  background: linear-gradient(90deg, var(--g), var(--b));
+  color: #000;
+  font-weight: bold;
+  box-shadow: 0 0 12px var(--b);
+}
+
+/* Hide old elements */
+.neon-dot,
+.leaflet-routing-container { display: none !important; }
+
+</style>
+</head>
+
+<body>
+
+<!-- Layers -->
+<canvas id="matrixRain"></canvas>
+<div class="cyber-grid"></div>
+
+<!-- Radar -->
+<div class="radar">
+  <div class="radar-sweep"></div>
+</div>
+
+<!-- Car Glow -->
+<div class="car-3d"></div>
+
+<!-- Holo Panel -->
+<div class="holo-panel">
+  <div class="panel-title">ULTRA PACK F — ACTIVE</div>
+  <div id="navInfo">Routing Engine: ONLINE</div>
+</div>
+
+<!-- Top Bar -->
+<div class="top-bar">
+  <input id="destination" placeholder="Enter destination (e.g. Mumbai)">
+  <button onclick="startNavigation()">Navigate</button>
+</div>
+
+<!-- Map -->
+<div id="map"></div>
+
+<!-- Steps -->
+<div id="steps">
+  <h3>Turn-by-Turn</h3>
+  <ul id="stepsList"></ul>
+</div>
+
+<!-- Sounds -->
+<audio id="startSound" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_57e8b7be60.mp3"></audio>
+<audio id="driveSound" src="https://cdn.pixabay.com/download/audio/2021/09/16/audio_173b98da1e.mp3" loop></audio>
+<audio id="endSound" src="https://cdn.pixabay.com/download/audio/2022/03/16/audio_17c0a02033.mp3"></audio>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
+<script src="https://unpkg.com/leaflet-moving-marker/MovingMarker.js"></script>
+
+<script>
+/* ======================================================
+   MATRIX RAIN — Ultra Smooth Version
+====================================================== */
+const canvas = document.getElementById("matrixRain");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const chars = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const fontSize = 18;
+let columns = canvas.width / fontSize;
+
+let drops = Array.from({ length: columns }, () => 1);
+
+function drawMatrix() {
+  ctx.fillStyle = "rgba(0,0,0,0.1)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "#00ffaa";
+  ctx.font = fontSize + "px monospace";
+
+  drops.forEach((y, i) => {
+    const char = chars[Math.floor(Math.random() * chars.length)];
+    ctx.fillText(char, i * fontSize, y * fontSize);
+
+    if (y * fontSize > canvas.height && Math.random() > 0.97) drops[i] = 0;
+    drops[i]++;
+  });
+}
+setInterval(drawMatrix, 35);
+
+/* ======================================================
+   MAP ENGINE
+====================================================== */
+let map = L.map("map").setView([20.5937, 78.9629], 6);
+let userLocation = null;
+let routeControl = null;
+let carMarker = null;
+let steps = [];
+let currentStep = 0;
+
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 20,
+  attribution: "&copy; OSM"
+}).addTo(map);
+
+const carIcon = L.icon({
+  iconUrl: "https://cdn-icons-png.flaticon.com/512/743/743922.png",
+  iconSize: [50, 50],
+  iconAnchor: [25, 25],
+});
+
+/* ======================================================
+   START NAVIGATION
+====================================================== */
+async function startNavigation() {
+  const dest = destination.value.trim();
+  if (!dest) return updateHolo("Enter a valid destination");
+
+  document.getElementById("startSound").play();
+  updateHolo("Scanning location…");
+
+  navigator.geolocation.getCurrentPosition(async (pos) => {
+    userLocation = [pos.coords.latitude, pos.coords.longitude];
+    map.setView(userLocation, 14);
+
+    L.marker(userLocation, { icon: carIcon })
+      .addTo(map)
+      .bindPopup("User Position")
+      .openPopup();
+
+    const coords = await geocode(dest);
+    if (!coords) return updateHolo("Location not found");
+
+    drawRoute(userLocation, [coords.lat, coords.lng], dest);
+  });
+}
+
+/* ======================================================
+   GEOCODE
+====================================================== */
+async function geocode(place) {
+  try {
+    const res = await fetch(
+      `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=in&q=${encodeURIComponent(place)}`
+    );
+    const data = await res.json();
+    if (!data.length) return null;
+    return { lat: parseFloat(data[0].lat), lng: parseFloat(data[0].lon) };
+  } catch {
+    return null;
+  }
+}
+
+/* ======================================================
+   ROUTE CALC
+====================================================== */
+function drawRoute(start, end, dest) {
+  if (routeControl) map.removeControl(routeControl);
+  if (carMarker) map.removeLayer(carMarker);
+
+  routeControl = L.Routing.control({
+    waypoints: [
+      L.latLng(start[0], start[1]),
+      L.latLng(end[0], end[1]),
+    ],
+    show: false,
+    createMarker: () => null,
+    addWaypoints: false,
+    routeWhileDragging: false,
+    lineOptions: {
+      styles: [{ color: "#00ffaa", weight: 7, opacity: 0.8 }],
+    },
+  }).addTo(map);
+
+  routeControl.on("routesfound", (e) => {
+    const route = e.routes[0];
+    const pts = route.coordinates;
+
+    const dist = (route.summary.totalDistance / 1000).toFixed(1);
+    const time = Math.round(route.summary.totalTime / 60);
+
+    updateHolo(`Distance: ${dist} km • Time: ${time} mins<br>Target: ${dest}`);
+    speak(`Routing to ${dest}. Distance ${dist} kilometers.`);
+
+    document.getElementById("driveSound").play();
+
+    steps = route.instructions.map((i) => ({
+      text: i.text,
+      latLng: i.latLng,
+    }));
+
+    renderSteps();
+    currentStep = 0;
+
+    animateCar(pts, route.summary.totalTime);
+  });
+}
+
+/* ======================================================
+   CAR ANIMATION
+====================================================== */
+function animateCar(points, totalTime) {
+  const duration = Math.max(totalTime * 100, 12000);
+
+  carMarker = L.Marker.movingMarker(
+    points.map((p) => [p.lat, p.lng]),
+    duration,
+    { autostart: true, icon: carIcon }
+  ).addTo(map);
+
+  carMarker.on("moving", (e) => {
+    map.panTo(e.latlng, { animate: true });
+    checkStep(e.latlng);
+  });
+
+  carMarker.once("end", () => {
+    updateHolo("Destination reached.");
+    speak("You have reached your destination.");
+    document.getElementById("driveSound").pause();
+    document.getElementById("endSound").play();
+    document.getElementById("steps").style.display = "none";
+
+    matrixBurst();
+  });
+}
+
+/* ======================================================
+   TURN-BY-TURN CHECK
+====================================================== */
+function checkStep(latlng) {
+  if (currentStep >= steps.length) return;
+
+  const step = steps[currentStep];
+  if (distance(latlng, step.latLng) < 0.2) {
+    speak(step.text);
+    highlight(currentStep);
+    currentStep++;
+  }
+}
+
+/* ======================================================
+   HAVERSINE DISTANCE
+====================================================== */
+function distance(a, b) {
+  const R = 6371;
+  const dLat = (b.lat - a.lat) * Math.PI / 180;
+  const dLon = (b.lng - a.lng) * Math.PI / 180;
+
+  const lat1 = a.lat * Math.PI / 180;
+  const lat2 = b.lat * Math.PI / 180;
+
+  const v =
+    Math.sin(dLat / 2) ** 2 +
+    Math.sin(dLon / 2) ** 2 * Math.cos(lat1) * Math.cos(lat2);
+
+  return R * 2 * Math.atan2(Math.sqrt(v), Math.sqrt(1 - v));
+}
+
+/* ======================================================
+   RENDER STEPS
+====================================================== */
+function renderSteps() {
+  let box = document.getElementById("steps");
+  let list = document.getElementById("stepsList");
+
+  list.innerHTML = "";
+  steps.forEach((s, i) => {
+    let li = document.createElement("li");
+    li.textContent = `${i + 1}. ${s.text}`;
+    list.appendChild(li);
+  });
+
+  box.style.display = "block";
+}
+
+function highlight(i) {
+  const items = [...document.querySelectorAll("#steps li")];
+  items.forEach((li) => li.classList.remove("active"));
+  items[i].classList.add("active");
+}
+
+/* ======================================================
+   HOLO PANEL UPDATE
+====================================================== */
+function updateHolo(msg) {
+  let nav = document.getElementById("navInfo");
+  nav.innerHTML = msg;
+  nav.style.textShadow = "0 0 18px var(--b)";
+
+  setTimeout(() => (nav.style.textShadow = "0 0 10px var(--g)"), 500);
+}
+
+/* ======================================================
+   SPEECH
+====================================================== */
+function speak(msg) {
+  if (!window.speechSynthesis) return;
+  const t = new SpeechSynthesisUtterance(msg);
+  t.lang = "en-US";
+  t.rate = 1.1;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(t);
+}
+
+/* ======================================================
+   MATRIX BURST — Ultra Pack F
+====================================================== */
+function matrixBurst() {
+  for (let i = 0; i < 50; i++) {
+    const c = document.createElement("div");
+    c.style.position = "fixed";
+    c.style.left = Math.random() * 100 + "vw";
+    c.style.top = "0vh";
+    c.style.fontFamily = "monospace";
+    c.style.fontSize = "20px";
+    c.style.color = "#00ffaa";
+    c.innerHTML = chars[Math.floor(Math.random() * chars.length)];
+    c.style.transition = "top 2.5s ease-in";
+    c.style.zIndex = 9999;
+
+    document.body.appendChild(c);
+
+    setTimeout(() => (c.style.top = "100vh"), 50);
+    setTimeout(() => c.remove(), 2600);
+  }
+}
+
+/* Enter key */
+destination.addEventListener("keypress", (e) => {
+  if (e.key === "Enter") startNavigation();
+});
+
+console.log("Ultra Pack F Loaded ⚡");
+
+</script>
+</body>
+</html>
+

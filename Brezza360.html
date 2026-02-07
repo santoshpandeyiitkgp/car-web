@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f0f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .container {
+            text-align: center;
+        }
+        h1 {
+            color: #333;
+        }
+        .viewer {
+            width: 600px;
+            height: 400px;
+            overflow: hidden;
+            border: 2px solid #333;
+            position: relative;
+            cursor: grab;
+        }
+        .viewer:active {
+            cursor: grabbing;
+        }
+        .image-strip {
+            display: flex;
+            height: 100%;
+            transition: transform 0.1s ease-out;
+        }
+        .image-strip img {
+            width: 600px;
+            height: 400px;
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Brezza 360 Degree View</h1>
+        <p>Drag left or right to rotate the car view.</p>
+        <div class="viewer" id="viewer">
+            <div class="image-strip" id="imageStrip">
+                <!-- Images will be loaded here via JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const viewer = document.getElementById('viewer');
+        const imageStrip = document.getElementById('imageStrip');
+        let isDragging = false;
+        let startX;
+        let currentX = 0;
+        let totalImages = 36; // Assuming 36 images for 360 degrees (10 degrees each)
+        let imageWidth = 600; // Width of each image
+
+        // Load images (using actual URLs from Cardekho)
+        const baseUrl = 'https://stimg.cardekho.com/images/carexteriorimages/630x420/Maruti/Brezza/10387/1755776307393/front-left-side-';
+        for (let i = 1; i <= totalImages; i++) {
+            const img = document.createElement('img');
+            img.src = `${baseUrl}${i}.jpg`; // Assuming images are numbered 1 to 36
+            img.alt = `Brezza view ${i}`;
+            imageStrip.appendChild(img);
+        }
+
+        // Mouse events
+        viewer.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            startX = e.clientX - currentX;
+            viewer.style.cursor = 'grabbing';
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            currentX = e.clientX - startX;
+            updateView();
+        });
+
+        document.addEventListener('mouseup', () => {
+            isDragging = false;
+            viewer.style.cursor = 'grab';
+        });
+
+        // Touch events for mobile
+        viewer.addEventListener('touchstart', (e) => {
+            isDragging = true;
+            startX = e.touches[0].clientX - currentX;
+        });
+
+        viewer.addEventListener('touchmove', (e) => {
+            if (!isDragging) return;
+            currentX = e.touches[0].clientX - startX;
+            updateView();
+        });
+
+        viewer.addEventListener('touchend', () => {
+            isDragging = false;
+        });
+
+        function updateView() {
+            // Calculate the rotation based on drag
+            let maxDrag = totalImages * imageWidth;
+            if (currentX > 0) currentX = 0;
+            if (currentX < -maxDrag + imageWidth) currentX = -maxDrag + imageWidth;
+            imageStrip.style.transform = `translateX(${currentX}px)`;
+        }
+
+        // Auto rotate on load
+        let autoRotate = setInterval(() => {
+            if (!isDragging) {
+                currentX -= imageWidth / 10; // Slow rotation
+                if (currentX < - (totalImages - 1) * imageWidth) currentX = 0;
+                updateView();
+            }
+        }, 100);
+
+        // Stop auto rotate on interaction
+        viewer.addEventListener('mouseenter', () => clearInterval(autoRotate));
+        viewer.addEventListener('mouseleave', () => {
+            autoRotate = setInterval(() => {
+                if (!isDragging) {
+                    currentX -= imageWidth / 10;
+                    if (currentX < - (totalImages - 1) * imageWidth) currentX = 0;
+                    updateView();
+                }
+            }, 100);
+        });
+    </script>
+</body>
+</html>

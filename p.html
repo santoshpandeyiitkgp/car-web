@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+    <style>
+        body { font-family: sans-serif; margin: 0; display: flex; flex-direction: column; height: 100vh; }
+        .header { background: #333; color: white; padding: 10px 20px; font-weight: bold; }
+        
+        /* Layout Container */
+        .container { display: flex; flex: 1; border-top: 1px solid #ccc; }
+        
+        /* Editor Section */
+        .editor-area { width: 50%; padding: 10px; background: #282c34; display: flex; flex-direction: column; }
+        textarea { 
+            flex: 1; 
+            background: transparent; 
+            color: #abb2bf; 
+            border: none; 
+            resize: none; 
+            outline: none; 
+            font-family: 'Courier New', Courier, monospace; 
+            font-size: 16px;
+        }
+
+        /* Preview Section */
+        .preview-area { width: 50%; background: white; }
+        iframe { width: 100%; height: 100%; border: none; }
+    </style>
+</head>
+<body>
+
+<div class="header">HTML Real-Time Preview</div>
+
+<div class="container">
+    <div class="editor-area">
+        <textarea id="html-code" placeholder="Type your HTML/CSS here..." spellcheck="false"><h1>Hello World!</h1>
+<p>Change this text to see it update.</p>
+<style>
+  h1 { color: dodgerblue; }
+</style></textarea>
+    </div>
+    
+    <div class="preview-area">
+        <iframe id="preview-window"></iframe>
+    </div>
+</div>
+
+<script>
+    const textarea = document.getElementById('html-code');
+    const preview = document.getElementById('preview-window');
+
+    function updatePreview() {
+        const doc = preview.contentDocument || preview.contentWindow.document;
+        doc.open();
+        doc.write(textarea.value);
+        doc.close();
+    }
+
+    // Update the preview whenever the user types
+    textarea.addEventListener('input', updatePreview);
+
+    // Initial call to show default text
+    updatePreview();
+</script>
+
+</body>
+</html>

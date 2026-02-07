@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    
+    .color-swatch {
+      transition: transform 0.2s;
+    }
+    
+    .color-swatch:hover {
+      transform: scale(1.05);
+    }
+    
+    .compliance-badge {
+      font-size: 0.7rem;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.25rem;
+      font-weight: 600;
+    }
+    
+    .pass-aa {
+      background-color: #10b981;
+      color: white;
+    }
+    
+    .pass-aaa {
+      background-color: #059669;
+      color: white;
+    }
+    
+    .fail {
+      background-color: #ef4444;
+      color: white;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app-wrapper" class="h-full w-full overflow-auto" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+   <div class="min-h-full py-8 px-4">
+    <div class="max-w-7xl mx-auto"><!-- Header -->
+     <div class="text-center mb-8">
+      <h1 id="main-title" class="text-4xl font-bold text-white mb-2">Color Accessibility Simulator</h1>
+      <p id="subtitle" class="text-xl text-purple-100">Test colors across vision impairments with WCAG compliance</p>
+     </div><!-- Original Colors -->
+     <div class="bg-white rounded-2xl shadow-2xl p-6 mb-6">
+      <h2 class="text-2xl font-bold text-gray-800 mb-4">Original Color Palette</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="original-colors"><!-- Colors will be inserted here -->
+      </div>
+     </div><!-- Vision Simulations -->
+     <div id="vision-simulations" class="space-y-6"><!-- Simulations will be inserted here -->
+     </div><!-- Color Suggestions -->
+     <div class="bg-white rounded-2xl shadow-2xl p-6 mt-6">
+      <h2 class="text-2xl font-bold text-gray-800 mb-4">💡 Accessibility Recommendations</h2>
+      <div class="space-y-4" id="recommendations"><!-- Recommendations will be inserted here -->
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      main_title: "Color Accessibility Simulator",
+      subtitle: "Test colors across vision impairments with WCAG compliance",
+      background_color: "#667eea",
+      surface_color: "#ffffff",
+      text_color: "#1f2937",
+      primary_action_color: "#3366CC",
+      secondary_action_color: "#764ba2",
+      font_family: "system-ui",
+      font_size: 16
+    };
+
+    const colorPalette = [
+      { name: "Primary Blue", hex: "#3366CC", textColor: "#ffffff" },
+      { name: "Accent Orange", hex: "#FF9900", textColor: "#000000" },
+      { name: "Success Green", hex: "#66CC33", textColor: "#000000" }
+    ];
+
+    const visionTypes = [
+      { name: "Deuteranopia", description: "Red-green colorblindness (green weak)", emoji: "🟢" },
+      { name: "Protanopia", description: "Red-green colorblindness (red weak)", emoji: "🔴" },
+      { name: "Tritanopia", description: "Blue-yellow colorblindness", emoji: "🔵" }
+    ];
+
+    function getLuminance(hex) {
+      const rgb = parseInt(hex.slice(1), 16);
+      const r = ((rgb >> 16) & 0xff) / 255;
+      const g = ((rgb >> 8) & 0xff) / 255;
+      const b = (rgb & 0xff) / 255;
+      
+      const [rs, gs, bs] = [r, g, b].map(c => 
+        c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)
+      );
+      
+      return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
+    }
+
+    function getContrastRatio(hex1, hex2) {
+      const lum1 = getLuminance(hex1);
+      const lum2 = getLuminance(hex2);
+      const lighter = Math.max(lum1, lum2);
+      const darker = Math.min(lum1, lum2);
+      return (lighter + 0.05) / (darker + 0.05);
+    }
+
+    function getComplianceBadges(ratio) {
+      const badges = [];
+      if (ratio >= 4.5) {
+        badges.push('<span class="compliance-badge pass-aa">AA Normal</span>');
+      }
+      if (ratio >= 7) {
+        badges.push('<span class="compliance-badge pass-aaa">AAA Normal</span>');
+      }
+      if (ratio >= 3) {
+        badges.push('<span class="compliance-badge pass-aa">AA Large</span>');
+      }
+      if (badges.length === 0) {
+        badges.push('<span class="compliance-badge fail">Fails WCAG</span>');
+      }
+      return badges.join(' ');
+    }
+
+    function simulateColorBlindness(hex, type) {
+      const rgb = parseInt(hex.slice(1), 16);
+      let r = ((rgb >> 16) & 0xff) / 255;
+      let g = ((rgb >> 8) & 0xff) / 255;
+      let b = (rgb & 0xff) / 255;
+
+      let matrix;
+      if (type === "Deuteranopia") {
+        matrix = [[0.625, 0.375, 0], [0.7, 0.3, 0], [0, 0.3, 0.7]];
+      } else if (type === "Protanopia") {
+        matrix = [[0.567, 0.433, 0], [0.558, 0.442, 0], [0, 0.242, 0.758]];
+      } else if (type === "Tritanopia") {
+        matrix = [[0.95, 0.05, 0], [0, 0.433, 0.567], [0, 0.475, 0.525]];
+      }
+
+      const newR = Math.min(255, Math.max(0, Math.round((r * matrix[0][0] + g * matrix[0][1] + b * matrix[0][2]) * 255)));
+      const newG = Math.min(255, Math.max(0, Math.round((r * matrix[1][0] + g * matrix[1][1] + b * matrix[1][2]) * 255)));
+      const newB = Math.min(255, Math.max(0, Math.round((r * matrix[2][0] + g * matrix[2][1] + b * matrix[2][2]) * 255)));
+
+      return `#${((1 << 24) + (newR << 16) + (newG << 8) + newB).toString(16).slice(1).toUpperCase()}`;
+    }
+
+    function renderOriginalColors() {
+      const container = document.getElementById('original-colors');
+      const customFont = window.elementSdk?.config?.font_family || defaultConfig.font_family;
+      const baseFontSize = window.elementSdk?.config?.font_size || defaultConfig.font_size;
+      const textColor = window.elementSdk?.config?.text_color || defaultConfig.text_color;
+      
+      container.innerHTML = colorPalette.map(color => {
+        const contrastRatio = getContrastRatio(color.hex, color.textColor).toFixed(2);
+        const badges = getComplianceBadges(parseFloat(contrastRatio));
+        
+        return `
+          <div class="color-swatch rounded-xl shadow-lg overflow-hidden">
+            <div style="background-color: ${color.hex}; color: ${color.textColor};" class="h-32 flex items-center justify-center">
+              <div class="text-center">
+                <p style="font-family: ${customFont}, system-ui, sans-serif; font-size: ${baseFontSize * 1.25}px; font-weight: 600;">${color.name}</p>
+                <p style="font-family: ${customFont}, system-ui, sans-serif; font-size: ${baseFontSize * 0.875}px; opacity: 0.9;">${color.hex}</p>
+              </div>
+            </div>
+            <div class="p-3 bg-gray-50">
+              <p style="font-family: ${customFont}, system-ui, sans-serif; font-size: ${baseFontSize * 0.8}px; color: ${textColor}; margin: 0 0 0.5rem 0;">
+                Contrast: <strong>${contrastRatio}:1</strong>
+              </p>
+              <div class="flex flex-wrap gap-1">
+                ${badges}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderVisionSimulations() {
+      const container = document.getElementById('vision-simulations');
+      const customFont = window.elementSdk?.config?.font_family || defaultConfig.font_family;
+      const baseFontSize = window.elementSdk?.config?.font_size || defaultConfig.font_size;
+      const surfaceColor = window.elementSdk?.config?.surface_color || defaultConfig.surface_color;
+      const textColor = window.elementSdk?.config?.text_color || defaultConfig.text_color;
+      
+      container.innerHTML = visionTypes.map(vision => {
+        const simulatedColors = colorPalette.map(color => ({
+          ...color,
+          simulatedHex: simulateColorBlindness(color.hex, vision.name)
+        }));
+
+        const colorSwatches = simulatedColors.map(color => {
+          const contrastRatio = getContrastRatio(color.simulatedHex, color.textColor).toFixed(2);
+          const badges = getComplianceBadges(parseFloat(contrastRatio));
+          
+          return `
+            <div class="color-swatch rounded-xl shadow-lg overflow-hidden">
+              <div style="background-color: ${color.simulatedHex}; color: ${color.textColor};" class="h-32 flex items-center justify-center">
+                <div class="text-center">
+                  <p style="font-family: ${customFont}, system-ui, sans-serif; font-size: ${baseFontSize * 1.25}px; font-weight: 600;">${color.name}</p>
+                  <p style="font-family: ${customFont}, system-ui, sans-serif; font-size: ${baseFontSize * 0.875}px; opacity: 0.9;">${color.simulatedHex}</p>
+                  <p style="font-family: ${customFont}, system-ui, sans-serif; font-size: ${baseFontSize * 0.75}px; opacity: 0.7;">was ${color.hex}</p>
+                </div>
+              </div>
+              <div class="p-3 bg-gray-50">
+                <p style="font-family: ${customFont}, system-ui, sans-serif; font-size: ${baseFontSize * 0.8}px; color: ${textColor}; margin: 0 0 0.5rem 0;">
+                  Contrast: <strong>${contrastRatio}:1</strong>
+                </p>
+                <div class="flex flex-wrap gap-1">
+                  ${badges}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl shadow-2xl p-6" style="background-color: ${surfaceColor};">
+            <h2 style="font-family: ${customFont}, system-ui, sans-serif; font-size: ${baseFontSize * 1.5}px; font-weight: bold; color: ${textColor}; margin: 0 0 0.5rem 0;">
+              ${vision.emoji} ${vision.name}
+            </h2>
+            <p style="font-family: ${customFont}, system-ui, sans-serif; font-size: ${baseFontSize}px; color: ${textColor}; opacity: 0.7; margin: 0 0 1rem 0;">
+              ${vision.description}
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${colorSwatches}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRecommendations() {
+      const container = document.getElementById('recommendations');
+      const customFont = window.elementSdk?.config?.font_family || defaultConfig.font_family;
+      const baseFontSize = window.elementSdk?.config?.font_size || defaultConfig.font_size;
+      const textColor = window.elementSdk?.config?.text_color || defaultConfig.text_color;
+      
+      const recommendations = [
+        {
+          title: "Blue (#3366CC) Performance",
+          status: "good",
+          message: "Excellent choice! Blue maintains good distinction across all vision types and passes WCAG AA/AAA standards with white text."
+        },
+        {
+          title: "Orange (#FF9900) Consideration",
+          status: "warning",
+          message: "Orange shows significant shifts in deuteranopia and protanopia. Consider using patterns or icons alongside color for critical information."
+        },
+        {
+          title: "Green (#66CC33) Adjustment",
+          status: "warning",
+          message: "Green appears similar to orange in red-green colorblindness. Avoid using these colors together to distinguish elements."
+        },
+        {
+          title: "General Best Practices",
+          status: "info",
+          message: "Use high contrast combinations (4.5:1 minimum), combine color with text/icons, and test with actual colorblind users when possible."
+        }
+      ];
+
+      const statusColors = {
+        good: "#10b981",
+        warning: "#f59e0b",
+        info: "#3b82f6"
+      };
+
+      container.innerHTML = recommendations.map(rec => `
+        <div class="flex gap-4 p-4 rounded-lg" style="background-color: ${statusColors[rec.status]}15; border-left: 4px solid ${statusColors[rec.status]};">
+          <div class="flex-1">
+            <h3 style="font-family: ${customFont}, system-ui, sans-serif; font-size: ${baseFontSize * 1.125}px; font-weight: 600; color: ${textColor}; margin: 0 0 0.5rem 0;">
+              ${rec.title}
+            </h3>
+            <p style="font-family: ${customFont}, system-ui, sans-serif; font-size: ${baseFontSize * 0.875}px; color: ${textColor}; opacity: 0.8; margin: 0;">
+              ${rec.message}
+            </p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function onConfigChange(config) {
+      const mainTitle = document.getElementById('main-title');
+      const subtitle = document.getElementById('subtitle');
+      const appWrapper = document.getElementById('app-wrapper');
+
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseFontSize = config.font_size || defaultConfig.font_size;
+      const backgroundColor = config.background_color || defaultConfig.background_color;
+
+      mainTitle.textContent = config.main_title || defaultConfig.main_title;
+      mainTitle.style.fontFamily = `${customFont}, system-ui, sans-serif`;
+      mainTitle.style.fontSize = `${baseFontSize * 2}px`;
+
+      subtitle.textContent = config.subtitle || defaultConfig.subtitle;
+      subtitle.style.fontFamily = `${customFont}, system-ui, sans-serif`;
+      subtitle.style.fontSize = `${baseFontSize * 1.25}px`;
+
+      appWrapper.style.background = `linear-gradient(135deg, ${backgroundColor} 0%, ${config.secondary_action_color || defaultConfig.secondary_action_color} 100%)`;
+
+      renderOriginalColors();
+      renderVisionSimulations();
+      renderRecommendations();
+    }
+
+    function mapToCapabilities(config) {
+      return {
+        recolorables: [
+          {
+            get: () => config.background_color || defaultConfig.background_color,
+            set: (value) => {
+              config.background_color = value;
+              if (window.elementSdk) window.elementSdk.setConfig({ background_color: value });
+            }
+          },
+          {
+            get: () => config.surface_color || defaultConfig.surface_color,
+            set: (value) => {
+              config.surface_color = value;
+              if (window.elementSdk) window.elementSdk.setConfig({ surface_color: value });
+            }
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (value) => {
+              config.text_color = value;
+              if (window.elementSdk) window.elementSdk.setConfig({ text_color: value });
+            }
+          },
+          {
+            get: () => config.primary_action_color || defaultConfig.primary_action_color,
+            set: (value) => {
+              config.primary_action_color = value;
+              if (window.elementSdk) window.elementSdk.setConfig({ primary_action_color: value });
+            }
+          },
+          {
+            get: () => config.secondary_action_color || defaultConfig.secondary_action_color,
+            set: (value) => {
+              config.secondary_action_color = value;
+              if (window.elementSdk) window.elementSdk.setConfig({ secondary_action_color: value });
+            }
+          }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => config.font_family || defaultConfig.font_family,
+          set: (value) => {
+            config.font_family = value;
+            if (window.elementSdk) window.elementSdk.setConfig({ font_family: value });
+          }
+        },
+        fontSizeable: {
+          get: () => config.font_size || defaultConfig.font_size,
+          set: (value) => {
+            config.font_size = value;
+            if (window.elementSdk) window.elementSdk.setConfig({ font_size: value });
+          }
+        }
+      };
+    }
+
+    function mapToEditPanelValues(config) {
+      return new Map([
+        ["main_title", config.main_title || defaultConfig.main_title],
+        ["subtitle", config.subtitle || defaultConfig.subtitle]
+      ]);
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+
+    renderOriginalColors();
+    renderVisionSimulations();
+    renderRecommendations();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b923aa2c51dc195',t:'MTc2NzYwODI3OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

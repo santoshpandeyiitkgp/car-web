@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+  <style>
+    /* General Styles */
+    body {
+      font-family: 'Arial', sans-serif;
+      background-color: #121212;
+      color: #fff;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+    h1, h3 {
+      text-align: center;
+      color: #00ff00;
+      text-shadow: 0 0 10px #00ff00;
+    }
+    .container {
+      display: flex;
+      justify-content: space-around;
+      margin: 20px;
+    }
+    .viewport {
+      position: relative;
+      width: 60%;
+      height: 500px;
+      background-color: #333;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+    }
+    .viewport img {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      max-width: 100%;
+      max-height: 100%;
+      transition: transform 0.3s ease;
+    }
+    .controls {
+      width: 30%;
+      background-color: #222;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 0 20px rgba(0, 255, 0, 0.5);
+    }
+    .controls label, .controls input, .controls select, .controls button {
+      width: 100%;
+      margin-bottom: 10px;
+      padding: 10px;
+      background-color: #444;
+      border: none;
+      border-radius: 5px;
+      color: #fff;
+    }
+    .controls button {
+      background-color: #00ff00;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+    .controls button:hover {
+      background-color: #00cc00;
+    }
+    .car-grid {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .car-card {
+      width: 150px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+      border: 2px solid transparent;
+    }
+    .car-card:hover {
+      transform: scale(1.1);
+      border-color: #00ff00;
+    }
+    .car-card img {
+      width: 100%;
+      border-radius: 5px;
+    }
+    .car-card.selected {
+      border: 2px solid #00ff00;
+    }
+    #overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Enhanced Car Designer Studio</h1>
+
+  <div class="container">
+    <!-- Car Selection -->
+    <div class="controls">
+      <h3>Select a Car</h3>
+      <div class="car-grid" id="carGrid">
+        <!-- Car Cards will be populated here -->
+      </div>
+      <label for="overlaySelect">Select Overlay</label>
+      <select id="overlaySelect">
+        <option value="none">None</option>
+        <option value="spoiler">Spoiler</option>
+        <option value="decal">Decal</option>
+        <option value="wheel">Wheel</option>
+      </select>
+      <label for="colorPicker">Car Color</label>
+      <input type="color" id="colorPicker" value="#ffffff">
+      <label for="opacityRange">Overlay Opacity</label>
+      <input type="range" id="opacityRange" min="0" max="100" value="100">
+      <button id="applyButton">Apply Overlay</button>
+      <button id="downloadButton">Download Design</button>
+    </div>
+
+    <!-- Car Viewport -->
+    <div class="viewport" id="viewport">
+      <img id="carImage" src="" alt="Car Image">
+      <div id="overlay"></div>
+    </div>
+  </div>
+
+  <script>
+    const cars = [
+      { name: 'Tata Nexon', image: 'https://www.91wheels.com/cars/tata/nexon' },
+      { name: 'Mahindra XUV700', image: 'https://www.91wheels.com/cars/mahindra/xuv700' },
+      { name: 'MG Hector', image: 'https://www.91wheels.com/cars/mg/hector' },
+      { name: 'BMW i8', image: 'https://www.91wheels.com/cars/bmw/i8' },
+      { name: 'Tesla Model 3', image: 'https://www.91wheels.com/cars/tesla/model-3' }
+    ];
+
+    const carGrid = document.getElementById('carGrid');
+    const carImage = document.getElementById('carImage');
+    const overlay = document.getElementById('overlay');
+    const overlaySelect = document.getElementById('overlaySelect');
+    const colorPicker = document.getElementById('colorPicker');
+    const opacityRange = document.getElementById('opacityRange');
+    const applyButton = document.getElementById('applyButton');
+    const downloadButton = document.getElementById('downloadButton');
+
+    let selectedCar = null;
+
+    // Populate car grid
+    cars.forEach((car, index) => {
+      const carCard = document.createElement('div');
+      carCard.classList.add('car-card');
+      carCard.innerHTML = `<img src="${car.image}" alt="${car.name}"><p>${car.name}</p>`;
+      carCard.addEventListener('click', () => selectCar(index));
+      carGrid.appendChild(carCard);
+    });
+
+    function selectCar(index) {
+      selectedCar = cars[index];
+      carImage.src = selectedCar.image;
+      carImage.alt = selectedCar.name;
+      document.querySelectorAll('.car-card').forEach(card => card.classList.remove('selected'));
+      carGrid.children[index].classList.add('selected');
+    }
+
+    // Apply overlay
+    applyButton.addEventListener('click', () => {
+      const overlayType = overlaySelect.value;
+      if (overlayType !== 'none') {
+        overlay.style.display = 'block';
+        overlay.style.backgroundImage = `url('https://example.com/${overlayType}.png')`;
+        overlay.style.opacity = opacityRange.value / 100;
+        overlay.style.pointerEvents = 'auto';
+      } else {
+        overlay.style.display = 'none';
+      }
+    });
+
+    // Download design
+    downloadButton.addEventListener('click', () => {
+      if (!selectedCar) {
+        alert('Please select a car first.');
+        return;
+      }
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      img.src = carImage.src;
+      img.onload = () => {
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+        if (overlay.style.display === 'block') {
+          const overlayImg = new Image();
+          overlayImg.src = overlay.style.backgroundImage.slice(5, -2);
+          overlayImg.onload = () => {
+            ctx.globalAlpha = overlay.style.opacity;
+            ctx.drawImage(overlayImg, 0, 0, img.width, img.height);
+            const dataUrl = canvas.toDataURL('image/png');
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = `${selectedCar.name}_Design.png`;
+            a.click();
+          };
+        } else {
+          const dataUrl = canvas.toDataURL('image/png');
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = `${selectedCar.name}_Design.png`;
+          a.click();
+        }
+      };
+    });
+  </script>
+
+</body>
+</html>

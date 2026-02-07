@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+<style>
+/* Background animation */
+@keyframes gradientMove {
+  0% {background-position: 0% 50%;}
+  50% {background-position: 100% 50%;}
+  100% {background-position: 0% 50%;}
+}
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(-45deg, #111, #222, #333, #111);
+  background-size: 400% 400%;
+  animation: gradientMove 12s ease infinite;
+  color: white;
+  overflow-x: hidden;
+}
+header {
+  text-align: center;
+  padding: 30px;
+  font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: #0ff;
+  text-shadow: 0 0 15px cyan, 0 0 25px magenta;
+  animation: glowTitle 2s infinite alternate;
+}
+@keyframes glowTitle {
+  from { text-shadow: 0 0 10px cyan; }
+  to { text-shadow: 0 0 30px magenta; }
+}
+#search {
+  width: 60%;
+  display: block;
+  margin: 10px auto 40px;
+  padding: 10px 20px;
+  border-radius: 30px;
+  border: none;
+  font-size: 1.1rem;
+  text-align: center;
+  background: #222;
+  color: #0ff;
+  box-shadow: 0 0 10px cyan;
+}
+.container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 20px;
+  padding: 20px;
+}
+.card {
+  background: rgba(255,255,255,0.05);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 0 15px #0ff3;
+  transition: transform .4s, box-shadow .4s;
+  position: relative;
+}
+.card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 0 25px cyan, 0 0 35px magenta;
+}
+.card img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+}
+.card-info {
+  padding: 15px;
+}
+.card h3 {
+  margin: 0;
+  color: #0ff;
+}
+.card p {
+  font-size: 0.9rem;
+  color: #ccc;
+}
+.popup {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: rgba(0,0,0,0.9);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+.popup-content {
+  background: #111;
+  border-radius: 20px;
+  padding: 20px;
+  max-width: 600px;
+  text-align: center;
+  box-shadow: 0 0 20px cyan;
+}
+.popup-content img {
+  width: 100%;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+.close {
+  position: absolute;
+  top: 15px;
+  right: 25px;
+  font-size: 2rem;
+  cursor: pointer;
+  color: #0ff;
+}
+audio {
+  display: none;
+}
+</style>
+</head>
+<body>
+
+<header>🚗 Indian Car Info Hub 🔥</header>
+
+<input type="text" id="search" placeholder="Search for a car (e.g. Tata, MG, Mahindra)...">
+
+<audio id="engineSound" loop autoplay>
+  <!-- Replace below with your engine sound MP3 URL -->
+  <source src="your-engine-sound.mp3" type="audio/mpeg">
+</audio>
+
+<div class="container" id="carList">
+  <!-- Cars will be injected here -->
+</div>
+
+<div class="popup" id="popup">
+  <div class="popup-content">
+    <span class="close" id="closePopup">&times;</span>
+    <img id="popupImg" src="" alt="Car">
+    <h2 id="popupTitle"></h2>
+    <p id="popupDesc"></p>
+  </div>
+</div>
+
+<script>
+const cars = [
+  { name: "Tata Nexon", img: "images/tata-nexon.jpg", desc: "Compact SUV | 5-Star Safety | Turbo Petrol & EV | Features: Sunroof, Wireless Charger, Digital Cluster." },
+  { name: "Mahindra XUV700", img: "images/mahindra-xuv700.jpg", desc: "Powerful SUV | ADAS | Dual HD Screens | 200hp Petrol / Diesel | Luxury Interior." },
+  { name: "Maruti Brezza", img: "images/maruti-brezza.jpg", desc: "Compact SUV | Smart Hybrid | LED DRLs | Touch Infotainment | Efficiency & Style." },
+  { name: "MG Hector", img: "images/mg-hector.jpg", desc: "Connected SUV | Panoramic Sunroof | ADAS | iSmart Voice Command | Spacious Interior." },
+  { name: "Hyundai Creta", img: "images/hyundai-creta.jpg", desc: "Top SUV | Digital Cockpit | Bose Sound | 1.5 Turbo Engine | Best Seller." },
+  { name: "Kia Seltos", img: "images/kia-seltos.jpg", desc: "Stylish SUV | Dual Display | ADAS | Ventilated Seats | Premium Drive Feel." },
+  { name: "Toyota Innova Hycross", img: "images/toyota-innova.jpg", desc: "Hybrid MPV | ADAS | Captain Seats | EV Drive Mode | 5-Star Comfort." },
+  { name: "Honda City", img: "images/honda-city.jpg", desc: "Premium Sedan | Hybrid Option | LaneWatch Camera | Refined Engine | Smooth Ride." },
+  { name: "Skoda Kushaq", img: "images/skoda-kushaq.jpg", desc: "German Build | Turbo Petrol | Infotainment Tech | Solid Safety | European Touch." },
+  { name: "Jeep Compass", img: "images/jeep-compass.jpg", desc: "Adventure SUV | 4x4 | Terrain Modes | Panoramic Roof | Global Design." }
+];
+
+const carList = document.getElementById('carList');
+const popup = document.getElementById('popup');
+const popupImg = document.getElementById('popupImg');
+const popupTitle = document.getElementById('popupTitle');
+const popupDesc = document.getElementById('popupDesc');
+const closePopup = document.getElementById('closePopup');
+
+function renderCars(list) {
+  carList.innerHTML = '';
+  list.forEach(car => {
+    const div = document.createElement('div');
+    div.className = 'card';
+    div.innerHTML = `
+      <img src="${car.img}" alt="${car.name}">
+      <div class="card-info">
+        <h3>${car.name}</h3>
+        <p>${car.desc}</p>
+      </div>`;
+    div.addEventListener('click', () => showPopup(car));
+    carList.appendChild(div);
+  });
+}
+
+function showPopup(car) {
+  popupImg.src = car.img;
+  popupTitle.textContent = car.name;
+  popupDesc.textContent = car.desc;
+  popup.style.display = 'flex';
+}
+
+closePopup.addEventListener('click', () => popup.style.display = 'none');
+
+document.getElementById('search').addEventListener('input', (e) => {
+  const val = e.target.value.toLowerCase();
+  const filtered = cars.filter(c => c.name.toLowerCase().includes(val));
+  renderCars(filtered);
+});
+
+renderCars(cars);
+</script>
+
+</body>
+</html>
+

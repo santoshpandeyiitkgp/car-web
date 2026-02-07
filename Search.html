@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: radial-gradient(circle at top left, #000, #0a0a0a, #111);
+    color: #00ffff;
+    overflow-x: hidden;
+  }
+
+  /* Background video */
+  #bgVideo {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.25;
+    z-index: -2;
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 3rem;
+    margin: 40px 0 20px;
+    color: #ff00ff;
+    text-shadow: 0 0 25px #ff00ff, 0 0 45px #00ffff;
+    animation: glow 1.8s infinite alternate;
+    letter-spacing: 2px;
+  }
+
+  @keyframes glow {
+    from { text-shadow: 0 0 15px #ff00ff, 0 0 30px #00ffff; }
+    to { text-shadow: 0 0 40px #ff00ff, 0 0 70px #00ffff; }
+  }
+
+  /* Search Bar */
+  .search-box {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 40px;
+  }
+
+  .search-box input {
+    width: 60%;
+    padding: 12px 20px;
+    font-size: 1.1rem;
+    border: none;
+    border-radius: 50px;
+    outline: none;
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    box-shadow: 0 0 15px #00ffff, inset 0 0 10px #ff00ff;
+    backdrop-filter: blur(12px);
+    transition: 0.4s ease;
+  }
+
+  .search-box input:focus {
+    transform: scale(1.05);
+    box-shadow: 0 0 25px #ff00ff, 0 0 50px #00ffff;
+  }
+
+  /* Card Container */
+  #carList {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+    align-items: center;
+    padding-bottom: 80px;
+  }
+
+  /* Car Card */
+  .car-card {
+    width: 85%;
+    max-width: 900px;
+    background: rgba(255, 255, 255, 0.07);
+    border-radius: 25px;
+    padding: 25px;
+    box-shadow: 0 0 40px rgba(0,255,255,0.4), inset 0 0 20px rgba(255,0,255,0.2);
+    backdrop-filter: blur(15px);
+    transition: all 0.4s ease;
+    cursor: pointer;
+    perspective: 800px;
+  }
+
+  .car-card:hover {
+    transform: rotateY(4deg) scale(1.03);
+    box-shadow: 0 0 50px #00ffff, 0 0 90px #ff00ff;
+  }
+
+  .car-card h2 {
+    text-align: center;
+    font-size: 2rem;
+    margin-bottom: 15px;
+    color: #ff6600;
+    text-shadow: 0 0 15px #ff6600, 0 0 35px #ff00ff;
+  }
+
+  .car-card p {
+    line-height: 1.7;
+    font-size: 1rem;
+    color: #ffffff;
+    text-shadow: 0 0 3px #00ffff;
+    text-align: justify;
+  }
+
+  .car-card img {
+    display: block;
+    width: 100%;
+    border-radius: 15px;
+    margin-top: 15px;
+    transition: transform 0.4s, box-shadow 0.4s;
+    box-shadow: 0 0 20px rgba(0,255,255,0.5);
+  }
+
+  .car-card img:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 40px #00ffff, 0 0 80px #ff00ff;
+  }
+
+  footer {
+    text-align: center;
+    padding: 30px 10px;
+    color: #ff00ff;
+    font-size: 1.1rem;
+    text-shadow: 0 0 20px #00ffff;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(8px);
+  }
+
+  /* Floating Background Glow */
+  .bg-glow {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(255,0,255,0.15), rgba(0,0,0,0.8));
+    animation: bgPulse 6s infinite alternate;
+    z-index: -1;
+  }
+
+  @keyframes bgPulse {
+    0% { filter: hue-rotate(0deg); }
+    100% { filter: hue-rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+
+<video autoplay muted loop id="bgVideo">
+  <source src="a.mp4" type="video/mp4">
+</video>
+<div class="bg-glow"></div>
+
+<h1>🔥 Indian Cars Showcase 🔥</h1>
+
+<div class="search-box">
+  <input type="text" id="searchInput" placeholder="🔍 Search for a car... (e.g., MG, Tata, Kia)">
+</div>
+
+<div id="carList">
+  <div class="car-card">
+    <h2>MG Hector</h2>
+    <p>Tech-laden SUV with futuristic styling, LED DRLs, iSmart system, voice command “Hello MG”, panoramic sunroof, ambient lights, 360° camera, ADAS, and luxurious cabin.</p>
+    <img src="Mg h.jpg" alt="MG Hector">
+  </div>
+
+  <div class="car-card">
+    <h2>Tata Harrier</h2>
+    <p>Muscular SUV design, projector headlamps, 10.25” infotainment, dual-zone climate, leather seats, panoramic sunroof, 6 airbags, diesel power, and elegant interior.</p>
+    <img src="harrier.jpg" alt="Tata Harrier">
+  </div>
+
+  <div class="car-card">
+    <h2>Kia Seltos</h2>
+    <p>Stylish compact SUV with LED lights, 10.25” screen, Apple CarPlay, ventilated seats, panoramic sunroof, and sporty alloy wheels.</p>
+    <img src="Sel.jpg" alt="Kia Seltos">
+  </div>
+
+  <div class="car-card">
+    <h2>Hyundai Creta</h2>
+    <p>India’s favorite SUV with BlueLink, panoramic sunroof, ventilated seats, 10.25” screen, wireless charging, and chrome finish.</p>
+    <img src="cr.jpg" alt="Hyundai Creta">
+  </div>
+
+  <div class="car-card">
+    <h2>Mahindra XUV700</h2>
+    <p>Power-packed SUV with dual HD screens, ADAS tech, AWD, 200+ HP engine, luxurious interiors, and safety-first design.</p>
+    <img src="X.jpg" alt="Mahindra XUV700">
+  </div>
+
+  <div class="car-card">
+    <h2>Jeep Compass</h2>
+    <p>Premium rugged SUV with signature grille, hill descent control, panoramic sunroof, and adventure-ready features.</p>
+    <img src="Jeep.jpg" alt="Jeep Compass">
+  </div>
+
+  <div class="car-card">
+    <h2>Renault Kaptur</h2>
+    <p>Compact SUV with European flair, floating roof, LED lamps, 8” infotainment, and perfect for urban driving.</p>
+    <img src="kap.jpg" alt="Renault Kaptur">
+  </div>
+
+  <div class="car-card">
+    <h2>Maruti Suzuki Brezza</h2>
+    <p>Smart compact SUV, LED lamps, touchscreen infotainment, climate control, and reliable performance for city and long drives.</p>
+    <img src="bre.jpg" alt="Brezza">
+  </div>
+
+  <div class="car-card">
+    <h2>Toyota Urban Cruiser</h2>
+    <p>Compact SUV, sleek design, smart play infotainment, airbags, comfortable interiors, and city-friendly drive.</p>
+    <img src="toy.jpg" alt="Toyota Urban Cruiser">
+  </div>
+
+  <div class="car-card">
+    <h2>Nissan Kicks</h2>
+    <p>Bold design, LED projectors, CVT automatic, ventilated seats, panoramic sunroof, and comfort-driven interiors.</p>
+    <img src="n.jpg" alt="Nissan Kicks">
+  </div>
+</div>
+
+<footer>⚡ Designed by Car Enthusiast | Glass Dashboard Edition ⚡</footer>
+
+<script>
+  // Live Search
+  const searchInput = document.getElementById('searchInput');
+  const carCards = document.querySelectorAll('.car-card');
+
+  searchInput.addEventListener('keyup', () => {
+    const term = searchInput.value.toLowerCase();
+    carCards.forEach(card => {
+      const text = card.textContent.toLowerCase();
+      card.style.display = text.includes(term) ? 'block' : 'none';
+    });
+  });
+</script>
+</body>
+</html>
+

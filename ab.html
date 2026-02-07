@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Car infoHub</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --primary: #00f2ff;
+    --secondary: #ff8c00;
+    --bg: #03080e;
+    --card-bg: rgba(255, 255, 255, 0.03);
+    --glass-border: rgba(255, 255, 255, 0.1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--bg);
+    color: #fff;
+    overflow-x: hidden;
+    line-height: 1.6;
+}
+
+/* CUSTOM CURSOR */
+#cursor {
+    width: 20px; height: 20px;
+    background: var(--primary);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 10000;
+    mix-blend-mode: difference;
+    transition: transform 0.1s;
+}
+
+#glow {
+    position: fixed;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0, 242, 255, 0.07) 0%, transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: -1;
+    transform: translate(-50%, -50%);
+}
+
+/* LOADER */
+#loader {
+    position: fixed; inset: 0;
+    background: #000;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 9999;
+    transition: 0.8s cubic-bezier(0.8,0,0.2,1);
+}
+.loader-bar {
+    width: 200px; height: 2px;
+    background: rgba(255,255,255,0.1);
+    margin-top: 20px; overflow: hidden;
+}
+.loader-progress {
+    width: 0%; height: 100%;
+    background: var(--primary);
+    animation: load 2s forwards;
+}
+
+@keyframes load { to { width: 100%; } }
+
+/* HEADER */
+header {
+    height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    background: radial-gradient(circle at center, #0a1622 0%, #03080e 100%);
+}
+.hero-content h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(3rem, 10vw, 6rem);
+    text-transform: uppercase;
+    letter-spacing: 5px;
+    background: linear-gradient(to right, #fff, var(--primary), var(--secondary));
+    
+    -webkit-text-fill-color: transparent;
+    animation: titleShift 5s infinite alternate;
+}
+@keyframes titleShift {
+    from { filter: hue-rotate(0deg) drop-shadow(0 0 10px rgba(0,242,255,0.5)); }
+    to { filter: hue-rotate(45deg) drop-shadow(0 0 20px rgba(255,140,0,0.5)); }
+}
+
+/* GLASS CARDS */
+section { padding: 100px 10%; position: relative; }
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--glass-border);
+    padding: 40px;
+    border-radius: 24px;
+    backdrop-filter: blur(15px);
+    margin-bottom: 40px;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+    overflow: hidden;
+}
+.card:hover {
+    transform: translateY(-10px) scale(1.02);
+    border-color: var(--primary);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+}
+
+h2 {
+    font-family: 'Orbitron';
+    font-size: 1.8rem;
+    margin-bottom: 20px;
+    display: flex; align-items: center;
+    gap: 10px;
+}
+h2::after {
+    content: '';
+    height: 2px; width: 50px;
+    background: var(--primary);
+}
+
+/* INPUTS & INTERACTION */
+input, select {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--glass-border);
+    color: #fff; padding: 15px; border-radius: 12px;
+    outline: none; transition: 0.3s;
+}
+input:focus { border-color: var(--primary); background: rgba(0,242,255,0.05); }
+
+button {
+    background: linear-gradient(90deg, #00f2ff, #0066ff);
+    color: #fff; border: none; padding: 15px 30px;
+    border-radius: 12px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 1px;
+    box-shadow: 0 4px 15px rgba(0, 242, 255, 0.3);
+    transition: 0.3s;
+}
+button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 25px rgba(0, 242, 255, 0.6);
+}
+
+/* CAR ITEMS */
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 20px; }
+.car-box {
+    background: linear-gradient(145deg, #0c1a26, #07111a);
+    padding: 20px; border-radius: 15px;
+    border-left: 4px solid var(--primary);
+    animation: slideIn 0.5s ease-out;
+}
+@keyframes slideIn { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+
+footer { padding: 50px; text-align: center; font-family: 'Orbitron'; font-size: 0.8rem; letter-spacing: 2px; opacity: 0.5; }
+
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="glow"></div>
+<div id="loader">
+    <h1 style="font-family: Orbitron; color: var(--primary);">INITIALIZING ENGINE</h1>
+    <div class="loader-bar"><div class="loader-progress"></div></div>
+</div>
+
+<header>
+    <div class="hero-content">
+        <h1>CAR INFO HUB</h1>
+        <p>Ishaan Pandey // 2026 // Automotive Future</p>
+    </div>
+</header>
+
+<section>
+    <div class="card">
+        <h2>MISSION</h2>
+        <p>I am Ishaan Pandey. I don't just study cars; I analyze the intersection of carbon fiber and code. This hub is a high-performance database built for the next generation of enthusiasts.</p>
+    </div>
+
+    <div class="card">
+        <h2>STABLE</h2>
+        <input type="text" id="search" placeholder="Filter by model name..." oninput="filterCars()">
+        <div id="carList" class="grid"></div>
+    </div>
+
+    <div class="grid">
+        <div class="card" style="margin:0">
+            <h2>AI ADVISOR</h2>
+            <select id="budget">
+                <option value="">Select Price Tier</option>
+                <option value="low">Mass Market (< 10L)</option>
+                <option value="mid">Premium (10-20L)</option>
+                <option value="high">Luxury (20L+)</option>
+            </select>
+            <button onclick="recommend()" style="margin-top:15px; width:100%">GENERATE ADVICE</button>
+            <p id="aiResult" style="margin-top:20px; font-weight:bold; color:var(--primary)"></p>
+        </div>
+
+        <div class="card" style="margin:0">
+            <h2>DRAG RACE</h2>
+            <p>Battle two random machines for power supremacy.</p>
+            <button onclick="compare()" style="margin-top:15px; width:100%">START COMPARISON</button>
+            <div id="compareResult" style="margin-top:20px; padding:10px; border-radius:10px;"></div>
+        </div>
+    </div>
+</section>
+
+<footer>
+    &copy; 2026 DESIGNED BY ISHAAN PANDEY · STAY FAST
+</footer>
+
+<script>
+const cars = [
+    {name:"Tata Nexon", price:"low", power:120},
+    {name:"Mahindra Thar", price:"mid", power:150},
+    {name:"Hyundai Creta", price:"mid", power:140},
+    {name:"Toyota Fortuner", price:"high", power:204},
+    {name:"BMW M3", price:"high", power:473},
+    {name:"Tesla Model S", price:"high", power:1020}
+];
+
+// Interactive Cursor & Glow
+const cursor = document.getElementById('cursor');
+const glow = document.getElementById('glow');
+document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+    glow.style.left = e.clientX + 'px';
+    glow.style.top = e.clientY + 'px';
+});
+
+// Render List
+const list = document.getElementById("carList");
+function render(data) {
+    list.innerHTML = data.map(c => `
+        <div class="car-box">
+            <h3 style="color:var(--primary)">${c.name}</h3>
+            <p style="font-size:0.9rem; opacity:0.7">Performance: ${c.power} HP</p>
+        </div>
+    `).join('');
+}
+render(cars);
+
+function filterCars() {
+    const q = document.getElementById("search").value.toLowerCase();
+    const filtered = cars.filter(c => c.name.toLowerCase().includes(q));
+    render(filtered);
+}
+
+function recommend() {
+    const b = document.getElementById("budget").value;
+    const matched = cars.filter(c => c.price === b);
+    const aiResult = document.getElementById("aiResult");
+    if(matched.length > 0) {
+        const pick = matched[Math.floor(Math.random()*matched.length)];
+        aiResult.innerText = `ENGINEER'S PICK: ${pick.name} (${pick.power}hp)`;
+    } else {
+        aiResult.innerText = "AWAITING INPUT...";
+    }
+}
+
+function compare() {
+    const a = cars[Math.floor(Math.random()*cars.length)];
+    const b = cars[Math.floor(Math.random()*cars.length)];
+    const res = document.getElementById("compareResult");
+    const winner = a.power > b.power ? a : b;
+    
+    res.style.background = "rgba(0, 242, 255, 0.1)";
+    res.innerHTML = `<span style="color:var(--secondary)">${a.name}</span> VS <span style="color:var(--secondary)">${b.name}</span><br>
+                     <strong style="color:var(--primary)">WINNER: ${winner.name}</strong>`;
+}
+
+// Loader Timeout
+window.addEventListener('load', () => {
+    setTimeout(() => {
+        const loader = document.getElementById("loader");
+        loader.style.opacity = "0";
+        setTimeout(() => loader.style.display = "none", 800);
+    }, 2000);
+});
+</script>
+</body>
+</html>

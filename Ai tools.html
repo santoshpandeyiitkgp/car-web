@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+
+<!-- Fonts & small icons -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#020617;
+  --panel:#0f172a;
+  --card:#111827;
+  --accent:#00eaff;
+  --accent2:#22c55e;
+  --muted:#94a3b8;
+  --glass: rgba(255,255,255,0.02);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:linear-gradient(180deg,#000,#041028);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto;color:#e6f9f5;overflow:hidden}
+:focus{outline:2px solid rgba(0,234,255,.12);outline-offset:2px}
+
+/* Matrix canvas */
+#matrix { position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.08; mix-blend-mode:screen }
+
+/* Layout */
+.app { position:relative; z-index:10; display:flex; height:100vh; }
+.sidebar { width:260px; padding:24px; background:linear-gradient(180deg,#041021,#020617); border-right:1px solid rgba(255,255,255,0.03); display:flex; flex-direction:column; gap:12px }
+.brand { font-family:Orbitron, monospace; color:var(--accent); font-size:20px; letter-spacing:1px; text-shadow:0 0 18px rgba(0,234,255,.12) }
+.mode { color:var(--muted); font-size:12px; margin-top:4px }
+.nav { margin-top:16px; display:flex; flex-direction:column; gap:8px }
+.nav button { background:transparent; border:1px solid rgba(255,255,255,0.02); color:var(--muted); padding:10px; border-radius:8px; text-align:left; cursor:pointer }
+.nav button.active { background:linear-gradient(90deg, rgba(0,234,255,0.06), rgba(34,197,94,0.04)); color:#fff; border-color:rgba(0,234,255,.08) }
+
+/* Main */
+.main { flex:1; padding:28px; overflow:auto }
+.header { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:20px }
+.header h1 { margin:0; font-family:Orbitron,monospace; color:var(--accent); letter-spacing:2px; font-size:20px; text-shadow:0 0 24px rgba(0,234,255,.06) }
+.header .subtitle { color:var(--muted); font-size:13px }
+
+/* Grid */
+.grid { display:grid; gap:18px; grid-template-columns: repeat(auto-fit, minmax(320px,1fr)) }
+
+/* Card */
+.card { background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border:1px solid rgba(255,255,255,0.02); border-radius:14px; padding:18px; box-shadow:0 8px 40px rgba(0,0,0,.6) }
+.card h3{ margin:0 0 8px 0; display:flex; gap:10px; align-items:center; color:var(--accent) }
+.card p{ margin:0 0 12px 0; color:var(--muted) }
+
+/* input group */
+.input { display:flex; gap:8px; }
+.input input[type="text"], .input textarea { flex:1; padding:10px 12px; border-radius:10px; background:#041822; border:1px solid rgba(255,255,255,0.03); color:inherit; min-height:40px }
+.input textarea { min-height:90px; resize:vertical }
+
+/* primary button */
+.btn { background:linear-gradient(90deg,var(--accent),var(--accent2)); color:#00181a; border:none; padding:10px 14px; font-weight:700; border-radius:10px; cursor:pointer; box-shadow:0 6px 24px rgba(0,234,255,.06) }
+.btn:disabled { opacity:.5; cursor:not-allowed }
+
+/* output */
+.output { background:#03151a; border-radius:8px; padding:12px; color:#dffef6; min-height:52px; border:1px inset rgba(255,255,255,0.02); white-space:pre-wrap; font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, monospace }
+.result-img { width:100%; border-radius:8px; margin-top:10px; display:none }
+
+/* console area */
+.console { margin-top:12px; background:linear-gradient(180deg,#02111a,#021a1f); border-radius:8px; padding:10px; font-family:monospace; max-height:180px; overflow:auto; border:1px solid rgba(255,255,255,0.02) }
+.console .log { color:#b7f2d6; }
+.console .err { color:#ff9ea8 }
+
+/* small controls */
+.row { display:flex; gap:8px; align-items:center }
+.select, .small-btn { background:transparent; color:var(--muted); border:1px solid rgba(255,255,255,0.03); padding:6px 8px; border-radius:8px; cursor:pointer }
+
+/* footer small note */
+.note { font-size:12px; color:var(--muted); margin-top:8px }
+
+/* responsive */
+@media (max-width:900px){
+  .app { flex-direction:column }
+  .sidebar { width:100%; height:auto; flex-direction:row; align-items:center; gap:12px; padding:12px }
+  .main { padding:12px; }
+  .grid { grid-template-columns: 1fr }
+}
+</style>
+</head>
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="app">
+  <aside class="sidebar">
+    <div>
+      <div class="brand">AI Fusion</div>
+      <div class="mode">Local Mode — No Key Required</div>
+    </div>
+
+    <nav class="nav" aria-label="Main">
+      <button class="active" data-pane="dashboard">Dashboard</button>
+      <button data-pane="text">Text Lab</button>
+      <button data-pane="image">Image Studio</button>
+      <button data-pane="code">Code Fixer</button>
+      <button data-pane="about" class="small-btn">About</button>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="header">
+      <div>
+        <h1>All-in-One Dashboard</h1>
+        <div class="subtitle">Powerful local fallbacks for text and code plus image generation</div>
+      </div>
+
+      <div class="row">
+        <button id="modeCloud" class="select" title="Switch to remote (requires key)">Use Cloud (Optional)</button>
+        <button id="clearConsole" class="small-btn">Clear Console</button>
+      </div>
+    </div>
+
+    <!-- PANE: Dashboard -->
+    <section id="pane-dashboard" class="grid">
+      <div class="card">
+        <h3>🧠 Local Text AI</h3>
+        <p>Summarize, Paraphrase, Expand, Brainstorm — runs locally with no external key.</p>
+
+        <div class="input">
+          <input id="txtPrompt" type="text" placeholder="Type a sentence or paste content to transform...">
+          <select id="textMode" class="select">
+            <option value="summarize">Summarize</option>
+            <option value="paraphrase">Paraphrase</option>
+            <option value="expand">Expand</option>
+            <option value="brainstorm">Brainstorm ideas</option>
+            <option value="qa">Quick Q&A (local)</option>
+          </select>
+          <button id="runText" class="btn">Run</button>
+        </div>
+
+        <div id="textOut" class="output" aria-live="polite">Try "Write a crisp intro for a portfolio" or paste a paragraph and choose "Summarize".</div>
+        <div class="note">Local AI is fast, privacy-friendly, and deterministic; you can always switch to cloud services later.</div>
+      </div>
+
+      <div class="card">
+        <h3>🎨 Image Studio (Pollinations)</h3>
+        <p>Generate images from text (no key required). Pollinations is free to use, may be rate-limited.</p>
+
+        <div class="input">
+          <input id="imgPrompt" type="text" placeholder="Describe an image...">
+          <button id="runImage" class="btn">Create</button>
+        </div>
+
+        <div id="imgOut" class="output">Generated image will appear below</div>
+        <img id="resultImg" class="result-img" alt="AI generated image">
+        <div class="note">Click the image to open in a new tab — you can download or refine the prompt.</div>
+      </div>
+
+      <div class="card">
+        <h3>💻 Code Fixer & Sandbox</h3>
+        <p>Paste JS/HTML/CSS, run in an isolated iframe, capture errors and console, and get static suggestions.</p>
+
+        <div style="display:flex; gap:8px; margin-bottom:10px">
+          <select id="codeLang" class="select">
+            <option value="js">JavaScript</option>
+            <option value="html">HTML</option>
+          </select>
+          <button id="analyzeBtn" class="btn">Analyze</button>
+          <button id="runCodeBtn" class="btn">Run (Sandbox)</button>
+          <button id="downloadCode" class="small-btn">Download</button>
+        </div>
+
+        <textarea id="codeIn" placeholder="Paste a JS function or HTML snippet..." style="width:100%;min-height:140px;padding:10px;border-radius:8px;background:#04161a;border:1px solid rgba(255,255,255,0.02);color:#e6f9f5"></textarea>
+        <div class="console" id="codeConsole" aria-live="polite">Output and analysis appear here...</div>
+      </div>
+
+      <div class="card">
+        <h3>🔧 Utilities</h3>
+        <p>Quick tools & status</p>
+        <div class="row" style="margin-bottom:8px">
+          <button id="sampleBtn" class="btn">Load Samples</button>
+          <button id="copyBtn" class="small-btn">Copy Output</button>
+        </div>
+        <div id="utilOut" class="output">Use the buttons above for quick samples and copying results.</div>
+      </div>
+    </section>
+
+    <!-- About / hidden by default -->
+    <section id="pane-about" style="display:none" class="card">
+      <h3>About This Page</h3>
+      <p>This dashboard runs local AI fallback logic on the client — no API key required. It provides:
+      <ul style="color:var(--muted)">
+        <li>Text transforms (summarize, paraphrase, expand, brainstorm)</li>
+        <li>Image generation via Pollinations (no key)</li>
+        <li>Code static analysis and sandboxed execution</li>
+      </ul>
+      </p>
+      <div class="note">If you want to use remote cloud models, click "Use Cloud" and paste your key — the UI will then route text & code analysis to your chosen endpoint (not enabled by default).</div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+/* ======================================================
+   Matrix background effect (subtle)
+====================================================== */
+// Safe logging queue (used before appendConsole is available)
+window.__nl_log_queue = window.__nl_log_queue || [];
+function safeLog(kind, source, text){
+  if (typeof appendConsole === 'function') appendConsole(kind, source, text);
+  else window.__nl_log_queue.push({kind, source, text});
+}
+
+// Matrix background (defensive)
+(function(){
+  const c = document.getElementById('matrix');
+  let ctx = null;
+  try { if (c && c.getContext) ctx = c.getContext('2d'); }
+  catch(e){ ctx = null; safeLog('err','System','Canvas context not available: ' + (e && e.message)); }
+
+  function resize(){ if(!c) return; c.width = innerWidth; c.height = innerHeight; cols = Math.max(1, Math.floor(c.width / 22)); drops = Array.from({length:cols}, ()=>Math.random()*c.height/22); }
+  let cols = 0, drops = []; resize(); window.addEventListener('resize', resize);
+  const chars = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  function frame(){
+    if (!ctx) return requestAnimationFrame(frame);
+    ctx.fillStyle = 'rgba(0,0,0,0.05)'; ctx.fillRect(0,0,c.width,c.height);
+    ctx.font = '15px monospace';
+    for (let i=0;i<cols;i++){
+      const ch = chars[Math.floor(Math.random()*chars.length)];
+      ctx.fillStyle = 'rgba(0,255,170,0.12)';
+      ctx.fillText(ch, i*22, drops[i]*22);
+      drops[i] += 0.8 + Math.random() * 1.2;
+      if (drops[i]*22 > c.height && Math.random() > 0.98) drops[i] = 0;
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+// Global error handlers (use safeLog so messages queue until appendConsole exists)
+window.addEventListener('error', function(e){
+  try{ safeLog('err','Uncaught', (e && e.message ? e.message : String(e)) + ' — ' + (e.filename || '') + ':' + (e.lineno||'')); }
+  catch(e2){ console.error('Error reporting failed', e2); }
+});
+
+window.addEventListener('unhandledrejection', function(e){
+  try{ safeLog('err','UnhandledRejection', e && (e.reason && (e.reason.message || String(e.reason))) || String(e)); }
+  catch(e2){ console.error('Error reporting rejection failed', e2); }
+});
+
+/* ======================================================
+   UI: Pane navigation
+====================================================== */
+document.querySelectorAll('.nav button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    // show panes
+    const pane = btn.dataset.pane;
+    document.querySelectorAll('main section').forEach(sec=>{
+      if (sec.id === 'pane-' + pane) sec.style.display = '';
+      else sec.style.display = 'none';
+    });
+  });
+});
+
+/* ======================================================
+   Local Text AI (simple heuristics & creative templates)
+   - summarize: extract key sentences
+   - paraphrase: synonyms swap & rephrase
+   - expand: append variations & details
+   - brainstorm: produce bullet ideas
+   - qa: simple local Q/A attempt
+====================================================== */
+function tokenizeSentences(text){
+  return text.replace(/\n+/g,' ').split(/([.?!]\s+)/).reduce((acc,val,idx,arr)=>{
+    if ((idx % 2) === 0){
+      const punct = (arr[idx+1] || '').trim();
+      acc.push((val+ (punct? punct : '')).trim());
+    }
+    return acc;
+  }, []).filter(Boolean);
+}
+
+function summarizeLocal(text){
+  if (!text) return 'Nothing to summarize.';
+  const s = tokenizeSentences(text);
+  if (s.length <=2) return text;
+  // heuristic: take first sentence and the most "different" one
+  const first = s[0];
+  let last = s[s.length-1];
+  if (last.length < 8 && s.length>2) last = s[Math.max(1, Math.floor(s.length/2))];
+  return first + ' — ' + last;
+}
+
+const synonyms = {
+  'good':['great','excellent','strong','solid'],
+  'bad':['poor','suboptimal','weak'],
+  'improve':['enhance','refine','upgrade','optimize'],
+  'fast':['quick','rapid','speedy'],
+  'slow':['sluggish','gradual']
+};
+
+function paraphraseLocal(text){
+  return text.split(/\b/).map(w=>{
+    const key = w.toLowerCase();
+    if (synonyms[key]) return synonyms[key][Math.floor(Math.random()*synonyms[key].length)];
+    return w;
+  }).join('').replace(/\s+/g,' ').trim();
+}
+
+function expandLocal(text){
+  if (!text) return 'No input to expand.';
+  return text + ' ' + [
+    'In addition, consider exploring adjacent approaches to increase robustness.',
+    'This approach often benefits from incremental evaluation and testing.',
+    'You might also experiment with alternative data representations for better results.',
+    'Document assumptions and expected behavior to speed debugging.'
+  ].slice(0,2 + Math.floor(Math.random()*2)).join(' ');
+}
+
+function brainstormLocal(text){
+  if (!text) return 'Start with a short prompt to brainstorm ideas.';
+  const base = text.replace(/[^a-zA-Z0-9 ]/g,'').split(' ').slice(0,6).join(' ');
+  const ideas = [];
+  for (let i=0;i<8;i++){
+    ideas.push('Idea '+(i+1)+': ' + base + ' — ' + ['use case','prototype','automation','UX refine','scaling plan','test harness'][i%6]);
+  }
+  return ideas.join('\\n');
+}
+
+function qaLocal(text){
+  // naive Q/A: find question word and return simple response
+  if (!text) return 'Ask a question like "What is a closure in JS?"';
+  const q = text.trim();
+  if (/what is|define|explain/i.test(q)) {
+    if (/closure/i.test(q)) return 'A closure is when a function retains access to its scope even after the outer function finishes — useful for encapsulation.';
+    if (/promise/i.test(q)) return 'A promise represents eventual completion or failure of an asynchronous operation.';
+  }
+}
+
+document.getElementById('runText').addEventListener('click', ()=>{
+  const prompt = document.getElementById('txtPrompt').value.trim();
+  const mode = document.getElementById('textMode').value;
+  const out = document.getElementById('textOut');
+  out.textContent = 'Thinking...';
+  setTimeout(()=>{
+    try{
+      let res = '';
+      switch(mode){
+        case 'summarize': res = summarizeLocal(prompt); break;
+        case 'paraphrase': res = paraphraseLocal(prompt); break;
+        case 'expand': res = expandLocal(prompt); break;
+        case 'brainstorm': res = brainstormLocal(prompt); break;
+        case 'qa': res = qaLocal(prompt); break;
+        default: res = 'Unknown mode';
+      }
+      out.textContent = res;
+      appendConsole('log', 'TextAI', '['+mode+'] ' + (prompt || '[no prompt]'));
+    }catch(e){
+      out.textContent = 'Error: ' + e.message;
+      appendConsole('err','TextAI', e.message);
+    }
+  }, 200);
+});
+
+/* ======================================================
+   Image Generation (Pollinations)
+====================================================== */
+document.getElementById('runImage').addEventListener('click', ()=>{
+  const p = document.getElementById('imgPrompt').value.trim();
+  const out = document.getElementById('imgOut');
+  const img = document.getElementById('resultImg');
+  if (!p) { out.textContent = 'Provide a description.'; return; }
+  out.textContent = 'Generating image...';
+  img.style.display = 'none';
+  // Pollinations endpoint
+  const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(p)}?width=1024&height=1024&nologo=true&seed=${Math.floor(Math.random()*9999)}`;
+  img.src = url;
+  img.onload = ()=>{ img.style.display = 'block'; out.textContent = 'Done. Click image to open.'; appendConsole('log','ImageAI', p); };
+  img.onerror = ()=>{ out.textContent = 'Image generation failed (try again).'; appendConsole('err','ImageAI','failed to load'); };
+  img.onclick = ()=> window.open(img.src, '_blank');
+});
+
+/* ======================================================
+   Code Fixer: static analysis + sandboxed run
+====================================================== */
+function analyzeCode(code, lang='js'){
+  const issues = [];
+  // simple checks
+  // 1) Balanced brackets
+  const stack = [];
+  const map = {')':'(',']':'[','}':'{'};
+  for (let i=0;i<code.length;i++){
+    const ch = code[i];
+    if ('([{'.includes(ch)) stack.push(ch);
+    if (')]}'.includes(ch)){
+      const top = stack.pop();
+      if (top !== map[ch]) issues.push('Mismatched ' + ch + ' at index ' + i);
+    }
+  }
+  if (stack.length) issues.push('Unclosed brackets or braces detected.');
+
+  // 2) == usage
+  const eqMatches = code.match(/[^=!]==[^=]/g);
+  if (eqMatches && eqMatches.length) issues.push('Consider using === for strict equality (found == usages).');
+
+  // 3) missing semicolons (heuristic)
+  const lines = code.split('\\n');
+  lines.forEach((ln,i)=>{
+    const t = ln.trim();
+    if (!t || t.startsWith('//') || t.endsWith(';') || t.endsWith('{') || t.endsWith('}') || t.endsWith(':')) return;
+    if (lang==='js' && /\\b(var|let|const|return|throw|break|continue)\\b/.test(t) || /\\=/.test(t) || /\\w+\\(/.test(t)) {
+      issues.push('Line '+(i+1)+': may need semicolon or is an expression: "'+t.slice(0,60)+'"');
+    }
+  });
+
+  // 4) TODOs
+  if (code.match(/TODO|FIXME/)) issues.push('Found TODO/FIXME comments — address them.');
+
+  // 5) Unterminated template literal/backtick check
+  // Count unescaped backticks — odd count likely means an unterminated template literal
+  let backtickCount = 0;
+  for (let i=0;i<code.length;i++){
+    if (code[i] === '`'){
+      // count preceding backslashes to determine if escaped
+      let j = i - 1, bs = 0;
+      while (j >= 0 && code[j] === '\\'){ bs++; j--; }
+      if (bs % 2 === 0) backtickCount++;
+    }
+  }
+  if (backtickCount % 2 !== 0) issues.push('Unterminated template literal detected (unmatched backtick).');
+
+  return issues;
+}
+
+function runInSandbox(code, lang='js'){
+  const consoleBox = document.getElementById('codeConsole');
+  consoleBox.innerHTML = 'Running in sandbox...';
+
+  // create iframe
+  const iframe = document.createElement('iframe');
+  iframe.style.display = 'none';
+  iframe.sandbox = 'allow-scripts';
+  document.body.appendChild(iframe);
+
+  // message listener
+  const onmsg = (e)=>{
+    if (!e.data) return;
+    if (e.data.type === 'console') {
+      appendConsole('log', 'Sandbox', e.data.msg);
+      consoleBox.innerHTML += '\\n' + '[log] ' + e.data.msg;
+    }
+    if (e.data.type === 'error') {
+      appendConsole('err', 'Sandbox', e.data.msg);
+      consoleBox.innerHTML += '\\n' + '[error] ' + e.data.msg;
+      cleanup();
+    }
+  };
+  window.addEventListener('message', onmsg);
+
+  // cleanup
+  function cleanup(){ try{ window.removeEventListener('message', onmsg); iframe.remove(); }catch(e){} }
+
+  // prepare srcdoc
+  const wrapper = lang === 'html' ? code :
+`<!doctype html><html><body><script>
+(function(){
+  // override console
+  ['log','warn','error','info'].forEach(fn=>{
+    const orig = console[fn];
+    console[fn] = function(){ parent.postMessage({type:'console', msg: Array.from(arguments).map(a=>String(a)).join(' ')}, '*'); orig.apply(console, arguments); };
+  });
+  window.onerror = function(msg,src,ln,cn,err){ parent.postMessage({type:'error', msg: msg + ' (line ' + ln + ')'}, '*'); };
+  try{
+    ${code}
+  }catch(e){
+    parent.postMessage({type:'error', msg: e && e.message ? e.message : String(e)}, '*');
+  }
+})();
+</script></body></html>`;
+  iframe.srcdoc = wrapper;
+  // remove iframe after 6 seconds
+  setTimeout(()=>cleanup(), 6000);
+}
+
+document.getElementById('analyzeBtn').addEventListener('click', ()=>{
+  const code = document.getElementById('codeIn').value;
+  const lang = document.getElementById('codeLang').value;
+  const consoleBox = document.getElementById('codeConsole');
+  consoleBox.innerHTML = 'Analyzing...';
+  setTimeout(()=>{
+    const findings = analyzeCode(code, lang);
+    if (!findings.length) consoleBox.textContent = 'No obvious static issues found. Try running in the sandbox to capture runtime errors.';
+    else consoleBox.textContent = 'Findings:\\n' + findings.join('\\n');
+    appendConsole('log','Analyzer','analysis complete');
+  }, 200);
+});
+
+document.getElementById('runCodeBtn').addEventListener('click', ()=>{
+  const code = document.getElementById('codeIn').value;
+  const lang = document.getElementById('codeLang').value;
+  runInSandbox(code, lang);
+});
+
+/* download code */
+document.getElementById('downloadCode').addEventListener('click', ()=>{
+  const code = document.getElementById('codeIn').value;
+  const blob = new Blob([code], {type:'text/plain'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'snippet.' + (document.getElementById('codeLang').value==='html' ? 'html' : 'js'); a.click();
+});
+
+/* utilities */
+document.getElementById('sampleBtn').addEventListener('click', ()=>{
+  document.getElementById('txtPrompt').value = 'Write a short energetic intro for a product landing page.';
+  document.getElementById('imgPrompt').value = 'Cyberpunk car on wet neon street at night, ultra detailed';
+  document.getElementById('codeIn').value = '// Example: run this snippet\\nfunction greet(name){ console.log(\"Hello \"+name); }\\ngreet(\"Neo\")';
+  appendConsole('log','Samples','Loaded samples');
+});
+
+document.getElementById('copyBtn').addEventListener('click', ()=>{
+  const text = document.getElementById('textOut').textContent || document.getElementById('imgOut').textContent || document.getElementById('utilOut').textContent;
+  navigator.clipboard?.writeText(text).then(()=> appendConsole('log','Copy','Copied to clipboard')).catch(()=> appendConsole('err','Copy','Failed to copy'));
+});
+
+/* console helpers */
+function appendConsole(kind, source, text){
+  const el = document.createElement('div');
+  el.className = kind === 'err' ? 'err' : 'log';
+  const time = new Date().toLocaleTimeString();
+  el.textContent = `[${time}] ${source}: ${String(text)}`;
+  const consoleBox = document.getElementById('codeConsole');
+  consoleBox.prepend(el);
+  // keep console trimmed
+  while(consoleBox.children.length > 200) consoleBox.removeChild(consoleBox.lastChild);
+}
+// Flush any queued logs collected before appendConsole was defined
+if (window.__nl_log_queue && window.__nl_log_queue.length){
+  window.__nl_log_queue.forEach(item => {
+    try{ appendConsole(item.kind, item.source, item.text); }catch(e){ console.error('Failed flushing log queue', e); }
+  });
+  window.__nl_log_queue = [];
+}
+document.getElementById('clearConsole').addEventListener('click', ()=>{ document.getElementById('codeConsole').textContent='Console cleared'; });
+
+/* Cloud button toggles (disabled by default) */
+document.getElementById('modeCloud').addEventListener('click', ()=>{
+  alert('Cloud mode is optional. Local fallbacks are recommended for privacy and speed. To enable cloud routing you would need to configure your server-side key handling — this demo intentionally avoids embedding keys in client code.');
+});
+
+/* small accessibility */
+document.getElementById('txtPrompt').addEventListener('keydown', (e)=> { if (e.key === 'Enter') document.getElementById('runText').click(); });
+
+/* initial message */
+appendConsole('log','System','Dashboard ready — running in Local Mode (no API key required).');
+</script>
+</body>
+</html>

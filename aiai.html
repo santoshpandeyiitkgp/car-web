@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      color: #fff;
+      overflow-x: hidden;
+      background: linear-gradient(135deg,#00141a,#00344a,#0080a8);
+      background-size: 300% 300%;
+      animation: bgMotion 10s infinite alternate ease-in-out;
+    }
+    @keyframes bgMotion {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+    .ring, .ring2, .ring3 {
+      position: fixed;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      border: 3px solid #00eaff33;
+      box-shadow: 0 0 25px #00eaff55 inset;
+      animation: rotate 10s linear infinite;
+      z-index: -1;
+    }
+    .ring { top: -80px; left: -120px; }
+    .ring2 { left: auto; right: -120px; top: 60vh; animation-duration: 16s; }
+    .ring3 { left: 50vw; top: 80vh; animation-duration: 22s; opacity: 0.5; }
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .holo-car {
+      width: 140px;
+      margin: 15px auto;
+      filter: drop-shadow(0 0 25px #00eaffaa);
+      animation: floatCar 3s ease-in-out infinite;
+      display: block;
+    }
+    @keyframes floatCar {
+      0% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+      100% { transform: translateY(0); }
+    }
+    .cursor-dot {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background: #00eaff;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0.65;
+      box-shadow: 0 0 12px #00eaff;
+      transform: translate(-50%, -50%);
+      animation: fadeDot 0.6s forwards ease-out;
+    }
+    @keyframes fadeDot {
+      from { opacity: 0.9; transform: scale(1); }
+      to { opacity: 0; transform: scale(0.3); }
+    }
+    header {
+      text-align: center;
+      padding: 30px 10px 10px;
+    }
+    h1 {
+      font-size: 2.7em;
+      color: #00eaff;
+      letter-spacing: 2px;
+      text-shadow: 0 0 25px #00eaff;
+      animation: neonPulse 2.5s infinite alternate;
+    }
+    @keyframes neonPulse {
+      from { text-shadow: 0 0 25px #00eaff, 0 0 40px #00eaff; }
+      to { text-shadow: 0 0 60px #00eaff, 0 0 80px #00eaff; }
+    }
+    .search-container {
+      width: 92%;
+      max-width: 450px;
+      margin: 20px auto;
+      position: relative;
+    }
+    .search-container input {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.1em;
+      background: rgba(255,255,255,0.9);
+      color: #111;
+      box-shadow: 0 0 15px #00eaff88;
+      transition: 0.2s;
+    }
+    .search-container input:focus {
+      outline: none;
+      transform: scale(1.03);
+      box-shadow: 0 0 20px #00eaffcc;
+    }
+    .suggestions {
+      position: absolute;
+      top: 105%;
+      width: 100%;
+      background: rgba(0,0,0,0.4);
+      backdrop-filter: blur(8px);
+      border-radius: 12px;
+      box-shadow: 0 0 15px #00eaff55;
+      display: none;
+      overflow: hidden;
+      z-index: 10;
+    }
+    .suggestions div {
+      padding: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .suggestions div:hover {
+      background: rgba(0,238,255,0.2);
+      color: #00eaff;
+    }
+    .search-btn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 14px;
+      background: linear-gradient(90deg,#00eaff,#0077ff);
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 1.1em;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 0 18px #00eaff99;
+      transition: 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+    .search-btn:hover {
+      transform: scale(1.06);
+      text-shadow: 2px 0 #00eaff, -2px 0 #0077ff;
+      background: linear-gradient(90deg,#0077ff,#00eaff);
+    }
+    .search-btn:active::after {
+      content: '';
+      position: absolute;
+      left: 50%; top: 50%;
+      width: 120%;
+      height: 120%;
+      background: radial-gradient(circle, #00eaff44 0%, transparent 80%);
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      animation: btnRipple 0.5s linear;
+    }
+    @keyframes btnRipple {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+    .result {
+      max-width: 650px;
+      width: 92%;
+      margin: 20px auto;
+      background: rgba(255,255,255,0.08);
+      padding: 20px;
+      border-radius: 16px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 0 25px #00eaff55;
+      animation: fadeIn 1s ease;
+      min-height: 120px;
+      font-size: 1.08em;
+      position: relative;
+    }
+    .result::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      border-radius: 16px;
+      pointer-events: none;
+      box-shadow: 0 0 60px #00eaff44 inset;
+      opacity: 0.2;
+    }
+    .typing {
+      border-right: 3px solid #00eaff;
+      white-space: nowrap;
+      overflow: hidden;
+      animation: typingAnim 2s steps(40), blink 0.7s infinite;
+      display: inline-block;
+      min-width: 80px;
+    }
+    @keyframes typingAnim {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+    @keyframes blink {
+      50% { border-color: transparent; }
+    }
+    .parallax {
+      transform: translateY(var(--scroll, 0px));
+    }
+    .ring, .ring2, .ring3 { pointer-events: none; }
+    /* Chat UI */
+    .chat-wrapper { width: 92%; max-width: 820px; margin: 14px auto; }
+    .chat-window { min-height: 160px; max-height: 420px; overflow:auto; padding:14px; border-radius:14px; background:linear-gradient(180deg, rgba(0,0,0,0.18), rgba(0,0,0,0.06)); box-shadow: 0 0 30px #00eaff33; border: 1px solid rgba(0,238,255,0.08); }
+    .message { margin: 12px 0; display:block; }
+    .message.ai { text-align:left; }
+    .message.user { text-align:right; }
+    .bubble { display:inline-block; padding:12px 14px; border-radius:12px; max-width:86%; font-size:0.98em; line-height:1.4; }
+    .user-bubble { background: linear-gradient(90deg,#0ff1d0,#00a6ff); color:#002; box-shadow:0 6px 20px #00eaff22; border:1px solid #00eaff22; }
+    .ai-bubble { background: linear-gradient(90deg,#00141a99,#00344acc); color:#dff; border:1px solid rgba(0,238,255,0.06); }
+    .ai-text { text-shadow: 0 0 12px #00eaff; }
+    .ai-loader { color:#00eaff; font-weight:700; letter-spacing:6px; }
+    .just-typed { animation: neonPop 0.8s; }
+    @keyframes neonPop { 0% { transform: scale(0.985); box-shadow:0 0 2px #00eaff22 } 60% { transform: scale(1.02); box-shadow:0 0 36px #00eaff66 } 100% { transform: scale(1); box-shadow:0 0 16px #00eaff44 } }
+    .neon-burst { position:fixed; width:160px; height:160px; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; z-index:9999; background:radial-gradient(circle at 30% 30%, rgba(0,234,255,0.45), rgba(0,120,255,0.08) 40%, transparent 60%); filter: blur(6px); animation: burstFade 0.9s ease-out; }
+    @keyframes burstFade { from { opacity:1; transform:scale(0.8) translate(-50%,-50%);} to { opacity:0; transform:scale(1.6) translate(-50%,-50%);} }
+    /* tiny responsive tweaks */
+    @media (max-width:600px) { .bubble { max-width:92%; } .chat-window { max-height:340px; } }
+    /* Extra Effects */
+    .glow {
+      animation: glowPulse 2s infinite alternate;
+    }
+    @keyframes glowPulse {
+      from { box-shadow: 0 0 18px #00eaff88; }
+      to { box-shadow: 0 0 38px #00eaffcc; }
+    }
+    /* Responsive */
+    @media (max-width: 700px) {
+      h1 { font-size: 1.5em; }
+      .result { font-size: 1em; padding: 12px; }
+      .search-container { max-width: 98vw; }
+      .holo-car { width: 90px; }
+    }
+    @media (max-width: 400px) {
+      .container { padding: 10px 2vw; }
+      h1 { font-size: 1em; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ring"></div>
+  <div class="ring ring2"></div>
+  <div class="ring ring3"></div>
+  <img class="holo-car parallax glow" src="https://cdn-icons-png.flaticon.com/512/7438/7438025.png">
+  <header>
+    <h1 class="parallax glow">🚗 AI Car Information Hub</h1>
+    <p style="color:#00eaffcc;text-shadow:0 0 8px #00eaff;">Ask about any car model, brand, engine, or feature!</p>
+  </header>
+  <div class="search-container">
+    <input id="carQuery" placeholder="Search any car model…" oninput="showSuggestions()">
+    <div class="suggestions" id="suggestions"></div>
+    <button class="search-btn glow" onclick="handleUserQuery()">Send</button>
+    <label style="display:flex;align-items:center;gap:8px;margin-top:8px;color:#00eaffcc;font-size:0.9em;">
+      <input id="useGPT" type="checkbox"> Use OpenAI (optional)
+    </label>
+    <input id="openaiKey" placeholder="Paste OpenAI API key (optional)" style="margin-top:8px;padding:10px;border-radius:10px;border:none;">    
+  </div>
+  <div class="chat-wrapper">
+    <div class="chat-window" id="chatWindow">
+      <div class="message ai welcome">🤖 <strong>Neo</strong>: Ready to answer everything with extreme neon effects. Try asking anything — I respond like ChatGPT but extra flashy!</div>
+    </div>
+    <div class="result" id="result">AI: Ready when you are bro 😎</div>
+  </div>
+  <footer style="text-align:center;padding:20px;color:#dff;">Neo Engine v4.0 | 100+ Cars | Neon Effects</footer>
+<script>
+  // Neon Cursor Trail
+  document.addEventListener("mousemove", e => {
+    const dot = document.createElement("div");
+    dot.className = "cursor-dot";
+    dot.style.left = e.clientX + "px";
+    dot.style.top = e.clientY + "px";
+    document.body.appendChild(dot);
+    setTimeout(() => dot.remove(), 400);
+  });
+  // Parallax
+  window.addEventListener("scroll", () => {
+    document.querySelectorAll(".parallax").forEach(el => {
+      el.style.setProperty("--scroll", window.scrollY * 0.1 + "px");
+    });
+  });
+  // Car DB (100+ cars, sample info)
+  const carDatabase = {
+    "tesla model s": { type:"Electric Luxury Sedan", engine:"Dual Motor, 100 kWh", performance:"0-100 km/h in 2.1s, Top speed 322 km/h", features:"Autopilot, 17\" touchscreen, 652 km range", history:"Launched 2012, flagship Tesla" },
+    "maruti swift": { type:"Hatchback", engine:"1.2L K-Series Petrol", performance:"0-100 km/h in 12.6s, Top speed 165 km/h", features:"ABS, dual airbags, infotainment", history:"Launched 2005, India's best-seller" },
+    "ford mustang": { type:"Sports Coupe", engine:"5.0L V8 Petrol, 450 HP", performance:"0-100 km/h in 4.3s, Top speed 250 km/h", features:"SYNC, leather seats, rear camera", history:"Iconic muscle car since 1964" },
+    "toyota fortuner": { type:"SUV", engine:"2.8L Diesel, 4x4", performance:"0-100 km/h in 9.8s, Top speed 176 km/h", features:"7 seats, hill assist, airbags", history:"Popular SUV in Asia, since 2005" },
+    "bmw m3": { type:"Sports Sedan", engine:"3.0L Twin Turbo I6", performance:"0-100 km/h in 3.9s, Top speed 250 km/h", features:"M Drive, carbon roof", history:"Performance icon since 1986" },
+    "audi a8": { type:"Luxury Sedan", engine:"3.0L V6 TFSI", performance:"0-100 km/h in 5.7s, Top speed 250 km/h", features:"Quattro, massage seats", history:"Flagship Audi, since 1994" },
+    "mercedes s-class": { type:"Luxury Sedan", engine:"3.0L I6, EQ Boost", performance:"0-100 km/h in 5.1s, Top speed 250 km/h", features:"MBUX, rear seat comfort", history:"Luxury benchmark since 1972" },
+    "tata nexon ev": { type:"Electric SUV", engine:"Permanent Magnet Motor", performance:"0-100 km/h in 9.9s, Top speed 120 km/h", features:"Connected tech, 312 km range", history:"India's top EV SUV" },
+    "mahindra thar": { type:"Offroad SUV", engine:"2.2L Diesel/2.0L Petrol", performance:"0-100 km/h in 10.2s, Top speed 155 km/h", features:"4x4, removable roof", history:"Adventure icon, India" },
+    "hyundai creta": { type:"SUV", engine:"1.5L Petrol/Diesel", performance:"0-100 km/h in 10.5s, Top speed 190 km/h", features:"Panoramic sunroof, BlueLink", history:"Best-selling SUV, India" },
+    "honda city": { type:"Sedan", engine:"1.5L i-VTEC Petrol", performance:"0-100 km/h in 10s, Top speed 180 km/h", features:"LaneWatch, cruise control", history:"Popular sedan since 1998" },
+    "kia seltos": { type:"SUV", engine:"1.5L Petrol/Diesel", performance:"0-100 km/h in 9.8s, Top speed 170 km/h", features:"UVO connect, ventilated seats", history:"Launched 2019, hit SUV" },
+    "volkswagen polo": { type:"Hatchback", engine:"1.0L TSI Petrol", performance:"0-100 km/h in 10.8s, Top speed 180 km/h", features:"Touchscreen, safety", history:"German hatch, India" },
+    "skoda superb": { type:"Luxury Sedan", engine:"2.0L TSI Petrol", performance:"0-100 km/h in 7.7s, Top speed 240 km/h", features:"Virtual cockpit, comfort", history:"Flagship Skoda" },
+    "jeep compass": { type:"SUV", engine:"2.0L Diesel/1.4L Petrol", performance:"0-100 km/h in 9.9s, Top speed 180 km/h", features:"4x4, UConnect", history:"Premium SUV, India" },
+    "maruti baleno": { type:"Hatchback", engine:"1.2L Petrol", performance:"0-100 km/h in 12.3s, Top speed 170 km/h", features:"SmartPlay, safety", history:"Premium hatch, India" },
+    "toyota innova crysta": { type:"MPV", engine:"2.4L Diesel/2.7L Petrol", performance:"0-100 km/h in 11.5s, Top speed 179 km/h", features:"7/8 seats, comfort", history:"Family MPV, India" },
+    "renault kwid": { type:"Hatchback", engine:"0.8L/1.0L Petrol", performance:"0-100 km/h in 15s, Top speed 140 km/h", features:"Touchscreen, safety", history:"Budget hatch, India" },
+    "nissan magnite": { type:"SUV", engine:"1.0L Turbo Petrol", performance:"0-100 km/h in 10.5s, Top speed 170 km/h", features:"Wireless CarPlay", history:"Compact SUV, India" },
+    "mg hector": { type:"SUV", engine:"1.5L Turbo Petrol/2.0L Diesel", performance:"0-100 km/h in 10.3s, Top speed 195 km/h", features:"iSmart, panoramic sunroof", history:"Tech SUV, India" },
+    "rolls royce phantom": { type:"Ultra Luxury Sedan", engine:"6.75L V12", performance:"0-100 km/h in 5.3s, Top speed 250 km/h", features:"Starlight roof, bespoke", history:"Ultimate luxury, UK" },
+    "bentley continental gt": { type:"Luxury Coupe", engine:"6.0L W12", performance:"0-100 km/h in 3.7s, Top speed 333 km/h", features:"Handcrafted, luxury", history:"Grand tourer, UK" },
+    "bugatti chiron": { type:"Hypercar", engine:"8.0L W16 Quad Turbo", performance:"0-100 km/h in 2.4s, Top speed 490 km/h", features:"Carbon fiber, luxury", history:"Fastest car, France" },
+    "pagani huayra": { type:"Hypercar", engine:"6.0L V12 Twin Turbo", performance:"0-100 km/h in 2.8s, Top speed 383 km/h", features:"Exotic design", history:"Italian masterpiece" },
+    "lamborghini aventador": { type:"Supercar", engine:"6.5L V12", performance:"0-100 km/h in 2.9s, Top speed 350 km/h", features:"Scissor doors", history:"Flagship Lambo" },
+    "ferrari 488 pista": { type:"Supercar", engine:"3.9L V8 Twin Turbo", performance:"0-100 km/h in 2.85s, Top speed 340 km/h", features:"Track focused", history:"Ferrari legend" },
+    "porsche 911 turbo s": { type:"Sports Car", engine:"3.8L Twin Turbo Flat-6", performance:"0-100 km/h in 2.7s, Top speed 330 km/h", features:"AWD, luxury", history:"911 icon" },
+    "aston martin db11": { type:"Grand Tourer", engine:"5.2L V12", performance:"0-100 km/h in 3.9s, Top speed 322 km/h", features:"Luxury, style", history:"British GT" },
+    "mini cooper s": { type:"Hatchback", engine:"2.0L Turbo Petrol", performance:"0-100 km/h in 6.7s, Top speed 235 km/h", features:"Go-kart feel", history:"Iconic Mini" },
+    "volvo xc90": { type:"Luxury SUV", engine:"2.0L Turbo/Supercharged", performance:"0-100 km/h in 6.5s, Top speed 180 km/h", features:"Safety, luxury", history:"Swedish flagship" },
+    "jaguar f-type": { type:"Sports Coupe", engine:"5.0L V8", performance:"0-100 km/h in 3.7s, Top speed 300 km/h", features:"Convertible, luxury", history:"Jaguar sports" },
+    "land rover defender": { type:"SUV", engine:"2.0L/3.0L Petrol/Diesel", performance:"0-100 km/h in 7.1s, Top speed 191 km/h", features:"Offroad king", history:"British legend" },
+    "suzuki jimny": { type:"Mini SUV", engine:"1.5L Petrol", performance:"0-100 km/h in 12s, Top speed 140 km/h", features:"4x4, compact", history:"Offroad mini" },
+    "datsun redi-go": { type:"Hatchback", engine:"0.8L/1.0L Petrol", performance:"0-100 km/h in 15s, Top speed 140 km/h", features:"Budget, compact", history:"Entry hatch" },
+    "fiat punto": { type:"Hatchback", engine:"1.2L/1.3L Petrol/Diesel", performance:"0-100 km/h in 13s, Top speed 165 km/h", features:"Solid build", history:"Italian hatch" },
+    "chevrolet beat": { type:"Hatchback", engine:"1.2L Petrol/1.0L Diesel", performance:"0-100 km/h in 15s, Top speed 145 km/h", features:"Compact, stylish", history:"Discontinued, India" },
+    "honda jazz": { type:"Hatchback", engine:"1.2L Petrol/1.5L Diesel", performance:"0-100 km/h in 12s, Top speed 170 km/h", features:"Spacious, magic seats", history:"Premium hatch" },
+    "toyota corolla": { type:"Sedan", engine:"1.8L Petrol", performance:"0-100 km/h in 10s, Top speed 190 km/h", features:"Reliable, comfort", history:"World's best-seller" },
+    "hyundai verna": { type:"Sedan", engine:"1.5L Petrol/Diesel", performance:"0-100 km/h in 10.5s, Top speed 180 km/h", features:"Ventilated seats", history:"Popular sedan" },
+    "mahindra xuv700": { type:"SUV", engine:"2.2L Diesel/2.0L Petrol", performance:"0-100 km/h in 7.8s, Top speed 200 km/h", features:"ADAS, luxury", history:"Flagship Mahindra" },
+    "tata harrier": { type:"SUV", engine:"2.0L Diesel", performance:"0-100 km/h in 10s, Top speed 180 km/h", features:"Panoramic sunroof", history:"Premium SUV" },
+    "renault duster": { type:"SUV", engine:"1.5L Petrol/Diesel", performance:"0-100 km/h in 10.5s, Top speed 170 km/h", features:"AWD, rugged", history:"Compact SUV" },
+    "nissan gt-r": { type:"Supercar", engine:"3.8L Twin Turbo V6", performance:"0-100 km/h in 2.9s, Top speed 315 km/h", features:"AWD, track", history:"Godzilla, Japan" },
+    "mitsubishi pajero": { type:"SUV", engine:"2.8L Diesel", performance:"0-100 km/h in 12s, Top speed 160 km/h", features:"4x4, rugged", history:"Legendary SUV" },
+    "hummer h2": { type:"SUV", engine:"6.0L V8", performance:"0-100 km/h in 10.5s, Top speed 160 km/h", features:"Massive, luxury", history:"Iconic Hummer" },
+    "ford ecosport": { type:"SUV", engine:"1.5L Petrol/Diesel", performance:"0-100 km/h in 11s, Top speed 180 km/h", features:"Compact, sporty", history:"Urban SUV" },
+    "maruti alto": { type:"Hatchback", engine:"0.8L Petrol", performance:"0-100 km/h in 16s, Top speed 140 km/h", features:"Budget, reliable", history:"India's top-seller" },
+    "hyundai i20": { type:"Hatchback", engine:"1.2L Petrol/1.5L Diesel", performance:"0-100 km/h in 11s, Top speed 170 km/h", features:"Premium, tech", history:"Popular hatch" },
+    "kia sonet": { type:"SUV", engine:"1.2L/1.5L Petrol/Diesel", performance:"0-100 km/h in 11s, Top speed 170 km/h", features:"Connected tech", history:"Compact SUV" },
+    "maruti dzire": { type:"Sedan", engine:"1.2L Petrol", performance:"0-100 km/h in 12s, Top speed 170 km/h", features:"Spacious, efficient", history:"Best-selling sedan" },
+    "tata tiago": { type:"Hatchback", engine:"1.2L Petrol", performance:"0-100 km/h in 13s, Top speed 150 km/h", features:"Safety, value", history:"Budget hatch" },
+    "mahindra scorpio": { type:"SUV", engine:"2.2L Diesel", performance:"0-100 km/h in 11s, Top speed 165 km/h", features:"Rugged, 7 seats", history:"Popular SUV" },
+    "toyota camry": { type:"Hybrid Sedan", engine:"2.5L Hybrid", performance:"0-100 km/h in 8.3s, Top speed 180 km/h", features:"Luxury, efficiency", history:"Flagship Toyota" },
+    "volkswagen vento": { type:"Sedan", engine:"1.0L TSI Petrol", performance:"0-100 km/h in 10.8s, Top speed 180 km/h", features:"German engineering", history:"Premium sedan" },
+    "skoda rapid": { type:"Sedan", engine:"1.0L TSI Petrol", performance:"0-100 km/h in 10.6s, Top speed 180 km/h", features:"Solid build", history:"Skoda sedan" },
+    "maruti wagon r": { type:"Hatchback", engine:"1.0L/1.2L Petrol", performance:"0-100 km/h in 15s, Top speed 150 km/h", features:"Tall boy, spacious", history:"Family hatch" },
+    "hyundai santro": { type:"Hatchback", engine:"1.1L Petrol", performance:"0-100 km/h in 14s, Top speed 150 km/h", features:"Budget, reliable", history:"Iconic hatch" },
+    "tata altroz": { type:"Hatchback", engine:"1.2L Petrol/1.5L Diesel", performance:"0-100 km/h in 12s, Top speed 165 km/h", features:"5-star safety", history:"Premium hatch" },
+    "mahindra bolero": { type:"SUV", engine:"1.5L Diesel", performance:"0-100 km/h in 16s, Top speed 125 km/h", features:"Rugged, rural", history:"Rural SUV" },
+    "renault triber": { type:"MPV", engine:"1.0L Petrol", performance:"0-100 km/h in 15s, Top speed 140 km/h", features:"7 seats, modular", history:"Budget MPV" },
+    "nissan sunny": { type:"Sedan", engine:"1.5L Petrol/Diesel", performance:"0-100 km/h in 12s, Top speed 175 km/h", features:"Spacious, comfort", history:"Value sedan" },
+    "mg zs ev": { type:"Electric SUV", engine:"44.5 kWh battery", performance:"0-100 km/h in 8.5s, Top speed 140 km/h", features:"Connected tech", history:"MG electric SUV" },
+    "maruti ciaz": { type:"Sedan", engine:"1.5L Petrol", performance:"0-100 km/h in 12s, Top speed 180 km/h", features:"Smart Hybrid", history:"Premium sedan" },
+    "hyundai aura": { type:"Sedan", engine:"1.2L Petrol/1.2L Diesel", performance:"0-100 km/h in 12s, Top speed 160 km/h", features:"Compact, tech", history:"Budget sedan" },
+    "tata tigor": { type:"Sedan", engine:"1.2L Petrol", performance:"0-100 km/h in 13s, Top speed 150 km/h", features:"Value, safety", history:"Compact sedan" },
+    "mahindra marazzo": { type:"MPV", engine:"1.5L Diesel", performance:"0-100 km/h in 15s, Top speed 145 km/h", features:"7/8 seats", history:"Family MPV" },
+    "toyota glanza": { type:"Hatchback", engine:"1.2L Petrol", performance:"0-100 km/h in 12s, Top speed 170 km/h", features:"SmartPlay, safety", history:"Toyota hatch" },
+    "ford aspire": { type:"Sedan", engine:"1.2L Petrol/1.5L Diesel", performance:"0-100 km/h in 12s, Top speed 170 km/h", features:"Compact, safety", history:"Ford sedan" },
+    "maruti ignis": { type:"Hatchback", engine:"1.2L Petrol", performance:"0-100 km/h in 13s, Top speed 150 km/h", features:"Compact, stylish", history:"Urban hatch" },
+    "hyundai grand i10": { type:"Hatchback", engine:"1.2L Petrol", performance:"0-100 km/h in 12s, Top speed 160 km/h", features:"Tech, comfort", history:"Popular hatch" },
+    "tata punch": { type:"SUV", engine:"1.2L Petrol", performance:"0-100 km/h in 13s, Top speed 150 km/h", features:"5-star safety", history:"Micro SUV" },
+    "mahindra kuv100": { type:"Mini SUV", engine:"1.2L Petrol/Diesel", performance:"0-100 km/h in 14s, Top speed 140 km/h", features:"Compact, value", history:"Mini SUV" },
+    "renault captur": { type:"SUV", engine:"1.5L Petrol/Diesel", performance:"0-100 km/h in 10.5s, Top speed 170 km/h", features:"Stylish, tech", history:"Premium SUV" },
+    "nissan kicks": { type:"SUV", engine:"1.3L Turbo Petrol", performance:"0-100 km/h in 9.5s, Top speed 180 km/h", features:"Tech, comfort", history:"Compact SUV" },
+    "mg astor": { type:"SUV", engine:"1.5L Petrol", performance:"0-100 km/h in 10.5s, Top speed 170 km/h", features:"AI assistant", history:"Tech SUV" },
+    "maruti s-presso": { type:"Mini SUV", engine:"1.0L Petrol", performance:"0-100 km/h in 14s, Top speed 150 km/h", features:"Compact, value", history:"Mini SUV" },
+    "hyundai venue": { type:"SUV", engine:"1.2L/1.5L Petrol/Diesel", performance:"0-100 km/h in 11s, Top speed 170 km/h", features:"Connected tech", history:"Compact SUV" },
+    "tata safari": { type:"SUV", engine:"2.0L Diesel", performance:"0-100 km/h in 10.5s, Top speed 180 km/h", features:"7 seats, luxury", history:"Flagship SUV" },
+    "mahindra xuv300": { type:"SUV", engine:"1.2L Petrol/1.5L Diesel", performance:"0-100 km/h in 10s, Top speed 175 km/h", features:"Safety, tech", history:"Compact SUV" },
+    "toyota urban cruiser": { type:"SUV", engine:"1.5L Petrol", performance:"0-100 km/h in 12s, Top speed 170 km/h", features:"Compact, value", history:"Urban SUV" },
+    "ford freestyle": { type:"Crossover", engine:"1.2L Petrol/1.5L Diesel", performance:"0-100 km/h in 12s, Top speed 170 km/h", features:"Safety, tech", history:"Urban crossover" },
+    "maruti ertiga": { type:"MPV", engine:"1.5L Petrol", performance:"0-100 km/h in 13s, Top speed 170 km/h", features:"7 seats, value", history:"Family MPV" },
+    "hyundai tucson": { type:"SUV", engine:"2.0L Petrol/Diesel", performance:"0-100 km/h in 9.5s, Top speed 180 km/h", features:"Luxury, tech", history:"Premium SUV" },
+    "tata hexon": { type:"SUV", engine:"2.2L Diesel", performance:"0-100 km/h in 11s, Top speed 170 km/h", features:"7 seats, comfort", history:"Discontinued SUV" },
+    "mahindra verito": { type:"Sedan", engine:"1.5L Diesel", performance:"0-100 km/h in 13s, Top speed 150 km/h", features:"Spacious, value", history:"Budget sedan" },
+    "renault lodgy": { type:"MPV", engine:"1.5L Diesel", performance:"0-100 km/h in 13s, Top speed 160 km/h", features:"7/8 seats", history:"Family MPV" },
+    "nissan teana": { type:"Luxury Sedan", engine:"2.3L Petrol", performance:"0-100 km/h in 10s, Top speed 190 km/h", features:"Luxury, comfort", history:"Premium sedan" },
+    "mg gloster": { type:"SUV", engine:"2.0L Twin Turbo Diesel", performance:"0-100 km/h in 10.5s, Top speed 180 km/h", features:"ADAS, luxury", history:"Flagship SUV" },
+    "maruti xl6": { type:"MPV", engine:"1.5L Petrol", performance:"0-100 km/h in 13s, Top speed 170 km/h", features:"6 seats, premium", history:"Premium MPV" },
+    "hyundai kona electric": { type:"Electric SUV", engine:"39.2 kWh battery", performance:"0-100 km/h in 9.7s, Top speed 167 km/h", features:"Connected tech", history:"Electric SUV" },
+    "tata zest": { type:"Sedan", engine:"1.2L Petrol/1.3L Diesel", performance:"0-100 km/h in 13s, Top speed 150 km/h", features:"Value, comfort", history:"Budget sedan" },
+    "mahindra e-verito": { type:"Electric Sedan", engine:"72V battery", performance:"0-60 km/h in 11.2s, Top speed 86 km/h", features:"Electric, value", history:"Electric sedan" },
+    "toyota prius": { type:"Hybrid Hatchback", engine:"1.8L Hybrid", performance:"0-100 km/h in 10.6s, Top speed 180 km/h", features:"Efficiency, tech", history:"Hybrid pioneer" },
+    "ford figo": { type:"Hatchback", engine:"1.2L Petrol/1.5L Diesel", performance:"0-100 km/h in 12s, Top speed 170 km/h", features:"Compact, safety", history:"Popular hatch" }
+    // ... (Add more as needed)
+  };
+  // Suggestions
+  function showSuggestions() {
+    const q = carQuery.value.toLowerCase();
+    const box = document.getElementById("suggestions");
+    box.innerHTML = "";
+    if (!q) return box.style.display = "none";
+    let count = 0;
+    Object.keys(carDatabase).forEach(c => {
+      if (c.includes(q) && count < 10) {
+        const div = document.createElement("div");
+        div.innerText = c;
+        div.onclick = () => {
+          carQuery.value = c;
+          box.style.display = "none";
+        };
+        box.appendChild(div);
+        count++;
+      }
+    });
+    box.style.display = box.innerHTML ? "block" : "none";
+  }
+  // Typing effect
+  function typeWrite(text) {
+    const result = document.getElementById("result");
+    result.innerHTML = `<span class='typing'>${text}</span>`;
+  }
+  // Append chat messages
+  function appendMessage(sender, html) {
+    const win = document.getElementById('chatWindow');
+    const div = document.createElement('div');
+    div.className = `message ${sender}`;
+    div.innerHTML = html;
+    win.appendChild(div);
+    win.scrollTop = win.scrollHeight;
+    // flash effect
+    if (sender === 'ai') {
+      div.classList.add('glow');
+      setTimeout(() => div.classList.remove('glow'), 1200);
+    }
+    return div;
+  }
+  // AI typewriter for chat (per-character reveal)
+  async function aiTypeWrite(container, text, opts = {}) {
+    container.innerHTML = '';
+    let i = 0;
+    const speed = opts.speed || 14;
+    const neon = document.createElement('span');
+    neon.className = 'ai-text';
+    container.appendChild(neon);
+    while (i < text.length) {
+      neon.innerHTML += text[i++].replace(/\n/g, '<br>');
+      container.parentElement.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      await new Promise(r => setTimeout(r, speed));
+    }
+    // slight glow pulse
+    container.classList.add('just-typed');
+    setTimeout(() => container.classList.remove('just-typed'), 900);
+  }
+  // Simple offline text generator that tries to answer like ChatGPT (fallback)
+  function generateAIResponse(prompt) {
+    const q = prompt.toLowerCase();
+    // Car-specific
+    for (let key in carDatabase) {
+      if (q.includes(key) || key.includes(q)) {
+        const m = carDatabase[key];
+        return `<b style="color:#00eaff;">${key.toUpperCase()}</b><br><span style="color:#00eaff;">Type:</span> ${m.type}<br><span style="color:#00eaff;">Engine:</span> ${m.engine}<br><span style="color:#00eaff;">Performance:</span> ${m.performance}<br><span style="color:#00eaff;">Features:</span> ${m.features || 'Standard'}<br><span style="color:#00eaff;">History:</span> ${m.history}<br><br><em>Need more details? Ask for comparisons, buying advice, or maintenance tips.</em>`;
+      }
+    }
+    // General heuristics for longer, ChatGPT-like answers with sections
+    const intro = `Sure — here's a detailed answer to "${prompt}"`;
+    const explanation = `Explanation: ${makeParaphrase(prompt)}`;
+    const steps = `Steps / Tips:\n1) Clarify the goal.\n2) Gather resources.\n3) Validate with tests or examples.`;
+    const follow = `Follow-up: Would you like a concise summary, examples, or pros/cons?`;
+    return `${intro}<br><br>${explanation.replace(/\n/g,'<br>')}<br><br><strong>Quick tips</strong>:<br>${steps.replace(/\n/g,'<br>')}<br><br><em style="color:#00eaff;">${follow}</em>`;
+  }
+  // Helper to paraphrase / expand the prompt into an explanation
+  function makeParaphrase(text) {
+    // naive expansion: repeat with clarifying details and examples
+    return `${text}. In simple terms, this means we consider the context, identify the core concepts, and provide clear steps. For example, if this relates to a product, list features and use-cases; if it's technical, provide code or pseudocode where helpful.`;
+  }
+  // Optional: call OpenAI Chat Completions (requires API key in input field)
+  async function callOpenAI(prompt) {
+    const key = document.getElementById('openaiKey').value.trim();
+    if (!key) throw new Error('No API key');
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + key },
+      body: JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'user', content: prompt }], max_tokens: 800 })
+    });
+    if (!res.ok) throw new Error('OpenAI error');
+    const j = await res.json();
+    return j.choices && j.choices[0].message.content;
+  }
+  // Unified handler called when user sends query
+  async function handleUserQuery() {
+    const input = document.getElementById('carQuery');
+    const q = input.value.trim();
+    if (!q) return typeWrite("Bro type something first 😭");
+    appendMessage('user', `<div class='bubble user-bubble'>${escapeHtml(q)}</div>`);
+    input.value = '';
+    document.getElementById('suggestions').style.display = 'none';
+    // Add AI placeholder
+    const aiContainer = appendMessage('ai', `<div class='bubble ai-bubble'><span class='ai-loader'>• • •</span></div>`);
+    try {
+      if (document.getElementById('useGPT').checked) {
+        const content = await callOpenAI(q);
+        await aiTypeWrite(aiContainer.querySelector('.bubble'), content || 'No response.');
+      } else {
+        const generated = generateAIResponse(q);
+        await aiTypeWrite(aiContainer.querySelector('.bubble'), generated);
+      }
+      // grand visual effect
+      flashNeonBurst(aiContainer);
+    } catch (err) {
+      await aiTypeWrite(aiContainer.querySelector('.bubble'), 'Error contacting OpenAI or generating response. Using offline fallback.');
+      const fallback = generateAIResponse(q);
+      await aiTypeWrite(aiContainer.querySelector('.bubble'), fallback);
+    }
+  }
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"})[s]);
+  }
+  // Flashy neon burst effect near the message
+  function flashNeonBurst(el) {
+    const r = document.createElement('div');
+    r.className = 'neon-burst';
+    const rect = el.getBoundingClientRect();
+    r.style.left = (rect.left + rect.width/2) + 'px';
+    r.style.top = (rect.top + rect.height/2) + 'px';
+    document.body.appendChild(r);
+    setTimeout(() => r.remove(), 900);
+  }
+  // AI Logic
+  function getCarInfo() {
+    const q = carQuery.value.toLowerCase().trim();
+    if (!q) return typeWrite("Bro type something first 😭");
+    let match = null;
+    for (let key in carDatabase) {
+      if (q.includes(key) || key.includes(q)) match = carDatabase[key];
+    }
+    if (match) {
+      typeWrite(`
+<b style="color:#00eaff;">${q.toUpperCase()}</b><br>
+<span style="color:#00eaff;">Type:</span> ${match.type}<br>
+<span style="color:#00eaff;">Engine:</span> ${match.engine}<br>
+<span style="color:#00eaff;">Performance:</span> ${match.performance}<br>
+<span style="color:#00eaff;">Features:</span> ${match.features || "Standard"}<br>
+<span style="color:#00eaff;">History:</span> ${match.history}
+      `);
+      // Extra effect: flash result box
+      const res = document.getElementById("result");
+      res.style.boxShadow = "0 0 60px #00eaffcc";
+      setTimeout(() => res.style.boxShadow = "", 600);
+    } else {
+      typeWrite("Couldn't find it bro 😭 maybe spell it better or try another car!");
+      const res = document.getElementById("result");
+      res.style.boxShadow = "0 0 60px #ff3b3bcc";
+      setTimeout(() => res.style.boxShadow = "", 600);
+    }
+  }
+  // Random floating neon particles
+  for (let i = 0; i < 22; i++) {
+    const p = document.createElement("div");
+    p.style.position = "fixed";
+    p.style.width = "12px";
+    p.style.height = "12px";
+    p.style.borderRadius = "50%";
+    p.style.background = Math.random() > 0.5 ? "#00eaff" : "#0077ff";
+    p.style.opacity = "0.18";
+    p.style.left = Math.random() * 100 + "vw";
+    p.style.top = Math.random() * 100 + "vh";
+    p.style.boxShadow = "0 0 30px #00eaff88";
+    p.style.zIndex = "-2";
+    p.style.animation = `floaty${i} 12s linear infinite alternate`;
+    document.body.appendChild(p);
+    const keyframes = `
+      @keyframes floaty${i} {
+        from { transform: translateY(0) scale(1); }
+        to { transform: translateY(-60px) scale(1.3); }
+      }
+    `;
+    const styleSheet = document.createElement("style");
+    styleSheet.innerText = keyframes;
+    document.head.appendChild(styleSheet);
+  }
+</script>
+</body>
+</html>

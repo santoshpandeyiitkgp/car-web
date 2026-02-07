@@ -1,0 +1,922 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <title>Car Info Hub — Access</title>
+  <link rel="icon" href="icon.png" type="image/png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&amp;family=Rajdhani:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+body {
+  box-sizing: border-box;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  width: 100%;
+}
+
+.app-container {
+  min-height: 100%;
+  width: 100%;
+  font-family: 'Orbitron', sans-serif;
+  background: radial-gradient(ellipse at top, #1a0a0a 0%, #0d0d0d 40%, #000 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Animated road lines */
+.road-lines {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.road-line {
+  position: absolute;
+  width: 4px;
+  height: 60px;
+  background: linear-gradient(to bottom, transparent, #ff4400, transparent);
+  border-radius: 4px;
+  animation: roadMove 2s linear infinite;
+  opacity: 0.6;
+}
+
+@keyframes roadMove {
+  0% { transform: translateY(-100px); opacity: 0; }
+  20% { opacity: 0.6; }
+  80% { opacity: 0.6; }
+  100% { transform: translateY(calc(100vh + 100px)); opacity: 0; }
+}
+
+/* Speed particles */
+.particles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.particle {
+  position: absolute;
+  width: 2px;
+  height: 80px;
+  background: linear-gradient(to bottom, transparent, rgba(255, 140, 0, 0.8), transparent);
+  animation: particleStream 1.5s linear infinite;
+}
+
+@keyframes particleStream {
+  0% { transform: translateY(-100%) translateX(0); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(calc(100vh + 100px)) translateX(20px); opacity: 0; }
+}
+
+/* Neon glow pulse */
+.neon-pulse {
+  position: absolute;
+  inset: 0;
+  background: 
+    radial-gradient(circle at 20% 80%, rgba(255, 60, 0, 0.15) 0%, transparent 40%),
+    radial-gradient(circle at 80% 20%, rgba(0, 180, 255, 0.12) 0%, transparent 40%);
+  animation: neonPulse 4s ease-in-out infinite alternate;
+}
+
+@keyframes neonPulse {
+  0% { opacity: 0.5; transform: scale(1); }
+  100% { opacity: 1; transform: scale(1.05); }
+}
+
+/* Main card */
+.main-card {
+  position: relative;
+  width: 92%;
+  max-width: 440px;
+  background: linear-gradient(145deg, rgba(25, 25, 30, 0.95), rgba(15, 15, 20, 0.98));
+  padding: 40px 30px;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 100, 0, 0.3);
+  box-shadow: 
+    0 0 60px rgba(255, 80, 0, 0.4),
+    0 0 100px rgba(255, 60, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  z-index: 10;
+  backdrop-filter: blur(10px);
+  transition: all 0.5s ease;
+}
+
+.main-card:hover {
+  box-shadow: 
+    0 0 80px rgba(255, 80, 0, 0.5),
+    0 0 120px rgba(255, 60, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+/* Card corner accents */
+.main-card::before,
+.main-card::after {
+  content: "";
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  border: 2px solid transparent;
+  pointer-events: none;
+}
+
+.main-card::before {
+  top: -2px;
+  left: -2px;
+  border-top-color: #ff4400;
+  border-left-color: #ff4400;
+  border-radius: 24px 0 0 0;
+}
+
+.main-card::after {
+  bottom: -2px;
+  right: -2px;
+  border-bottom-color: #00b4ff;
+  border-right-color: #00b4ff;
+  border-radius: 0 0 24px 0;
+}
+
+/* Logo */
+.logo-container {
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.logo-icon {
+  font-size: 56px;
+  display: inline-block;
+  animation: carBounce 2s ease-in-out infinite;
+  filter: drop-shadow(0 0 20px rgba(255, 100, 0, 0.8));
+}
+
+@keyframes carBounce {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-8px) rotate(2deg); }
+}
+
+.title {
+  font-size: 28px;
+  font-weight: 900;
+  text-align: center;
+  background: linear-gradient(135deg, #ff4400, #ff8c00, #ffaa00);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: none;
+  letter-spacing: 3px;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  text-align: center;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.7);
+  letter-spacing: 2px;
+  margin-bottom: 30px;
+}
+
+/* Photo upload panel */
+.photo-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.photo-container {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #1a1a1a, #0a0a0a);
+  border: 3px solid #ff4400;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.4s ease;
+  box-shadow: 
+    0 0 30px rgba(255, 68, 0, 0.4),
+    inset 0 0 30px rgba(0, 0, 0, 0.5);
+}
+
+.photo-container:hover {
+  transform: scale(1.05);
+  border-color: #ff8c00;
+  box-shadow: 
+    0 0 50px rgba(255, 140, 0, 0.5),
+    inset 0 0 30px rgba(0, 0, 0, 0.5);
+}
+
+.photo-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 11px;
+  text-align: center;
+  padding: 10px;
+}
+
+.photo-placeholder svg {
+  width: 40px;
+  height: 40px;
+  margin-bottom: 8px;
+  fill: currentColor;
+  opacity: 0.7;
+}
+
+.photo-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+
+.photo-ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 140, 0, 0.5);
+  animation: ringRotate 10s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes ringRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.photo-label {
+  margin-top: 12px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+  letter-spacing: 1px;
+}
+
+/* Input styling */
+.input-group {
+  margin-bottom: 16px;
+}
+
+.input-label {
+  display: block;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 6px;
+  letter-spacing: 1px;
+}
+
+.styled-input {
+  width: 100%;
+  padding: 16px 20px;
+  border: none;
+  outline: none;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #0a0a0a, #151515);
+  color: #fff;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  border: 1px solid rgba(255, 100, 0, 0.2);
+  transition: all 0.3s ease;
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.5);
+}
+
+.styled-input::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.styled-input:focus {
+  border-color: rgba(255, 140, 0, 0.6);
+  box-shadow: 
+    inset 0 2px 10px rgba(0, 0, 0, 0.5),
+    0 0 20px rgba(255, 100, 0, 0.2);
+}
+
+/* Buttons */
+.btn-container {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.action-btn {
+  flex: 1;
+  padding: 16px 20px;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-enter {
+  background: linear-gradient(135deg, #ff2a2a, #ff6600, #ff8c00);
+  color: #000;
+  box-shadow: 0 0 30px rgba(255, 90, 0, 0.6);
+}
+
+.btn-enter:hover {
+  transform: scale(1.05) translateY(-2px);
+  box-shadow: 0 0 50px rgba(255, 90, 0, 0.8);
+}
+
+.btn-create {
+  background: linear-gradient(135deg, #00b4ff, #0066ff);
+  color: #000;
+  box-shadow: 0 0 30px rgba(0, 140, 255, 0.6);
+}
+
+.btn-create:hover {
+  transform: scale(1.05) translateY(-2px);
+  box-shadow: 0 0 50px rgba(0, 140, 255, 0.8);
+}
+
+/* Button shine effect */
+.action-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transition: left 0.5s ease;
+}
+
+.action-btn:hover::before {
+  left: 100%;
+}
+
+/* Loading screen */
+.loading-screen {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, #1a0a0a 0%, #000 100%);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.loading-screen.active {
+  display: flex;
+  animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.loader-car {
+  font-size: 80px;
+  animation: carDrive 1s ease-in-out infinite;
+  filter: drop-shadow(0 0 30px rgba(255, 100, 0, 0.9));
+}
+
+@keyframes carDrive {
+  0%, 100% { transform: translateX(-20px) rotate(-5deg); }
+  50% { transform: translateX(20px) rotate(5deg); }
+}
+
+.loader-text {
+  margin-top: 30px;
+  font-size: 24px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #ff4400, #ff8c00);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: 4px;
+  animation: textPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes textPulse {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+
+.loader-bar {
+  width: 200px;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  margin-top: 20px;
+  overflow: hidden;
+}
+
+.loader-progress {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #ff4400, #ff8c00, #ffaa00);
+  border-radius: 10px;
+  animation: loadProgress 2.5s ease-out forwards;
+  box-shadow: 0 0 20px rgba(255, 100, 0, 0.8);
+}
+
+@keyframes loadProgress {
+  0% { width: 0%; }
+  30% { width: 40%; }
+  60% { width: 70%; }
+  100% { width: 100%; }
+}
+
+.speed-lines-loader {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.speed-line {
+  position: absolute;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255, 140, 0, 0.8), transparent);
+  animation: speedLine 0.8s linear infinite;
+}
+
+@keyframes speedLine {
+  0% { transform: translateX(-100%); opacity: 0; }
+  50% { opacity: 1; }
+  100% { transform: translateX(200%); opacity: 0; }
+}
+
+/* Profile screen */
+.profile-screen {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at top, #1a0a0a 0%, #0d0d0d 40%, #000 100%);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+}
+
+.profile-screen.active {
+  display: flex;
+  animation: profileReveal 0.8s ease forwards;
+}
+
+@keyframes profileReveal {
+  0% { opacity: 0; transform: scale(0.9); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.profile-card {
+  background: linear-gradient(145deg, rgba(25, 25, 30, 0.95), rgba(15, 15, 20, 0.98));
+  padding: 50px 40px;
+  border-radius: 30px;
+  border: 2px solid rgba(255, 100, 0, 0.4);
+  box-shadow: 
+    0 0 80px rgba(255, 80, 0, 0.5),
+    0 0 150px rgba(255, 60, 0, 0.2);
+  text-align: center;
+  max-width: 400px;
+  width: 90%;
+}
+
+.profile-photo {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  margin: 0 auto 25px;
+  border: 4px solid #ff4400;
+  overflow: hidden;
+  box-shadow: 
+    0 0 40px rgba(255, 68, 0, 0.6),
+    0 0 80px rgba(255, 68, 0, 0.3);
+  animation: photoGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes photoGlow {
+  0% { box-shadow: 0 0 40px rgba(255, 68, 0, 0.6), 0 0 80px rgba(255, 68, 0, 0.3); }
+  100% { box-shadow: 0 0 60px rgba(255, 140, 0, 0.8), 0 0 100px rgba(255, 140, 0, 0.4); }
+}
+
+.profile-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-photo-placeholder {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 60px;
+}
+
+.profile-welcome {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.6);
+  letter-spacing: 3px;
+  margin-bottom: 10px;
+}
+
+.profile-username {
+  font-size: 32px;
+  font-weight: 900;
+  background: linear-gradient(135deg, #ff4400, #ff8c00, #ffaa00);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+
+.profile-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 255, 100, 0.1);
+  border: 1px solid rgba(0, 255, 100, 0.3);
+  padding: 10px 25px;
+  border-radius: 50px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 14px;
+  color: #00ff64;
+  letter-spacing: 2px;
+}
+
+.status-dot {
+  width: 10px;
+  height: 10px;
+  background: #00ff64;
+  border-radius: 50%;
+  animation: statusPulse 1.5s ease-in-out infinite;
+}
+
+@keyframes statusPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+.profile-back-btn {
+  margin-top: 30px;
+  padding: 14px 40px;
+  background: linear-gradient(135deg, #333, #222);
+  border: 1px solid rgba(255, 100, 0, 0.3);
+  border-radius: 50px;
+  color: #fff;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 12px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.profile-back-btn:hover {
+  background: linear-gradient(135deg, #444, #333);
+  border-color: rgba(255, 100, 0, 0.6);
+  transform: scale(1.05);
+}
+
+/* Exhaust particles on profile */
+.exhaust-container {
+  position: absolute;
+  bottom: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.exhaust-particle {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: radial-gradient(circle, rgba(255, 100, 0, 0.8), transparent);
+  border-radius: 50%;
+  animation: exhaust 2s ease-out infinite;
+}
+
+@keyframes exhaust {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-100px) scale(0.2); }
+}
+
+/* Hidden file input */
+.hidden-input {
+  display: none;
+}
+</style>
+  <style>@view-transition { navigation: auto; }</style>
+  <style>
+/* Max effects overrides when enabled */
+.max-effects .main-card {
+  box-shadow: 
+    0 0 140px rgba(255, 80, 0, 0.7),
+    0 0 220px rgba(255, 60, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+.max-effects .neon-pulse {
+  animation-duration: 2.5s;
+  opacity: 1;
+  filter: blur(0.6px) saturate(1.2);
+}
+.max-effects .logo-icon { filter: drop-shadow(0 0 30px rgba(255,120,0,0.9)); transform: scale(1.08); }
+.max-effects .particle { background: linear-gradient(to bottom, transparent, rgba(255, 120, 0, 0.95), transparent); }
+.max-effects .speed-line { background: linear-gradient(90deg, transparent, rgba(255,160,0,0.95), transparent); }
+.max-effects .photo-container { transform: scale(1.08); }
+.max-effects .profile-photo { box-shadow: 0 0 100px rgba(255,140,0,0.9), 0 0 160px rgba(255,120,0,0.5); }
+
+.max-toggle {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 50;
+  padding: 8px 12px;
+  background: linear-gradient(90deg,#111,#222);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 10px;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.max-toggle.active {
+  background: linear-gradient(90deg,#ff6a00,#ff2a2a);
+  color: #000;
+  box-shadow: 0 0 30px rgba(255,100,0,0.6);
+  transform: scale(1.03);
+}
+  </style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full w-full">
+  <div class="app-container"><!-- Background effects -->
+   <button id="maxToggle" class="max-toggle" title="Toggle Max Effects">MAX EFFECTS</button>
+   <div class="neon-pulse"></div>
+   <div class="road-lines" id="roadLines"></div>
+   <div class="particles" id="particles"></div><!-- Main card -->
+   <div class="main-card" id="mainCard">
+    <div class="logo-container"><span class="logo-icon">🏎️</span>
+    </div>
+    <h1 class="title" id="mainTitle">CAR INFO HUB</h1>
+    <p class="subtitle" id="welcomeText">Start your engine</p><!-- Photo upload panel -->
+    <div class="photo-panel">
+     <div class="photo-container" id="photoContainer" onclick="triggerPhotoUpload()">
+      <div class="photo-ring"></div>
+      <div class="photo-placeholder" id="photoPlaceholder">
+       <svg viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
+       </svg><span>TAP TO UPLOAD</span>
+      </div><img class="photo-preview" id="photoPreview" alt="Your photo">
+     </div><span class="photo-label">DRIVER PHOTO</span>
+    </div><input type="file" accept="image/*" class="hidden-input" id="photoInput" onchange="handlePhotoUpload(event)"> <!-- Username input -->
+    <div class="input-group"><label class="input-label">DRIVER NAME</label> <input type="text" class="styled-input" id="usernameInput" placeholder="Enter your name" maxlength="30">
+    </div><!-- Action buttons -->
+    <div class="btn-container"><button class="action-btn btn-enter" onclick="startEngine()"> ENTER GARAGE </button> <button class="action-btn btn-create" onclick="startEngine()"> CREATE </button> 
+    </div>
+   </div><!-- Loading screen -->
+   <div class="loading-screen" id="loadingScreen">
+    <div class="speed-lines-loader" id="speedLines"></div>
+    <div class="loader-car">
+     🏎️
+    </div>
+    <div class="loader-text">
+     CAR INFO HUB
+    </div>
+    <div class="loader-bar">
+     <div class="loader-progress"></div>
+    </div>
+    <p style="margin-top: 15px; font-family: 'Rajdhani', sans-serif; font-size: 14px; color: rgba(255,255,255,0.5); letter-spacing: 3px;">STARTING ENGINE...</p>
+   </div><!-- Profile screen -->
+   <div class="profile-screen" id="profileScreen">
+    <div class="exhaust-container" id="exhaustContainer"></div>
+    <div class="profile-card">
+     <div class="profile-photo" id="profilePhotoContainer">
+      <div class="profile-photo-placeholder" id="profilePhotoPlaceholder">
+       👤
+      </div><img id="profilePhoto" style="display: none;" alt="Profile photo">
+     </div>
+     <p class="profile-welcome">WELCOME BACK, DRIVER</p>
+     <h2 class="profile-username" id="profileUsername">DRIVER</h2>
+     <div class="profile-status"><span class="status-dot"></span> ONLINE
+     </div><button class="profile-back-btn" onclick="goBack()">← BACK TO GARAGE</button> <button class="profile-back-btn" onclick="window.location.href='g.html'">ENTER →</button>
+    </div>
+   </div>
+  </div>
+  <script>
+// Config and state
+const defaultConfig = {
+  main_title: 'CAR INFO HUB',
+  welcome_text: 'Start your engine'
+};
+
+let userPhoto = null;
+let userName = '';
+let isMaxEffects = false;
+
+// Initialize effects (supports max mode)
+function initEffects(maxMode = isMaxEffects) {
+  isMaxEffects = !!maxMode;
+
+  const roadLines = document.getElementById('roadLines');
+  const particles = document.getElementById('particles');
+  const speedLines = document.getElementById('speedLines');
+  const exhaust = document.getElementById('exhaustContainer');
+
+  if (roadLines) roadLines.innerHTML = '';
+  if (particles) particles.innerHTML = '';
+  if (speedLines) speedLines.innerHTML = '';
+  if (exhaust) exhaust.innerHTML = '';
+
+  const roadCount = isMaxEffects ? 30 : 8;
+  const particleCount = isMaxEffects ? 80 : 15;
+  const speedCount = isMaxEffects ? 60 : 20;
+  const exhaustCount = isMaxEffects ? 20 : 8;
+
+  // Road lines
+  for (let i = 0; i < roadCount; i++) {
+    const line = document.createElement('div');
+    line.className = 'road-line';
+    line.style.left = `${5 + Math.random() * 90}%`;
+    line.style.animationDelay = `${Math.random() * (isMaxEffects ? 1.2 : 2)}s`;
+    line.style.animationDuration = `${(isMaxEffects ? 0.9 : 1.5) + Math.random() * (isMaxEffects ? 0.6 : 1)}s`;
+    if (roadLines) roadLines.appendChild(line);
+  }
+
+  // Particles
+  for (let i = 0; i < particleCount; i++) {
+    const particle = document.createElement('div');
+    particle.className = 'particle';
+    particle.style.left = `${Math.random() * 100}%`;
+    particle.style.animationDelay = `${Math.random() * (isMaxEffects ? 1 : 1.5)}s`;
+    particle.style.animationDuration = `${(isMaxEffects ? 0.6 : 1) + Math.random() * (isMaxEffects ? 0.8 : 0.5)}s`;
+    particle.style.height = `${(isMaxEffects ? 60 : 40) + Math.random() * (isMaxEffects ? 120 : 60)}px`;
+    if (particles) particles.appendChild(particle);
+  }
+
+  // Speed lines for loader
+  for (let i = 0; i < speedCount; i++) {
+    const line = document.createElement('div');
+    line.className = 'speed-line';
+    if (speedLines) line.style.top = `${Math.random() * 100}%`;
+    line.style.width = `${100 + Math.random() * (isMaxEffects ? 500 : 200)}px`;
+    line.style.animationDelay = `${Math.random() * (isMaxEffects ? 0.6 : 0.8)}s`;
+    if (speedLines) speedLines.appendChild(line);
+  }
+
+  // Exhaust particles
+  for (let i = 0; i < exhaustCount; i++) {
+    const particle = document.createElement('div');
+    particle.className = 'exhaust-particle';
+    particle.style.left = `${-30 + Math.random() * 60}px`;
+    particle.style.animationDelay = `${Math.random() * (isMaxEffects ? 1.5 : 2)}s`;
+    if (exhaust) exhaust.appendChild(particle);
+  }
+
+  // Apply class for CSS overrides
+  document.documentElement.classList.toggle('max-effects', isMaxEffects);
+  const btn = document.getElementById('maxToggle');
+  if (btn) btn.classList.toggle('active', isMaxEffects);
+}
+
+// Photo upload
+function triggerPhotoUpload() {
+  document.getElementById('photoInput').click();
+}
+
+function handlePhotoUpload(event) {
+  const file = event.target.files[0];
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      userPhoto = e.target.result;
+      const preview = document.getElementById('photoPreview');
+      const placeholder = document.getElementById('photoPlaceholder');
+      preview.src = userPhoto;
+      preview.style.display = 'block';
+      placeholder.style.display = 'none';
+    };
+    reader.readAsDataURL(file);
+  }
+}
+
+// Start engine / enter garage
+function startEngine() {
+  userName = document.getElementById('usernameInput').value.trim() || 'DRIVER';
+  
+  // Show loading screen
+  document.getElementById('mainCard').style.display = 'none';
+  document.getElementById('loadingScreen').classList.add('active');
+  
+  // After loading, show profile
+  setTimeout(() => {
+    showProfile();
+  }, 3000);
+}
+
+// Show profile screen
+function showProfile() {
+  document.getElementById('loadingScreen').classList.remove('active');
+  document.getElementById('loadingScreen').style.display = 'none';
+  
+  // Set profile data
+  document.getElementById('profileUsername').textContent = userName.toUpperCase();
+  
+  if (userPhoto) {
+    const profileImg = document.getElementById('profilePhoto');
+    profileImg.src = userPhoto;
+    profileImg.style.display = 'block';
+    document.getElementById('profilePhotoPlaceholder').style.display = 'none';
+  }
+  
+  document.getElementById('profileScreen').classList.add('active');
+}
+
+// Go back
+function goBack() {
+  document.getElementById('profileScreen').classList.remove('active');
+  document.getElementById('profileScreen').style.display = 'none';
+  document.getElementById('mainCard').style.display = 'block';
+  
+  // Reset loader for next time
+  const loadingScreen = document.getElementById('loadingScreen');
+  loadingScreen.style.display = '';
+}
+
+// Config change handler
+async function onConfigChange(config) {
+  document.getElementById('mainTitle').textContent = config.main_title || defaultConfig.main_title;
+  document.getElementById('welcomeText').textContent = config.welcome_text || defaultConfig.welcome_text;
+}
+
+// Map to capabilities
+function mapToCapabilities(config) {
+  return {
+    recolorables: [],
+    borderables: [],
+    fontEditable: undefined,
+    fontSizeable: undefined
+  };
+}
+
+// Map to edit panel values
+function mapToEditPanelValues(config) {
+  return new Map([
+    ['main_title', config.main_title || defaultConfig.main_title],
+    ['welcome_text', config.welcome_text || defaultConfig.welcome_text]
+  ]);
+}
+
+// Toggle handler for Max Effects
+function toggleMaxEffects() {
+  initEffects(!isMaxEffects);
+}
+
+const maxBtn = document.getElementById('maxToggle');
+if (maxBtn) {
+  maxBtn.addEventListener('click', toggleMaxEffects);
+}
+
+// Initialize
+initEffects();
+
+if (window.elementSdk) {
+  window.elementSdk.init({
+    defaultConfig,
+    onConfigChange,
+    mapToCapabilities,
+    mapToEditPanelValues
+  });
+}
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c884320671e7f5b',t:'MTc3MDE4ODEyNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

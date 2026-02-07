@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Car info Hub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Poppins:wght@300;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#0a001f; --bg2:#0f002f; 
+  --neon-pink:#ff33cc; --neon-cyan:#00ffff; 
+  --neon-orange:#ff8a00; --glow:28;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:'Poppins',system-ui,Segoe UI,Roboto,Arial;color:#fff;}
+body{
+  background:radial-gradient(1200px 700px at 10% 10%, rgba(255,80,0,0.08), transparent),
+             linear-gradient(120deg,var(--bg1),var(--bg2));
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-5;
+  background:linear-gradient(135deg, rgba(255,51,153,0.08), rgba(0,255,255,0.06));
+  filter:blur(140px) saturate(200%);opacity:0.7;mix-blend-mode:screen;
+  animation:wave 10s ease-in-out infinite;background-size:200% 200%;
+}
+@keyframes wave{0%{transform:scale(1) rotate(0deg)}50%{transform:scale(1.1) rotate(2deg)}100%{transform:scale(1) rotate(0deg)}}
+
+.grid{
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(transparent 90%, rgba(255,255,255,0.03) 90%),
+    linear-gradient(90deg, transparent 90%, rgba(255,255,255,0.03) 90%);
+  background-size:100px 100px;mix-blend-mode:overlay;opacity:0.85;filter:blur(1px);
+  animation:slide 8s linear infinite;
+}
+@keyframes slide{from{transform:translateY(0)}to{transform:translateY(-60px)}}
+
+canvas#particles{position:fixed; inset:0; z-index:1; mix-blend-mode:screen;}
+#bloomLayer{position:fixed; inset:0; z-index:2; pointer-events:none; mix-blend-mode:screen; filter:blur(22px) saturate(180%); opacity:0.8}
+
+.wrap{position:relative;z-index:3;display:flex;flex-direction:column;align-items:center;gap:20px;padding:28px;}
+
+header{
+  margin-top:18px; display:flex; gap:20px; align-items:center;
+  background:linear-gradient(135deg, rgba(255,255,255,0.04), rgba(255,51,153,0.03));
+  padding:16px 22px; border-radius:16px;
+  box-shadow:0 10px 50px rgba(0,0,0,0.7),0 0 calc(var(--glow)*14px) rgba(255,51,153,0.2);
+  backdrop-filter:blur(14px) brightness(1.1); border:2px solid rgba(255,51,153,0.12);
+}
+
+h1{font-size:36px;letter-spacing:2px;display:flex;align-items:center;gap:14px;font-family:'Orbitron',sans-serif;font-weight:900;
+text-shadow:0 0 calc(var(--glow)*16px) var(--neon-pink),0 0 calc(var(--glow)*10px) var(--neon-cyan);color:#fff;}
+
+.menu{display:flex;gap:14px;margin-left:10px;}
+.btn{
+  color:#fff;text-decoration:none;padding:12px 18px;border-radius:14px;border:none;cursor:pointer;
+  background:linear-gradient(90deg, rgba(255,51,153,0.18), rgba(0,255,255,0.12));
+  border:2px solid rgba(255,255,255,0.1);
+  box-shadow:0 8px 22px rgba(0,0,0,0.6),0 0 calc(var(--glow)*10px) rgba(255,51,153,0.25);
+  transition:transform .15s ease,box-shadow .15s ease,background .15s ease;font-weight:700;font-size:15px;
+}
+.btn:hover{transform:translateY(-4px) scale(1.06);
+box-shadow:0 18px 42px rgba(255,140,0,0.15),0 0 calc(var(--glow)*20px) var(--neon-pink);
+background:linear-gradient(90deg, rgba(255,51,153,0.28), rgba(0,255,255,0.22));}
+
+/* dashboard panel */
+.panel{
+  margin-top:12px;width:min(1100px,95vw);display:flex;gap:28px;align-items:flex-start;justify-content:center;
+  padding:26px;background:linear-gradient(180deg, rgba(255,255,255,0.04), rgba(0,0,0,0.09));
+  border-radius:20px;border:2px solid rgba(255,51,153,0.08);
+  box-shadow:0 32px 90px rgba(0,0,0,0.7),0 0 calc(var(--glow)*24px) rgba(255,51,153,0.15);
+  backdrop-filter:blur(16px) brightness(1.15);
+}
+
+/* car area */
+.car-area{flex:0 0 440px;position:relative;height:380px;display:flex;align-items:center;justify-content:center;
+background:radial-gradient(circle at 50% 50%, rgba(255,51,153,0.05), transparent);border-radius:18px;box-shadow:inset 0 0 70px rgba(255,51,153,0.1);}
+.car-wrap{position:relative;width:440px;height:280px;perspective:1300px;}
+.car{width:500px;max-width:90%;transform-origin:center center;filter:drop-shadow(0 22px 70px rgba(255,51,153,0.3)) saturate(1.4) brightness(1.1);transition:transform .12s linear;will-change:transform;position:relative;}
+.car::after{content:"";position:absolute;left:10%;right:10%;bottom:-18px;height:48px;background:radial-gradient(ellipse, rgba(255,51,153,0.18), transparent);border-radius:50%;filter:blur(26px);opacity:0.85;}
+
+/* flame */
+.flame{position:absolute;right:4%;bottom:36px;width:90px;height:32px;border-radius:16px;
+background:linear-gradient(90deg, rgba(255,200,0,1), rgba(255,40,0,1), rgba(255,0,100,0.95));
+opacity:0;transform:scaleX(0.6);transition:opacity .08s linear, transform .08s linear;
+filter:blur(10px) saturate(1.5) drop-shadow(0 0 calc(var(--glow)*16px) rgba(255,80,0,0.9));
+animation:flamePulse .08s ease-out;}
+@keyframes flamePulse{0%{transform:scaleX(0.8) scaleY(1)}50%{transform:scaleX(1.4) scaleY(1.3)}100%{transform:scaleX(0.6) scaleY(0.8)}}
+
+/* gauges */
+.right{flex:1;display:flex;gap:20px;flex-direction:column;align-items:center;}
+.gauges{display:flex;gap:18px;align-items:center;justify-content:center;flex-wrap:wrap;}
+.gauge{width:240px;height:240px;position:relative;
+background:radial-gradient(circle at 35% 20%, rgba(255,51,153,0.09), transparent 30%),rgba(255,255,255,0.02);
+border-radius:50%;padding:14px;
+box-shadow:inset 0 10px 32px rgba(0,0,0,0.6),0 0 calc(var(--glow)*22px) rgba(255,51,153,0.25),inset 0 0 48px rgba(255,51,153,0.05);
+border:2px solid rgba(255,51,153,0.14);}
+.gauge .label{position:absolute;bottom:20px;left:0;right:0;text-align:center;font-weight:800;color:#fff;font-size:15px;opacity:0.95;text-shadow:0 0 10px rgba(255,51,153,0.7);}
+.gauge .value{position:absolute;top:96px;left:0;right:0;text-align:center;font-weight:900;font-size:26px;color:var(--neon-cyan);text-shadow:0 0 calc(var(--glow)*14px) var(--neon-cyan);}
+
+/* neon accents */
+.neon{position:absolute;height:12px;width:92%;left:4%;top:-12px;background:linear-gradient(90deg, rgba(255,51,153,0.35), rgba(0,255,255,0.25), rgba(255,200,0,0.2));filter:blur(26px);border-radius:10px;animation:neonGlow 3s ease-in-out infinite;}
+@keyframes neonGlow{0%,100%{opacity:0.8}50%{opacity:1.2}}
+
+/* stats pills */
+.stats{display:flex;gap:14px;align-items:center;margin-top:10px;width:100%;justify-content:center;flex-wrap:wrap;}
+.pill{padding:12px 16px;border-radius:999px;background:rgba(255,51,153,0.1);border:1.5px solid rgba(255,51,153,0.18);font-weight:700;font-size:14px;box-shadow:0 0 calc(var(--glow)*10px) rgba(255,51,153,0.2);text-shadow:0 0 8px rgba(255,51,153,0.5);}
+.toggle{cursor:pointer;padding:12px 16px;border-radius:12px;background:linear-gradient(90deg, rgba(255,51,153,0.95), rgba(255,100,80,0.95));color:#fff;font-weight:800;border:2px solid rgba(255,51,153,0.5);box-shadow:0 0 calc(var(--glow)*16px) rgba(255,51,153,0.7);transition:transform .15s ease,box-shadow .15s ease;}
+.toggle:hover,.toggle.active{transform:scale(1.1);box-shadow:0 0 calc(var(--glow)*28px) rgba(255,51,153,0.85);background:linear-gradient(90deg, rgba(255,51,153,1), rgba(255,100,80,1));}
+
+/* footer */
+footer{position:fixed;bottom:14px;left:14px;right:14px;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:12px;color:#ddd;font-size:14px;padding:14px 16px;background:linear-gradient(180deg, rgba(255,51,153,0.12), rgba(0,255,255,0.06));border-radius:14px;border:2px solid rgba(255,51,153,0.1);backdrop-filter:blur(12px);box-shadow:0 0 calc(var(--glow)*14px) rgba(255,51,153,0.15);}
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;}
+
+/* audio bars */
+#audioViz{display:flex;gap:4px;align-items:flex-end;height:28px;padding:0 8px;}
+.bar{width:5px;background:linear-gradient(180deg, var(--neon-cyan), var(--neon-pink));border-radius:2px;filter:drop-shadow(0 0 10px var(--neon-cyan));transition:height .05s ease-out;}
+
+@media(max-width:900px){.panel{flex-direction:column;padding:14px;gap:18px}.car-area{order:2}h1{font-size:26px}.gauges{gap:14px}.gauge{width:180px;height:180px}}
+</style>
+<body>
+<div class="grid" aria-hidden="true"></div>
+<div id="bloomLayer" aria-hidden="true"></div>
+<canvas id="particles"></canvas>
+
+<main class="wrap" role="main">
+<header>
+<h1>🏎️ ULTRA NEON OVERDRIVE</h1>
+<nav class="menu" aria-label="Main">
+<button class="btn" id="statsBtn">Stats 📊</button>
+<a href="Dashboard.html" class="btn">
+    <i class="fas fa-tachometer-alt"></i> Dashboard
+</a>
+<button class="btn" id="effectsBtn">Max FX ⚡</button>
+</nav>
+</header>
+
+<section class="panel" aria-label="Dashboard panel">
+<div class="car-area" aria-hidden="false">
+  <div class="car-wrap">
+    <div class="neon" aria-hidden="true"></div>
+    <img id="carImg" class="car" src="https://tse3.mm.bing.net/th/id/OIP.z1_YjP2SUM4VR0fJK-CIdQHaEK?pid=Api&P=0&h=180" alt="Neon car">
+    <div class="flame" id="flame" aria-hidden="true"></div>
+  </div>
+</div>
+
+<div class="right">
+<div class="gauges" role="group" aria-label="Gauges">
+<div class="gauge" id="gauge-speed">
+  <canvas id="c-speed" width="240" height="240"></canvas>
+  <div class="value" id="v-speed">0</div>
+  <div class="label">SPEED km/h</div>
+</div>
+<div class="gauge" id="gauge-rpm">
+  <canvas id="c-rpm" width="240" height="240"></canvas>
+  <div class="value" id="v-rpm">0</div>
+  <div class="label">RPM × 100</div>
+</div>
+</div>
+
+<div class="stats">
+<div class="pill" id="modePill">Mode: Cruise</div>
+<button class="toggle" id="boostBtn">⚡ BOOST</button>
+</div>
+
+<div class="stats">
+<div class="pill">Gauge: NEON CANVAS</div>
+<div class="pill" id="audioMeter">🔊 Audio: OFF</div>
+</div>
+
+<div id="audioViz" aria-label="Audio visualizer"></div>
+</div>
+</section>
+</main>
+
+<footer>
+<div>⚡ ULTRA NEON EDITION | Drive With Style 🚗💨</div>
+<div class="controls">
+<button id="musicBtn" class="btn">🎵 Enable Audio</button>
+<button id="muteBtn" class="btn">🔇 Mute</button>
+<div class="pill">Use ↑↓ Keys or Click Buttons</div>
+</div>
+</footer>
+
+<audio id="bgMusic" loop crossorigin="anonymous" preload="auto" src="f.mp3"></audio>
+
+<script>
+// ====== STATE ======
+const state={speed:0,rpm:0,boost:false,musicOn:false,muted:false,audioCtx:null,analyser:null,audioSource:null};
+const car=document.getElementById('carImg');
+const flame=document.getElementById('flame');
+const vSpeed=document.getElementById('v-speed');
+const vRpm=document.getElementById('v-rpm');
+const musicBtn=document.getElementById('musicBtn');
+const muteBtn=document.getElementById('muteBtn');
+const boostBtn=document.getElementById('boostBtn');
+const audio=document.getElementById('bgMusic');
+const audioMeter=document.getElementById('audioMeter');
+const audioViz=document.getElementById('audioViz');
+const bloomLayer=document.getElementById('bloomLayer');
+
+// ====== PARTICLES ======
+const pCanvas=document.getElementById('particles');const pCtx=pCanvas.getContext('2d');let particles=[];
+function resizeCanvas(){pCanvas.width=innerWidth;pCanvas.height=innerHeight;}
+window.addEventListener('resize',resizeCanvas);resizeCanvas();
+function createParticles(count=300){particles=[];for(let i=0;i<count;i++){particles.push({x:Math.random()*pCanvas.width,y:Math.random()*pCanvas.height,vx:(Math.random()-0.5)*0.5,vy:-0.4-Math.random()*2,size:2+Math.random()*4,hue:[10,330,180][Math.floor(Math.random()*3)]+Math.random()*20,alpha:0.3+Math.random()*0.7,life:1});}}
+createParticles(300);
+function renderParticles(){pCtx.clearRect(0,0,pCanvas.width,pCanvas.height);for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx;p.y+=p.vy;p.life*=0.998;p.alpha=p.life*(0.3+Math.random()*0.7);if(p.y<-20||p.life<0.05){particles.splice(i,1);if(particles.length<250){particles.push({x:Math.random()*pCanvas.width,y:pCanvas.height+20,vx:(Math.random()-0.5)*0.5,vy:-0.4-Math.random()*2,size:2+Math.random()*4,hue:[10,330,180][Math.floor(Math.random()*3)]+Math.random()*20,alpha:0.3+Math.random()*0.7,life:1})}}pCtx.fillStyle=`hsla(${p.hue},90%,60%,${p.alpha})`;pCtx.beginPath();pCtx.arc(p.x,p.y,p.size,0,Math.PI*2);pCtx.fill();}requestAnimationFrame(renderParticles);}renderParticles();
+
+// ====== GAUGES ======
+function drawGauge(canvas,value,max,color1,color2){const ctx=canvas.getContext('2d');const w=canvas.width;const h=canvas.height;const cx=w/2;const cy=h/2;const r=90;ctx.clearRect(0,0,w,h);const glow=ctx.createRadialGradient(cx,cy,0,cx,cy,r*1.4);glow.addColorStop(0,color1);glow.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=glow;ctx.beginPath();ctx.arc(cx,cy,r*1.4,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,255,255,0.08)';ctx.lineWidth=10;ctx.beginPath();ctx.arc(cx,cy,r,Math.PI*0.75,Math.PI*2.25);ctx.stroke();const angle=(value/max)*(Math.PI*1.5);const grad=ctx.createLinearGradient(0,0,w,h);grad.addColorStop(0,color1);grad.addColorStop(1,color2);ctx.strokeStyle=grad;ctx.lineWidth=14;ctx.shadowBlur=18;ctx.shadowColor=color1;ctx.beginPath();ctx.arc(cx,cy,r,Math.PI*0.75,Math.PI*0.75+angle);ctx.stroke();ctx.shadowBlur=0;}
+function updateGauges(){drawGauge(document.getElementById('c-speed'),state.speed,280,'rgba(0,255,255,0.9)','rgba(255,51,153,0.9)');drawGauge(document.getElementById('c-rpm'),state.rpm,9000,'rgba(255,51,153,0.9)','rgba(255,180,0,0.9)');vSpeed.textContent=Math.floor(state.speed);vRpm.textContent=Math.floor(state.rpm/100);}
+setInterval(updateGauges,40);
+
+// ====== BOOST ======
+function applyBoost(on){state.boost=on;if(on){flame.style.opacity=1;flame.style.transform='scaleX(1.4)';boostBtn.classList.add('active');bloomLayer.style.opacity=1;document.body.style.filter='brightness(1.15) saturate(1.3)';}else{flame.style.opacity=0;boostBtn.classList.remove('active');bloomLayer.style.opacity=0.7;document.body.style.filter='brightness(1) saturate(1)';}}
+boostBtn.addEventListener('click',()=>applyBoost(!state.boost));
+
+// ====== ENGINE ======
+function updateEngine(){const tSpeed=state.boost?260:120;const tRpm=state.boost?8800:4000;state.speed+=(tSpeed-state.speed)*0.08;state.rpm+=(tRpm-state.rpm)*0.08;car.style.transform=`rotateX(${state.speed/18}deg)`;requestAnimationFrame(updateEngine);}
+updateEngine();
+
+// ====== AUDIO ======
+function setupAudio(){if(!state.audioCtx){state.audioCtx=new AudioContext();}if(!state.audioSource){state.audioSource=state.audioCtx.createMediaElementSource(audio);state.analyser=state.audioCtx.createAnalyser();state.analyser.fftSize=64;state.audioSource.connect(state.analyser);state.analyser.connect(state.audioCtx.destination);}}
+function startMusic(){setupAudio();audio.play();state.musicOn=true;audioMeter.textContent="🔊 Audio: ON";}
+musicBtn.addEventListener('click',startMusic);
+muteBtn.addEventListener('click',()=>{audio.muted=!audio.muted;muteBtn.textContent=audio.muted?"🔇 Unmute":"🔇 Mute";})
+
+// ====== AUDIO VISUALIZER ======
+const bars=[];for(let i=0;i<24;i++){const b=document.createElement('div');b.className='bar';audioViz.appendChild(b);bars.push(b);}
+function renderAudioViz(){if(state.analyser){const data=new Uint8Array(state.analyser.frequencyBinCount);state.analyser.getByteFrequencyData(data);bars.forEach((bar,i)=>{const h=data[i]/2;bar.style.height=`${h}px`})}requestAnimationFrame(renderAudioViz);}renderAudioViz();
+// --- AI Knowledge Base ---
+const carKnowledge = {
+    performance: "Horsepower is the measure of an engine's work rate, while Torque is the pulling force that gets the car moving.",
+    maintenance: "Standard maintenance includes checking brake pads (replace if under 3mm) and flushing coolant every 30,000 miles.",
+    safety: "Modern ADAS (Advanced Driver Assistance Systems) use radar and cameras for lane keeping and emergency braking.",
+    history: "The Ford Model T is credited as the first affordable car, but Karl Benz is recognized for inventing the modern car in 1886.",
+    tires: "The 'DOT' code on a tire sidewall tells you its age. Replace tires every 6 years, even if they have tread left.",
+    transmission: "Manuals give you control, but modern Dual-Clutch Transmissions (DCT) shift faster than any human can."
+};
+
+// --- AI Chat Logic ---
+function getCarResponse(input) {
+    const query = input.toLowerCase();
+    
+    if (query.includes("hp") || query.includes("power") || query.includes("fast")) 
+        return carKnowledge.performance;
+    if (query.includes("fix") || query.includes("service") || query.includes("brake")) 
+        return carKnowledge.maintenance;
+    if (query.includes("safe") || query.includes("airbag")) 
+        return carKnowledge.safety;
+    if (query.includes("who made") || query.includes("oldest")) 
+        return carKnowledge.history;
+    if (query.includes("tire") || query.includes("wheel")) 
+        return carKnowledge.tires;
+    if (query.includes("gear") || query.includes("manual") || query.includes("auto")) 
+        return carKnowledge.transmission;
+    if (query.includes("electric") || query.includes("ev") || query.includes("tesla"))
+        return "EVs use regenerative braking to feed energy back into the battery when you lift off the accelerator.";
+        
+    return "QUERY RECOGNIZED. I can provide data on: Performance, Maintenance, Safety, History, or Tires. Please specify.";
+}
+
+function sendMsg() {
+    const input = document.getElementById('aiInput');
+    const logs = document.getElementById('chatLogs');
+    const val = input.value.trim();
+    if(!val) return;
+
+    // User Message
+    const userMsg = document.createElement('div');
+    userMsg.className = 'copilot-msg';
+    userMsg.style.borderColor = 'var(--neon-mag)';
+    userMsg.innerHTML = `<span style="color:var(--neon-mag)">> USER:</span> ${val}`;
+    logs.appendChild(userMsg);
+    
+    input.value = "";
+
+    // Show "Processing"
+    const typingMsg = document.createElement('div');
+    typingMsg.className = 'copilot-msg';
+    typingMsg.innerText = ">> CARORA: SCANNING DATABASE...";
+    logs.appendChild(typingMsg);
+    logs.scrollTop = logs.scrollHeight;
+
+    // AI Final Response
+    setTimeout(() => {
+        typingMsg.innerHTML = `<span style="color:#0ff">>> CARORA:</span> ${getCarResponse(val)}`;
+        logs.scrollTop = logs.scrollHeight;
+    }, 800);
+}
+
+// --- Matrix Glitch ---
+const title = document.getElementById('glitchTitle');
+const originalText = "CAR HUB";
+const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%&*";
+
+function glitch() {
+    let iterations = 0;
+    const interval = setInterval(() => {
+        title.innerText = originalText.split("")
+            .map((char, index) => {
+                if (index < iterations) return originalText[index];
+                return chars[Math.floor(Math.random() * chars.length)];
+            }).join("");
+        if (iterations >= originalText.length) clearInterval(interval);
+        iterations += 1/3;
+    }, 30);
+}
+setInterval(glitch, 5000);
+
+// --- Navigation/Start ---
+function startSequence() {
+    const btn = document.querySelector('.enter-btn');
+    const bar = document.getElementById('progressBar');
+    
+    btn.innerHTML = `<i class="fa-solid fa-fan fa-spin"></i> ENGAGING IGNITION...`;
+    bar.style.width = "100%";
+    
+    setTimeout(() => {
+        document.body.style.opacity = "0";
+        document.body.style.transition = "1s";
+        setTimeout(() => { window.location.href = "si.html"; }, 1000);
+    }, 2500);
+}
+
+function toggleCopilot() {
+    const widget = document.getElementById('copilot');
+    const isHidden = widget.style.transform === 'translateY(350px)';
+    widget.style.transform = isHidden ? 'translateY(0)' : 'translateY(350px)';
+}
+
+// Enter Key Listener
+document.getElementById('aiInput')?.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') sendMsg();
+});
+</script>
+</body>
+</html>
+

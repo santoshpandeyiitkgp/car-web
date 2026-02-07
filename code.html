@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.36.1/min/vs/loader.min.js"></script>
+    
+    <style>
+        :root { --bg: #1e1e1e; --side: #252526; --accent: #007acc; --border: #3c3c3c; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: white; display: flex; height: 100vh; overflow: hidden; }
+
+        /* Navigation */
+        .sidebar { width: 50px; background: #333; display: flex; flex-direction: column; align-items: center; padding-top: 15px; border-right: 1px solid #000; }
+        .explorer { width: 220px; background: var(--side); border-right: 1px solid var(--border); }
+        .file-item { padding: 8px 15px; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+        .file-item.active { background: #37373d; border-left: 2px solid var(--accent); }
+        .file-item:hover { background: rgba(255,255,255,0.02); transform: translateX(3px); transition: all .12s ease; }
+
+        /* Workspace */
+        .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+        .toolbar { height: 40px; background: #2d2d2d; display: flex; align-items: center; padding: 0 15px; gap: 10px; border-bottom: 1px solid var(--border); }
+        
+        button { background: #3c3c3c; color: white; border: 1px solid #555; padding: 4px 12px; cursor: pointer; font-size: 12px; border-radius: 2px; }
+        button:hover { background: var(--accent); }
+        .btn-run { background: #28a745; border: none; font-weight: bold; }
+        .btn-copilot { background: linear-gradient(90deg,#8257e5,#2cb67d); border: none; color: white; box-shadow: 0 6px 18px rgba(0,0,0,0.35); }
+        .btn-copilot:hover { filter: brightness(1.05); transform: translateY(-1px); }
+
+        #editor-placeholder { flex: 1; background: #1e1e1e; color: #888; display: flex; align-items: center; justify-content: center; }
+        #monaco-mount { flex: 1; display: none; }
+        /* Subtle animated background accent */
+        body::before{ content: ""; position:fixed; inset:0; pointer-events:none; background: linear-gradient(120deg, rgba(130,87,229,0.04), rgba(44,182,125,0.03)); mix-blend-mode: overlay; z-index:0; }
+
+        /* Inline suggestion (ghost text) */
+        #inline-suggest { position: absolute; pointer-events: none; color: rgba(255,255,255,0.35); font-style: italic; font-size: 13px; padding: 2px 6px; border-radius: 3px; backdrop-filter: blur(3px); transition: opacity .14s ease, transform .14s ease; transform-origin: left top; opacity: 0; z-index: 40; }
+
+        /* Copilot panel */
+        #copilot-panel { position: fixed; right: 18px; bottom: 18px; width: 360px; max-height: 60vh; background: #0f1720; color: #e6eef8; border: 1px solid rgba(255,255,255,0.04); box-shadow: 0 10px 40px rgba(0,0,0,0.6); border-radius: 8px; overflow: hidden; display: none; z-index: 50; }
+        #copilot-panel header { padding: 10px 12px; display:flex; gap:8px; align-items:center; background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent); border-bottom: 1px solid rgba(255,255,255,0.02); }
+        #copilot-panel header strong { font-size: 13px; }
+        #copilot-panel .body { padding: 10px; font-size: 13px; max-height: calc(60vh - 96px); overflow: auto; }
+        #copilot-panel textarea { width: calc(100% - 22px); min-height: 72px; padding: 8px; margin: 6px; background: #07111a; border: 1px solid rgba(255,255,255,0.03); color: #e6eef8; border-radius: 6px; }
+        #copilot-panel footer { padding: 8px 10px; display:flex; justify-content: flex-end; gap:8px; border-top: 1px solid rgba(255,255,255,0.02); }
+
+        /* Preview */
+        .preview { width: 40%; background: white; border-left: 1px solid var(--border); }
+        iframe { width: 100%; height: 100%; border: none; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar"><span>📁</span></div>
+
+    <aside class="explorer">
+        <div style="padding:10px; font-size:11px; color:#858585;">EXPLORER</div>
+        <div id="file-list"></div>
+    </aside>
+
+    <main class="main">
+        <div class="toolbar">
+            <button class="btn-run" onclick="runPreview()">▶ RUN</button>
+            <button class="btn-copilot" id="btnCopilot" onclick="toggleCopilot()">🤖 Copilot</button>
+            <button onclick="exportSingleFile()">📥 EXPORT (Single HTML)</button>
+            <span id="load-status" style="font-size: 11px; color: #e2c08d;">Loading Editor...</span>
+        </div>
+        
+        <div id="editor-placeholder">Initializing Engine...</div>
+        <div id="monaco-mount"></div>
+    </main>
+
+    <div class="preview">
+        <iframe id="preview-frame"></iframe>
+    </div>
+
+    <!-- Inline suggestion ghost -->
+    <div id="inline-suggest" aria-hidden="true"></div>
+
+    <!-- Copilot panel -->
+    <div id="copilot-panel" role="dialog" aria-label="Copilot assistant">
+        <header>
+            <strong>Copilot</strong>
+            <span style="margin-left:auto; font-size:12px; color:#9fb6c9">Inline & file suggestions</span>
+        </header>
+        <div class="body">
+            <div style="font-size:12px; color:#9fb6c9; margin-bottom:8px">Ask Copilot for suggestions or click a suggested snippet to insert at the cursor.</div>
+            <textarea id="copilot-prompt" placeholder="Describe what you want (e.g., 'HTML header + hero section')"></textarea>
+            <div id="copilot-list"></div>
+        </div>
+        <footer>
+            <button onclick="closeCopilot()">Close</button>
+            <button onclick="askCopilot()" class="btn-copilot">Suggest</button>
+        </footer>
+    </div>
+
+    <script>
+        let editor;
+        let activeFile = 'index.html';
+        const project = JSON.parse(localStorage.getItem('ide_v4')) || {
+            'index.html': { content: '<h1>It Works!</h1>\n<p>No external libraries needed for export.</p>', lang: 'html' },
+            'style.css': { content: 'body { font-family: sans-serif; text-align: center; background: #f0f9ff; }', lang: 'css' },
+            'script.js': { content: 'console.log("App Started");', lang: 'javascript' }
+        };
+
+        // Initialize Monaco with Fallback Logic
+        if (typeof require !== 'undefined') {
+            require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.36.1/min/vs' }});
+            require(['vs/editor/editor.main'], function() {
+                document.getElementById('editor-placeholder').style.display = 'none';
+                document.getElementById('monaco-mount').style.display = 'block';
+                document.getElementById('load-status').style.color = '#6a9955';
+                document.getElementById('load-status').innerText = 'System Ready';
+
+                editor = monaco.editor.create(document.getElementById('monaco-mount'), {
+                    theme: 'vs-dark',
+                    automaticLayout: true,
+                    fontSize: 14
+                });
+
+                setupIDE();
+            });
+        } else {
+            document.getElementById('editor-placeholder').innerText = "Failed to load Editor Engine. Check Internet connection.";
+        }
+
+        function setupIDE() {
+            renderFiles();
+            switchFile(activeFile);
+            editor.onDidChangeModelContent(() => {
+                project[activeFile].content = editor.getValue();
+                localStorage.setItem('ide_v4', JSON.stringify(project));
+            });
+            // Inline suggestion / Copilot helpers
+            editor.onDidChangeCursorPosition(() => updateInlineSuggestion());
+            editor.onKeyDown((e) => {
+                // Accept suggestion with Tab
+                if (e.keyCode === monaco.KeyCode.Tab) {
+                    if (document._inlineVisible) { acceptInlineSuggestion(); e.preventDefault(); }
+                }
+                // Dismiss with Esc
+                if (e.keyCode === monaco.KeyCode.Escape) { hideInlineSuggestion(); }
+                // Trigger suggestion manually with Ctrl/Cmd+Space
+                if (e.keyCode === monaco.KeyCode.Space && (e.ctrlKey || e.metaKey)) { updateInlineSuggestion(true); }
+            });
+        }
+
+        function renderFiles() {
+            const list = document.getElementById('file-list');
+            list.innerHTML = '';
+            Object.keys(project).forEach(name => {
+                const div = document.createElement('div');
+                div.className = `file-item ${name === activeFile ? 'active' : ''}`;
+                div.innerText = "📄 " + name;
+                div.onclick = () => switchFile(name);
+                list.appendChild(div);
+            });
+        }
+
+        function switchFile(name) {
+            activeFile = name;
+            const model = monaco.editor.createModel(project[name].content, project[name].lang);
+            editor.setModel(model);
+            renderFiles();
+        }
+
+        function runPreview() {
+            const frame = document.getElementById('preview-frame');
+            const code = `
+                <html>
+                    <head><style>${project['style.css'].content}</style></head>
+                    <body>
+                        ${project['index.html'].content}
+                        <script>${project['script.js'].content}<\/script>
+                    </body>
+                </html>`;
+            frame.srcdoc = code;
+        }
+
+        // --- THE RELIABLE EXPORT ---
+        function exportSingleFile() {
+            const fullContent = `
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Car infoHub</title>
+    <style>${project['style.css'].content}</style>
+</head>
+<body>
+    ${project['index.html'].content}
+    <script>${project['script.js'].content}<\/script>
+</body>
+</html>`;
+
+            const blob = new Blob([fullContent], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = "index.html"; // Downloads as a ready-to-use webpage
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        /* ---------------- Inline suggestion logic ---------------- */
+        function updateInlineSuggestion(force=false) {
+            try {
+                const model = editor.getModel();
+                if (!model) { hideInlineSuggestion(); return; }
+
+                const pos = editor.getPosition();
+                const word = model.getWordUntilPosition(pos).word || '';
+                const suggestion = generateSuggestion(model, pos, word);
+                if (suggestion && (!word || force || suggestion.toLowerCase().startsWith(word.toLowerCase()))) {
+                    showInlineSuggestion(suggestion, pos, word);
+                } else {
+                    hideInlineSuggestion();
+                }
+            } catch (err) { console.warn('Inline suggestion error', err); }
+        }
+
+        function generateSuggestion(model, pos, prefix) {
+            const lang = model.getModeId();
+            const p = prefix || '';
+            // Simple heuristics/snippets for demonstration
+            if (lang.includes('html')) {
+                if (!p) return '<section class="hero">\n  <h1>Your Title</h1>\n  <p>Short intro...</p>\n</section>';
+                if (p.toLowerCase().startsWith('nav')) return '<nav class="nav">\n  <ul>\n    <li>Home</li>\n  </ul>\n</nav>';
+                return '<div class="container">\n  <!-- content -->\n</div>';
+            }
+            if (lang.includes('css')) {
+                if (!p) return '.container { max-width:1200px; margin:0 auto; padding: 24px; }';
+                return `.${p} { display:flex; gap:8px; }`;
+            }
+            if (lang.includes('javascript')) {
+                if (!p) return 'function myHelper() {\n  console.log("Hello from Copilot");\n}';
+                return `function ${p}() {\n  // TODO: implement ${p}\n}`;
+            }
+            return '';
+        }
+
+        function showInlineSuggestion(text, pos, prefix) {
+            const dom = document.getElementById('inline-suggest');
+            const view = editor.getScrolledVisiblePosition(pos);
+            if (!view) { hideInlineSuggestion(); return; }
+            // Show only the remainder (hint) not to duplicate prefix
+            const hint = text.startsWith(prefix) ? text.slice(prefix.length) : text;
+            dom.innerText = hint;
+            const editorNode = editor.getDomNode();
+            const editorRect = editorNode.getBoundingClientRect();
+            dom.style.left = (editorRect.left + view.left + 8) + 'px';
+            dom.style.top = (editorRect.top + view.top - editor.getScrollTop() + 4) + 'px';
+            dom.style.opacity = '1';
+            dom.style.transform = 'translateY(0) scale(1)';
+            document._inlineText = hint;
+            document._inlineVisible = true;
+        }
+
+        function hideInlineSuggestion() {
+            const dom = document.getElementById('inline-suggest');
+            dom.style.opacity = '0';
+            dom.style.transform = 'translateY(-3px) scale(.98)';
+            document._inlineVisible = false;
+            document._inlineText = '';
+        }
+
+        function acceptInlineSuggestion() {
+            if (!document._inlineVisible || !document._inlineText) return;
+            const pos = editor.getPosition();
+            const id = 'copilot-suggestion-' + Date.now();
+            const edit = {
+                range: new monaco.Range(pos.lineNumber, pos.column, pos.lineNumber, pos.column),
+                text: document._inlineText,
+                forceMoveMarkers: true
+            };
+            editor.executeEdits(id, [edit]);
+            // move cursor to end of inserted text
+            const newCol = pos.column + document._inlineText.length;
+            editor.setPosition({ lineNumber: pos.lineNumber, column: newCol });
+            hideInlineSuggestion();
+            editor.focus();
+        }
+
+        /* ---------------- Copilot panel (simple local snippets) ---------------- */
+        function toggleCopilot() {
+            const p = document.getElementById('copilot-panel');
+            if (p.style.display === 'block') { p.style.display = 'none'; } else { p.style.display = 'block'; }
+        }
+
+        function closeCopilot() { document.getElementById('copilot-panel').style.display = 'none'; }
+
+        function askCopilot() {
+            const prompt = document.getElementById('copilot-prompt').value.trim();
+            const list = document.getElementById('copilot-list');
+            list.innerHTML = '';
+            // basic local suggestions derived from prompt and file type
+            const model = editor.getModel();
+            const lang = model ? model.getModeId() : 'text';
+            const candidates = [];
+            if (prompt) {
+                // fake friendly generation - replace with remote model if desired
+                candidates.push({ title: 'Snippet A', code: `<!-- ${prompt} -->\n<section class=\"hero\">\n  <h2>${prompt}</h2>\n</section>` });
+                candidates.push({ title: 'Snippet B', code: `/* ${prompt} */\n.container { padding: 24px; }` });
+                candidates.push({ title: 'Snippet C', code: `// ${prompt}\nfunction ${prompt.replace(/\W+/g,'_')}(){ console.log('done'); }` });
+            } else {
+                // helpful defaults
+                candidates.push({ title: 'HTML Hero', code: '<section class="hero">\n  <h1>Hero title</h1>\n  <p>Subtitle</p>\n</section>' });
+                candidates.push({ title: 'CSS Container', code: '.container { max-width:1200px; margin:0 auto; padding:20px; }' });
+                candidates.push({ title: 'JS Helper', code: 'function helper(){ console.log("helper") }' });
+            }
+
+            candidates.forEach(c => {
+                const el = document.createElement('div');
+                el.style.padding = '8px';
+                el.style.border = '1px solid rgba(255,255,255,0.02)';
+                el.style.marginBottom = '8px';
+                el.style.borderRadius = '6px';
+                el.style.cursor = 'pointer';
+                el.innerHTML = `<strong style="font-size:12px">${c.title}</strong><div style="font-size:12px;color:#9fb6c9; margin-top:6px; white-space:pre-wrap">${c.code}</div>`;
+                el.onclick = () => insertSnippetAtCursor(c.code);
+                list.appendChild(el);
+            });
+        }
+
+        function insertSnippetAtCursor(snippet) {
+            const pos = editor.getPosition();
+            const id = 'copilot-insert-' + Date.now();
+            const edit = {
+                range: new monaco.Range(pos.lineNumber, pos.column, pos.lineNumber, pos.column),
+                text: snippet,
+                forceMoveMarkers: true
+            };
+            editor.executeEdits(id, [edit]);
+            editor.focus();
+            closeCopilot();
+        }
+    </script>
+</body>
+</html>

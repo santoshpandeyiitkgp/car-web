@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Info Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="/_sdk/element_sdk.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        * {
+            font-family: 'Orbitron', monospace;
+        }
+
+        /* Animated Background Grid */
+        .cyber-grid {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(0, 242, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 242, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: perspective(500px) rotateX(60deg) translateY(0); }
+            100% { transform: perspective(500px) rotateX(60deg) translateY(50px); }
+        }
+
+        /* Scanning Lines */
+        .scan-lines {
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(0, 242, 255, 0.015) 2px,
+                rgba(0, 242, 255, 0.015) 4px
+            );
+            pointer-events: none;
+            animation: scanMove 8s linear infinite;
+        }
+
+        @keyframes scanMove {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(100px); }
+        }
+
+        /* Holographic Scanner */
+        .holo-scan {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #00f2ff, #ff00ff, #00f2ff, transparent);
+            box-shadow: 0 0 30px #00f2ff, 0 0 60px #00f2ff;
+            animation: holoScan 3s ease-in-out infinite;
+        }
+
+        @keyframes holoScan {
+            0%, 100% { top: 0; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            50% { top: 100%; }
+        }
+
+        /* Main Title Glitch */
+        .glitch-title {
+            position: relative;
+            animation: titleFloat 4s ease-in-out infinite;
+        }
+
+        .glitch-title::before,
+        .glitch-title::after {
+            content: attr(data-text);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .glitch-title::before {
+            color: #ff00ff;
+            animation: glitch1 0.3s infinite;
+            clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+        }
+
+        .glitch-title::after {
+            color: #00ff00;
+            animation: glitch2 0.3s infinite;
+            clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+        }
+
+        @keyframes glitch1 {
+            0%, 100% { transform: translate(0); }
+            20% { transform: translate(-3px, 3px); }
+            40% { transform: translate(3px, -3px); }
+            60% { transform: translate(-3px, -3px); }
+            80% { transform: translate(3px, 3px); }
+        }
+
+        @keyframes glitch2 {
+            0%, 100% { transform: translate(0); }
+            20% { transform: translate(3px, -3px); }
+            40% { transform: translate(-3px, 3px); }
+            60% { transform: translate(3px, 3px); }
+            80% { transform: translate(-3px, -3px); }
+        }
+
+        @keyframes titleFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        /* Neon Glow Text */
+        .neon-text {
+            text-shadow: 
+                0 0 5px #00f2ff,
+                0 0 10px #00f2ff,
+                0 0 20px #00f2ff,
+                0 0 40px #00f2ff,
+                0 0 80px #00f2ff;
+        }
+
+        /* Car Icon Animation */
+        .car-container {
+            position: relative;
+            width: 200px;
+            height: 100px;
+            margin: 30px auto;
+        }
+
+        .car-body {
+            animation: carBounce 1s ease-in-out infinite;
+        }
+
+        @keyframes carBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .car-wheels {
+            animation: wheelSpin 0.5s linear infinite;
+            transform-origin: center;
+        }
+
+        .car-glow {
+            filter: drop-shadow(0 0 10px #00f2ff) drop-shadow(0 0 20px #00f2ff);
+        }
+
+        /* Headlight Beams */
+        .headlight-beam {
+            position: absolute;
+            right: -50px;
+            top: 50%;
+            width: 100px;
+            height: 40px;
+            background: linear-gradient(90deg, rgba(0, 242, 255, 0.6), transparent);
+            clip-path: polygon(0 40%, 100% 0, 100% 100%, 0 60%);
+            animation: beamPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes beamPulse {
+            0%, 100% { opacity: 0.8; transform: scaleX(1); }
+            50% { opacity: 1; transform: scaleX(1.2); }
+        }
+
+        /* Speed Lines */
+        .speed-line {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00f2ff, transparent);
+            animation: speedLines 0.8s linear infinite;
+        }
+
+        @keyframes speedLines {
+            0% { transform: translateX(100px); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateX(-200px); opacity: 0; }
+        }
+
+        /* Initialize Button */
+        .init-btn {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .init-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: btnShine 3s infinite;
+        }
+
+        @keyframes btnShine {
+            0% { left: -100%; }
+            50%, 100% { left: 100%; }
+        }
+
+        .init-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 
+                0 0 20px #00f2ff,
+                0 0 40px #00f2ff,
+                0 0 60px #00f2ff,
+                inset 0 0 20px rgba(0, 242, 255, 0.3);
+        }
+
+        /* Progress Bar Container */
+        .progress-container {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #00f2ff, #ff00ff, #00f2ff);
+            background-size: 200% 100%;
+            animation: progressGradient 1s linear infinite;
+        }
+
+        @keyframes progressGradient {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 200% 0%; }
+        }
+
+        .progress-glow {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 50px;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, #fff, transparent);
+            animation: progressGlow 0.5s ease-in-out infinite;
+        }
+
+        @keyframes progressGlow {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* Data Stream */
+        .data-stream {
+            position: absolute;
+            font-size: 10px;
+            color: rgba(0, 242, 255, 0.3);
+            white-space: nowrap;
+            animation: dataScroll 10s linear infinite;
+        }
+
+        @keyframes dataScroll {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* Particle System */
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #00f2ff;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #00f2ff;
+            animation: particleFloat 4s ease-in-out infinite;
+        }
+
+        @keyframes particleFloat {
+            0%, 100% { transform: translateY(0) scale(1); opacity: 1; }
+            50% { transform: translateY(-100px) scale(0.5); opacity: 0; }
+        }
+
+        /* Corner Decorations */
+        .corner-deco {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            border: 2px solid rgba(0, 242, 255, 0.3);
+        }
+
+        .corner-deco.top-left {
+            top: 20px;
+            left: 20px;
+            border-right: none;
+            border-bottom: none;
+            animation: cornerPulse 2s ease-in-out infinite;
+        }
+
+        .corner-deco.top-right {
+            top: 20px;
+            right: 20px;
+            border-left: none;
+            border-bottom: none;
+            animation: cornerPulse 2s ease-in-out infinite 0.5s;
+        }
+
+        .corner-deco.bottom-left {
+            bottom: 20px;
+            left: 20px;
+            border-right: none;
+            border-top: none;
+            animation: cornerPulse 2s ease-in-out infinite 1s;
+        }
+
+        .corner-deco.bottom-right {
+            bottom: 20px;
+            right: 20px;
+            border-left: none;
+            border-top: none;
+            animation: cornerPulse 2s ease-in-out infinite 1.5s;
+        }
+
+        @keyframes cornerPulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Status Display */
+        .status-text {
+            animation: statusBlink 0.5s ease-in-out infinite;
+        }
+
+        @keyframes statusBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Loading Complete Effect */
+        .load-complete {
+            animation: completeFlash 0.5s ease-out forwards;
+        }
+
+        @keyframes completeFlash {
+            0% { filter: brightness(1); }
+            50% { filter: brightness(3); }
+            100% { filter: brightness(1); }
+        }
+
+        /* Exit Animation */
+        .exit-zoom {
+            animation: exitEffect 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes exitEffect {
+            0% { opacity: 1; transform: scale(1) rotateX(0); filter: blur(0); }
+            100% { opacity: 0; transform: scale(3) rotateX(20deg); filter: blur(20px); }
+        }
+
+        /* HUD Elements */
+        .hud-ring {
+            position: absolute;
+            border: 2px solid rgba(0, 242, 255, 0.2);
+            border-radius: 50%;
+            animation: hudRotate 20s linear infinite;
+        }
+
+        @keyframes hudRotate {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        /* Hexagon Background */
+        .hex-pattern {
+            position: absolute;
+            inset: 0;
+            opacity: 0.05;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='49' viewBox='0 0 28 49'%3E%3Cg fill-rule='evenodd'%3E%3Cg fill='%2300f2ff' fill-rule='nonzero'%3E%3Cpath d='M13.99 9.25l13 7.5v15l-13 7.5L1 31.75v-15l12.99-7.5zM3 17.9v12.7l10.99 6.34 11-6.35V17.9l-11-6.34L3 17.9zM0 15l12.98-7.5V0h-2v6.35L0 12.69v2.3zm0 18.5L12.98 41v8h-2v-6.85L0 35.81v-2.3zM15 0v7.5L27.99 15H28v-2.31h-.01L17 6.35V0h-2zm0 49v-8l12.99-7.5H28v2.31h-.01L17 42.15V49h-2z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            animation: hexFloat 30s linear infinite;
+        }
+
+        @keyframes hexFloat {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-100px); }
+        }
+
+        /* Cyber Lines */
+        .cyber-line {
+            position: absolute;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #00f2ff, transparent);
+            animation: cyberLine 2s ease-in-out infinite;
+        }
+
+        @keyframes cyberLine {
+            0%, 100% { transform: scaleX(0); opacity: 0; }
+            50% { transform: scaleX(1); opacity: 1; }
+        }
+
+        /* Version Badge */
+        .version-badge {
+            animation: badgePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes badgePulse {
+            0%, 100% { box-shadow: 0 0 5px #ff00ff, inset 0 0 5px rgba(255, 0, 255, 0.3); }
+            50% { box-shadow: 0 0 20px #ff00ff, inset 0 0 10px rgba(255, 0, 255, 0.5); }
+        }
+
+        /* Loading Stats */
+        .stat-value {
+            animation: statFlicker 0.1s infinite;
+        }
+
+        @keyframes statFlicker {
+            0%, 90%, 100% { opacity: 1; }
+            95% { opacity: 0.8; }
+        }
+
+        /* DNA Helix Background */
+        .dna-strand {
+            position: absolute;
+            width: 2px;
+            height: 100%;
+            animation: dnaRotate 10s linear infinite;
+        }
+
+        @keyframes dnaRotate {
+            from { transform: rotateY(0deg); }
+            to { transform: rotateY(360deg); }
+        }
+
+        /* Matrix Rain Effect */
+        .matrix-column {
+            position: absolute;
+            top: -100%;
+            font-size: 12px;
+            color: rgba(0, 242, 255, 0.15);
+            writing-mode: vertical-rl;
+            animation: matrixFall 15s linear infinite;
+        }
+
+        @keyframes matrixFall {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(200%); }
+        }
+    </style>
+</head>
+<body class="h-full">
+    <div id="app" class="h-full w-full overflow-auto">
+        <!-- Main Container -->
+        <div id="intro-screen" class="relative min-h-full w-full flex items-center justify-center" style="background: radial-gradient(ellipse at center, #0a1628 0%, #050a12 50%, #000000 100%);">
+            
+            <!-- Hex Pattern Background -->
+            <div class="hex-pattern"></div>
+            
+            <!-- Animated Grid -->
+            <div class="cyber-grid"></div>
+            
+            <!-- Scan Lines -->
+            <div class="scan-lines"></div>
+            
+            <!-- Holographic Scanner -->
+            <div class="holo-scan"></div>
+            
+            <!-- Matrix Rain Columns -->
+            <div class="matrix-column" style="left: 5%; animation-delay: 0s;">01001000010101</div>
+            <div class="matrix-column" style="left: 15%; animation-delay: 2s;">10110010101001</div>
+            <div class="matrix-column" style="left: 25%; animation-delay: 4s;">00101101010110</div>
+            <div class="matrix-column" style="left: 75%; animation-delay: 3s;">11010010110101</div>
+            <div class="matrix-column" style="left: 85%; animation-delay: 1s;">01101001010010</div>
+            <div class="matrix-column" style="left: 95%; animation-delay: 5s;">10010110101101</div>
+            
+            <!-- Corner Decorations -->
+            <div class="corner-deco top-left"></div>
+            <div class="corner-deco top-right"></div>
+            <div class="corner-deco bottom-left"></div>
+            <div class="corner-deco bottom-right"></div>
+            
+            <!-- HUD Rings -->
+            <div class="hud-ring" style="width: 600px; height: 600px; top: 50%; left: 50%;"></div>
+            <div class="hud-ring" style="width: 700px; height: 700px; top: 50%; left: 50%; animation-direction: reverse; animation-duration: 25s;"></div>
+            <div class="hud-ring" style="width: 800px; height: 800px; top: 50%; left: 50%; animation-duration: 30s;"></div>
+            
+            <!-- Cyber Lines -->
+            <div class="cyber-line" style="top: 30%; left: 0; width: 100%;"></div>
+            <div class="cyber-line" style="top: 70%; left: 0; width: 100%; animation-delay: 1s;"></div>
+            
+            <!-- Floating Particles -->
+            <div id="particles"></div>
+            
+            <!-- Data Streams -->
+            <div class="data-stream" style="top: 15%;">INITIALIZING_QUANTUM_CORE::LOADING_VEHICLE_DATABASE::CALIBRATING_SENSORS::ENGAGING_NEURAL_INTERFACE</div>
+            <div class="data-stream" style="bottom: 15%; animation-direction: reverse;">SYNC_TELEMETRY::VERIFY_PROTOCOLS::ESTABLISH_UPLINK::DECRYPT_DATA_STREAMS::OPTIMIZE_ALGORITHMS</div>
+            
+            <!-- Main Content -->
+            <div class="relative z-10 text-center px-4 py-8">
+                
+                <!-- Animated Car Icon -->
+                <div class="car-container car-glow">
+                    <svg class="car-body w-full h-full" viewBox="0 0 200 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Car Body -->
+                        <path d="M20 60 L40 40 L80 35 L120 35 L160 45 L180 60 L180 70 L20 70 Z" fill="url(#carGradient)" stroke="#00f2ff" stroke-width="2"/>
+                        <!-- Windows -->
+                        <path d="M45 45 L75 40 L75 55 L50 55 Z" fill="rgba(0,242,255,0.2)" stroke="#00f2ff" stroke-width="1"/>
+                        <path d="M80 40 L115 40 L115 55 L80 55 Z" fill="rgba(0,242,255,0.2)" stroke="#00f2ff" stroke-width="1"/>
+                        <!-- Headlights -->
+                        <circle cx="170" cy="58" r="5" fill="#00f2ff">
+                            <animate attributeName="opacity" values="1;0.5;1" dur="0.5s" repeatCount="indefinite"/>
+                        </circle>
+                        <!-- Taillights -->
+                        <rect x="22" y="55" width="8" height="10" fill="#ff0044" rx="2">
+                            <animate attributeName="opacity" values="1;0.3;1" dur="0.8s" repeatCount="indefinite"/>
+                        </rect>
+                        <!-- Wheels -->
+                        <g class="car-wheels">
+                            <circle cx="55" cy="70" r="15" fill="#1a1a2e" stroke="#00f2ff" stroke-width="2"/>
+                            <circle cx="55" cy="70" r="8" fill="none" stroke="#00f2ff" stroke-width="1" stroke-dasharray="3 3"/>
+                            <circle cx="55" cy="70" r="3" fill="#00f2ff"/>
+                        </g>
+                        <g class="car-wheels">
+                            <circle cx="145" cy="70" r="15" fill="#1a1a2e" stroke="#00f2ff" stroke-width="2"/>
+                            <circle cx="145" cy="70" r="8" fill="none" stroke="#00f2ff" stroke-width="1" stroke-dasharray="3 3"/>
+                            <circle cx="145" cy="70" r="3" fill="#00f2ff"/>
+                        </g>
+                        <!-- Gradient Definition -->
+                        <defs>
+                            <linearGradient id="carGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#0a1628"/>
+                                <stop offset="50%" style="stop-color:#1a2a4a"/>
+                                <stop offset="100%" style="stop-color:#0a1628"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <!-- Headlight Beam -->
+                    <div class="headlight-beam"></div>
+                    <!-- Speed Lines -->
+                    <div class="speed-line" style="top: 30%; left: -100px; width: 80px; animation-delay: 0s;"></div>
+                    <div class="speed-line" style="top: 50%; left: -100px; width: 120px; animation-delay: 0.2s;"></div>
+                    <div class="speed-line" style="top: 70%; left: -100px; width: 60px; animation-delay: 0.4s;"></div>
+                </div>
+                
+                <!-- Main Title -->
+                <h1 id="main-title" class="glitch-title neon-text text-4xl md:text-6xl lg:text-7xl font-black tracking-widest mb-4" data-text="CAR INFO HUB">
+                    CAR INFO HUB
+                </h1>
+                
+                <!-- Subtitle -->
+                <p id="subtitle" class="text-cyan-400 text-sm md:text-base tracking-[0.3em] opacity-80 mb-2">
+                    VEHICLE DATA SYSTEM
+                </p>
+                
+                <!-- Version Badge -->
+                <div id="version-badge" class="version-badge inline-block px-4 py-1 border border-pink-500 text-pink-400 text-xs tracking-wider mb-8">
+                    v2.0 QUANTUM EDITION
+                </div>
+                
+                <!-- Initialize Button -->
+                <div id="button-container">
+                    <button id="init-btn" class="init-btn px-12 py-4 bg-transparent border-2 border-cyan-400 text-cyan-400 text-lg tracking-[0.4em] font-bold cursor-pointer transition-all duration-300 hover:bg-cyan-400 hover:text-black">
+                        INITIALIZE SYSTEM
+                    </button>
+                </div>
+                
+                <!-- Loading Section (Hidden Initially) -->
+                <div id="loading-section" class="hidden mt-10">
+                    <!-- Progress Container -->
+                    <div class="progress-container w-80 md:w-96 h-3 mx-auto border border-cyan-400 bg-black/50 rounded-sm overflow-hidden">
+                        <div id="progress-bar" class="progress-bar h-full w-0 relative">
+                            <div class="progress-glow"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Progress Percentage -->
+                    <div class="mt-4 flex justify-between items-center w-80 md:w-96 mx-auto">
+                        <span class="status-text text-cyan-400 text-xs tracking-wider" id="status-text">INITIALIZING...</span>
+                        <span class="stat-value text-pink-400 text-sm font-bold" id="progress-percent">0%</span>
+                    </div>
+                    
+                    <!-- Loading Stats -->
+                    <div class="mt-6 grid grid-cols-3 gap-4 w-80 md:w-96 mx-auto text-xs">
+                        <div class="text-center">
+                            <div class="text-cyan-600 mb-1">MODULES</div>
+                            <div class="stat-value text-cyan-400" id="stat-modules">0/12</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-cyan-600 mb-1">DATA</div>
+                            <div class="stat-value text-cyan-400" id="stat-data">0 KB</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-cyan-600 mb-1">SYNC</div>
+                            <div class="stat-value text-cyan-400" id="stat-sync">---</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Loading Messages -->
+                    <div class="mt-6 h-16 overflow-hidden">
+                        <div id="loading-messages" class="text-cyan-500/60 text-xs tracking-wider space-y-1">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- System Complete (Hidden Initially) -->
+                <div id="complete-section" class="hidden mt-8">
+                    <div class="text-green-400 text-xl tracking-wider animate-pulse">
+                        ✓ SYSTEM READY
+                    </div>
+                    <div class="text-cyan-400/60 text-xs mt-2 tracking-wider">
+                        LAUNCHING DASHBOARD...
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Default configuration
+        const defaultConfig = {
+            main_title: 'CAR INFO HUB',
+            subtitle: 'VEHICLE DATA SYSTEM',
+            version_text: 'v2.0 QUANTUM EDITION',
+            button_text: 'INITIALIZE SYSTEM',
+            background_color: '#050a12',
+            accent_color: '#00f2ff',
+            text_color: '#00f2ff',
+            highlight_color: '#ff00ff',
+            secondary_color: '#0a1628'
+        };
+
+        // Loading messages
+        const loadingMessages = [
+            'Connecting to quantum database...',
+            'Loading vehicle specifications...',
+            'Calibrating sensor arrays...',
+            'Initializing neural interface...',
+            'Syncing telemetry data...',
+            'Decrypting data streams...',
+            'Optimizing performance algorithms...',
+            'Loading manufacturer database...',
+            'Establishing secure uplink...',
+            'Verifying authentication protocols...',
+            'Compiling performance metrics...',
+            'System initialization complete!'
+        ];
+
+        // Create floating particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            if (!container) return;
+            
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 4 + 's';
+                particle.style.animationDuration = (3 + Math.random() * 3) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Initialize button click handler
+        function initializeSystem() {
+            const buttonContainer = document.getElementById('button-container');
+            const loadingSection = document.getElementById('loading-section');
+            const progressBar = document.getElementById('progress-bar');
+            const progressPercent = document.getElementById('progress-percent');
+            const statusText = document.getElementById('status-text');
+            const statModules = document.getElementById('stat-modules');
+            const statData = document.getElementById('stat-data');
+            const statSync = document.getElementById('stat-sync');
+            const loadingMessagesEl = document.getElementById('loading-messages');
+            const completeSection = document.getElementById('complete-section');
+            const introScreen = document.getElementById('intro-screen');
+
+            // Hide button, show loading
+            buttonContainer.classList.add('hidden');
+            loadingSection.classList.remove('hidden');
+
+            let progress = 0;
+            let moduleCount = 0;
+            let messageIndex = 0;
+
+            const interval = setInterval(() => {
+                progress += Math.random() * 8 + 2;
+                if (progress > 100) progress = 100;
+
+                // Update progress bar
+                progressBar.style.width = progress + '%';
+                progressPercent.textContent = Math.floor(progress) + '%';
+
+                // Update modules
+                moduleCount = Math.min(12, Math.floor(progress / 8.5));
+                statModules.textContent = moduleCount + '/12';
+
+                // Update data
+                const dataSize = Math.floor(progress * 47.3);
+                statData.textContent = dataSize + ' KB';
+
+                // Update sync status
+                if (progress < 30) {
+                    statSync.textContent = 'CONNECTING';
+                } else if (progress < 70) {
+                    statSync.textContent = 'SYNCING';
+                } else if (progress < 100) {
+                    statSync.textContent = 'FINALIZING';
+                } else {
+                    statSync.textContent = 'COMPLETE';
+                }
+
+                // Update status text
+                const statusIndex = Math.min(loadingMessages.length - 1, Math.floor(progress / 9));
+                statusText.textContent = loadingMessages[statusIndex].toUpperCase();
+
+                // Add loading messages
+                if (Math.floor(progress / 9) > messageIndex && messageIndex < loadingMessages.length) {
+                    const msgEl = document.createElement('div');
+                    msgEl.textContent = '> ' + loadingMessages[messageIndex];
+                    msgEl.style.animation = 'fadeIn 0.3s ease-out';
+                    loadingMessagesEl.appendChild(msgEl);
+                    messageIndex++;
+                    
+                    // Keep only last 4 messages visible
+                    while (loadingMessagesEl.children.length > 4) {
+                        loadingMessagesEl.removeChild(loadingMessagesEl.firstChild);
+                    }
+                }
+
+                // Complete
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    
+                    // Show complete section
+                    loadingSection.classList.add('load-complete');
+                    setTimeout(() => {
+                        loadingSection.classList.add('hidden');
+                        completeSection.classList.remove('hidden');
+                        
+                        // Exit animation
+                        setTimeout(() => {
+                            introScreen.classList.add('exit-zoom');
+                            
+                            // Navigate to Dashboard
+                            setTimeout(() => {
+                                window.location.href = 'Dashboard.html';
+                            }, 1500);
+                        }, 1500);
+                    }, 500);
+                }
+            }, 150);
+        }
+
+        // Reset intro for demo purposes
+        function resetIntro() {
+            const introScreen = document.getElementById('intro-screen');
+            const buttonContainer = document.getElementById('button-container');
+            const loadingSection = document.getElementById('loading-section');
+            const completeSection = document.getElementById('complete-section');
+            const progressBar = document.getElementById('progress-bar');
+            const loadingMessagesEl = document.getElementById('loading-messages');
+
+            introScreen.classList.remove('exit-zoom');
+            buttonContainer.classList.remove('hidden');
+            loadingSection.classList.add('hidden');
+            loadingSection.classList.remove('load-complete');
+            completeSection.classList.add('hidden');
+            progressBar.style.width = '0%';
+            loadingMessagesEl.innerHTML = '';
+        }
+
+        // Element SDK integration
+        async function onConfigChange(config) {
+            const mainTitle = document.getElementById('main-title');
+            const subtitle = document.getElementById('subtitle');
+            const versionBadge = document.getElementById('version-badge');
+            const initBtn = document.getElementById('init-btn');
+
+            if (mainTitle) {
+                const title = config.main_title || defaultConfig.main_title;
+                mainTitle.textContent = title;
+                mainTitle.setAttribute('data-text', title);
+            }
+            if (subtitle) {
+                subtitle.textContent = config.subtitle || defaultConfig.subtitle;
+            }
+            if (versionBadge) {
+                versionBadge.textContent = config.version_text || defaultConfig.version_text;
+            }
+            if (initBtn) {
+                initBtn.textContent = config.button_text || defaultConfig.button_text;
+            }
+        }
+
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [
+                    {
+                        get: () => config.background_color || defaultConfig.background_color,
+                        set: (value) => {
+                            config.background_color = value;
+                            window.elementSdk.setConfig({ background_color: value });
+                        }
+                    },
+                    {
+                        get: () => config.accent_color || defaultConfig.accent_color,
+                        set: (value) => {
+                            config.accent_color = value;
+                            window.elementSdk.setConfig({ accent_color: value });
+                        }
+                    },
+                    {
+                        get: () => config.text_color || defaultConfig.text_color,
+                        set: (value) => {
+                            config.text_color = value;
+                            window.elementSdk.setConfig({ text_color: value });
+                        }
+                    },
+                    {
+                        get: () => config.highlight_color || defaultConfig.highlight_color,
+                        set: (value) => {
+                            config.highlight_color = value;
+                            window.elementSdk.setConfig({ highlight_color: value });
+                        }
+                    },
+                    {
+                        get: () => config.secondary_color || defaultConfig.secondary_color,
+                        set: (value) => {
+                            config.secondary_color = value;
+                            window.elementSdk.setConfig({ secondary_color: value });
+                        }
+                    }
+                ],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ['main_title', config.main_title || defaultConfig.main_title],
+                ['subtitle', config.subtitle || defaultConfig.subtitle],
+                ['version_text', config.version_text || defaultConfig.version_text],
+                ['button_text', config.button_text || defaultConfig.button_text]
+            ]);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            
+            const initBtn = document.getElementById('init-btn');
+            if (initBtn) {
+                initBtn.addEventListener('click', initializeSystem);
+            }
+        });
+
+        // Initialize Element SDK
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange,
+                mapToCapabilities,
+                mapToEditPanelValues
+            });
+        }
+
+        // Add CSS animation for fade-in
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateY(-10px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

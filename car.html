@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+    <title>Car infoHub Mobile</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <style>
+        :root {
+            --neon-cyan: #00f2ff;
+            --neon-mag: #ff00ff;
+            --dark-core: #05070a;
+            --glass: rgba(0, 242, 255, 0.05);
+            --safe-bottom: env(safe-area-inset-bottom);
+        }
+
+        * { 
+            margin: 0; padding: 0; box-sizing: border-box; 
+            -webkit-tap-highlight-color: transparent; 
+        }
+
+        body {
+            background: var(--dark-core);
+            font-family: 'Rajdhani', sans-serif;
+            color: #fff;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, #0a101a 0%, #02040a 100%);
+        }
+
+        /* ========== PERFORMANCE OPTIMIZED BG ========== */
+        .grid-bg {
+            position: fixed;
+            inset: -50% 0;
+            background-image: 
+                linear-gradient(rgba(0, 242, 255, 0.15) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 242, 255, 0.15) 1px, transparent 1px);
+            background-size: 40px 40px;
+            transform: perspective(150px) rotateX(45deg);
+            z-index: -1;
+            animation: move 3s linear infinite;
+        }
+
+        @keyframes move {
+            from { transform: perspective(150px) rotateX(45deg) translateY(0); }
+            to { transform: perspective(150px) rotateX(45deg) translateY(40px); }
+        }
+
+        /* ========== MOBILE HUD BAR ========== */
+        .navbar {
+            position: fixed;
+            bottom: calc(20px + var(--safe-bottom));
+            width: 90%;
+            display: flex;
+            justify-content: space-around;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--neon-cyan);
+            padding: 15px;
+            border-radius: 20px;
+            z-index: 1000;
+            box-shadow: 0 -5px 25px rgba(0, 242, 255, 0.2);
+        }
+
+        .navbar a {
+            color: var(--neon-cyan);
+            text-decoration: none;
+            font-size: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.7rem;
+        }
+
+        /* ========== MAIN TITLE ========== */
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 12vw;
+            text-align: center;
+            line-height: 0.9;
+            background: linear-gradient(to bottom, #fff, var(--neon-cyan));
+            
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 0 10px var(--neon-cyan));
+            margin-bottom: 40px;
+        }
+
+        /* ========== MOBILE TRIGGER BUTTON ========== */
+        .ignite-btn {
+            width: 80vw;
+            height: 80vw;
+            max-width: 250px;
+            max-height: 250px;
+            border-radius: 50%;
+            border: 4px double var(--neon-cyan);
+            background: transparent;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0, 242, 255, 0.2);
+        }
+
+        .ignite-btn:active {
+            transform: scale(0.95);
+            background: rgba(0, 242, 255, 0.1);
+        }
+
+        .ignite-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border: 2px solid var(--neon-mag);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(1.5); opacity: 0; }
+        }
+
+        /* ========== MOBILE CHAT OVERLAY ========== */
+        .chat-trigger {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: var(--neon-cyan);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #000;
+            z-index: 1001;
+            box-shadow: 0 0 15px var(--neon-cyan);
+        }
+
+        .mobile-chat {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 4, 10, 0.98);
+            z-index: 2000;
+            display: none;
+            flex-direction: column;
+            padding: 20px;
+            padding-top: 60px;
+        }
+
+        .chat-msg {
+            padding: 12px;
+            border-left: 3px solid var(--neon-cyan);
+            background: rgba(255,255,255,0.05);
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        input {
+            width: 100%;
+            background: #111;
+            border: 1px solid var(--neon-cyan);
+            padding: 15px;
+            color: #fff;
+            border-radius: 10px;
+            margin-top: auto;
+            margin-bottom: calc(20px + var(--safe-bottom));
+        }
+
+        .close-chat {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 1.5rem;
+            color: var(--neon-mag);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="grid-bg"></div>
+
+    <div class="chat-trigger" onclick="toggleChat()">
+        <i class="fa-solid fa-robot"></i>
+    </div>
+
+    <header>
+        <h1 id="title">CAR<br>HUB</h1>
+    </header>
+
+    <button class="ignite-btn" onclick="startSequence()">
+        <span>IGNITE</span>
+    </button>
+
+    <nav class="navbar">
+        
+        <a href="si.html"><i class="fa-solid fa- car-side"></i>Garage</a>
+        <a href="ab.html"><i class="fa-solid fa-shield-halved"></i>System</a>
+    </nav>
+
+    <div class="mobile-chat" id="mobileChat">
+        <i class="fa-solid fa-xmark close-chat" onclick="toggleChat()"></i>
+        <div id="chatLogs" style="flex: 1; overflow-y: auto;">
+            <div class="chat-msg">>> CARORA MOBILE ONLINE</div>
+            <div class="chat-msg">>> SCANNING FOR BIOMETRICS...</div>
+        </div>
+        <input type="text" id="aiInput" placeholder="Ask about engines, EVs, oil..." onkeypress="handleKey(event)">
+    </div>
+
+    <script>
+        // Start Sequence with Haptic Feedback (if supported)
+        function startSequence() {
+            if (window.navigator.vibrate) window.navigator.vibrate([100, 50, 200]);
+            
+            const btn = document.querySelector('.ignite-btn');
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+            btn.style.borderColor = 'var(--neon-mag)';
+            
+            document.body.style.transition = "1s";
+            document.body.style.filter = "hue-rotate(290deg) brightness(1.5)";
+            
+            setTimeout(() => {
+                window.location.href = "si.html";
+            }, 2000);
+        }
+
+        function toggleChat() {
+            const chat = document.getElementById('mobileChat');
+            chat.style.display = (chat.style.display === 'flex') ? 'none' : 'flex';
+        }
+
+        function handleKey(e) {
+            if (e.key === 'Enter') sendMsg();
+        }
+
+        function sendMsg() {
+            const input = document.getElementById('aiInput');
+            const logs = document.getElementById('chatLogs');
+            if(!input.value) return;
+
+            const userDiv = document.createElement('div');
+            userDiv.className = 'chat-msg';
+            userDiv.style.borderLeftColor = 'var(--neon-mag)';
+            userDiv.innerText = `> ${input.value}`;
+            logs.appendChild(userDiv);
+
+            const val = input.value.toLowerCase();
+            input.value = "";
+
+            setTimeout(() => {
+                const reply = document.createElement('div');
+                reply.className = 'chat-msg';
+                let response = "DATA NOT FOUND. Try 'engine' or 'EV'.";
+                
+                if(val.includes('engine')) response = "Internal combustion creates power via 4 strokes: Intake, Compression, Power, Exhaust.";
+                if(val.includes('ev') || val.includes('electric')) response = "EVs use Lithium-Ion packs. Instant torque, zero lag.";
+                if(val.includes('oil')) response = "Synthetic oil lasts longer and handles high heat better than conventional.";
+                
+                reply.innerText = `>> ${response}`;
+                logs.appendChild(reply);
+                logs.scrollTop = logs.scrollHeight;
+            }, 500);
+        }
+
+        // Glitch effect optimized for mobile performance
+        const chars = "X01";
+        setInterval(() => {
+            const t = document.getElementById('title');
+            if(Math.random() > 0.9) {
+                t.style.textShadow = "2px 0 #ff00ff, -2px 0 #00f2ff";
+                setTimeout(() => t.style.textShadow = "none", 50);
+            }
+        }, 1000);
+    </script>
+</body>
+</html>

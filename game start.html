@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEON HEIST: 3D CHASE</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; overflow: hidden; }
+    body { background: #000; font-family: 'Arial Black', sans-serif; color: #fff; }
+
+    /* 🚨 SIREN OVERLAY */
+    #siren {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      z-index: 100; pointer-events: none; opacity: 0.2; display: none;
+    }
+    @keyframes sirenRedBlue {
+      0%, 49% { background: #ff0000; }
+      50%, 100% { background: #0000ff; }
+    }
+
+    /* 🏎️ 3D CONTAINER */
+    #canvas-container {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;
+    }
+
+    /* 🏎️ INTRO LOADER */
+    #loader {
+      position: fixed; width: 100%; height: 100%; background: #000;
+      z-index: 999; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; transition: 0.8s;
+    }
+    .loading-text {
+      font-size: 1.5rem; color: #00eaff; text-shadow: 0 0 10px #00eaff;
+      margin-bottom: 20px; letter-spacing: 10px; animation: blink 0.2s infinite;
+    }
+    @keyframes blink { 50% { opacity: 0.5; } }
+
+    /* 🚓 UI OVERLAY */
+    .glass {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 400px; padding: 40px; background: rgba(0, 0, 0, 0.7);
+      border: 2px solid #00eaff; border-radius: 15px; text-align: center;
+      box-shadow: 0 0 50px rgba(0, 234, 255, 0.3); backdrop-filter: blur(10px);
+      z-index: 10;
+    }
+    
+    h1 { font-size: 3rem; margin-bottom: 10px; color: #fff; text-shadow: 0 0 20px #ff0055; }
+    
+    .start-btn {
+      margin-top: 25px; padding: 15px 40px; background: #00eaff;
+      color: #000; border: none; font-weight: 900; cursor: pointer;
+      text-transform: uppercase; transition: 0.3s; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+    }
+    .start-btn:hover { background: #ff0055; color: #fff; transform: scale(1.1); }
+  </style>
+</head>
+<body>
+
+  <div id="siren"></div>
+  
+  <div id="loader">
+    <div class="loading-text">SYNCING 3D...</div>
+  </div>
+
+  <div id="canvas-container"></div>
+
+  <div class="glass" id="ui">
+    <h1>CHASE 3D</h1>
+    <p style="color: #ff0055; letter-spacing: 2px;">THIEF vs COPS</p>
+    <button class="start-btn" onclick="startHeist()">Engage Nitro</button>
+  </div>
+
+  <script>
+    // --- THREE.JS SETUP ---
+    let scene, camera, renderer, chor, police, grid;
+
+    function init3D() {
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+      // 🏙️ Lighting
+      const ambientLight = new THREE.AmbientLight(0x404040, 2);
+      scene.add(ambientLight);
+      const pointLight = new THREE.PointLight(0x00eaff, 5, 100);
+      pointLight.position.set(0, 5, 5);
+      scene.add(pointLight);
+
+      // 🛣️ Neon Grid Floor
+      const size = 100;
+      const divisions = 50;
+      grid = new THREE.GridHelper(size, divisions, 0xff0055, 0x222222);
+      grid.position.y = -1;
+      scene.add(grid);
+
+      // 💎 The Chor (Thief Car) - Cyan Box
+      const chorGeo = new THREE.BoxGeometry(0.8, 0.5, 1.5);
+      const chorMat = new THREE.MeshPhongMaterial({ color: 0x00eaff, emissive: 0x00eaff, emissiveIntensity: 0.5 });
+      chor = new THREE.Mesh(chorGeo, chorMat);
+      chor.position.set(0, -0.5, 5);
+      scene.add(chor);
+
+      // 🚔 The Police (Cop Car) - Dark Blue Box
+      const polGeo = new THREE.BoxGeometry(0.9, 0.6, 1.6);
+      const polMat = new THREE.MeshPhongMaterial({ color: 0x0000ff });
+      police = new THREE.Mesh(polGeo, polMat);
+      police.position.set(1.5, -0.4, 10);
+      scene.add(police);
+
+      camera.position.set(0, 2, 15);
+      camera.lookAt(0, 0, 0);
+
+      animate();
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      
+      const time = Date.now() * 0.002;
+
+      // 🏎️ Move Grid to simulate speed
+      grid.position.z = (grid.position.z + 0.5) % 2;
+
+      // 🏎️ Chor Swerving
+      chor.position.x = Math.sin(time) * 2;
+      chor.rotation.y = Math.sin(time) * 0.2;
+
+      // 🚔 Police Chasing
+      police.position.x = Math.sin(time - 0.5) * 2.2;
+      police.position.z = 8 + Math.cos(time) * 1;
+      
+      // Siren Flash (Material Change)
+      if (Math.sin(time * 10) > 0) {
+        police.material.color.setHex(0xff0000);
+      } else {
+        police.material.color.setHex(0x0000ff);
+      }
+
+      renderer.render(scene, camera);
+    }
+
+    // --- GAME LOGIC ---
+    function startHeist() {
+      document.getElementById('ui').style.display = 'none';
+      document.getElementById('siren').style.display = 'block';
+      document.getElementById('siren').style.animation = 'sirenRedBlue 0.1s infinite';
+      
+      // Dramatic camera zoom
+      const zoomInt = setInterval(() => {
+        camera.position.z -= 0.2;
+        if(camera.position.z <= 2) {
+          clearInterval(zoomInt);
+          window.location.href = 'game.html';
+        }
+      }, 16);
+    }
+
+    // Resize Handler
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Remove Loader
+    window.addEventListener('load', () => {
+      init3D();
+      setTimeout(() => {
+        document.getElementById('loader').style.opacity = '0';
+        setTimeout(() => document.getElementById('loader').style.display = 'none', 800);
+      }, 2000);
+    });
+  </script>
+</body>
+</html>

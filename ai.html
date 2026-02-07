@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+<style>
+  /* Background gradient animation */
+  body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(-45deg,#0ff,#f0f,#00f,#0ff);
+    background-size: 400% 400%;
+    animation: gradientMove 15s ease infinite;
+    color: #fff;
+    overflow-x: hidden;
+  }
+  @keyframes gradientMove {
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+  }
+
+  h1 {
+    text-align: center;
+    font-size: 2.8em;
+    text-shadow: 0 0 20px cyan, 0 0 40px magenta;
+    margin-top: 20px;
+  }
+
+  /* Search bar */
+  .search-box {
+    display: flex;
+    justify-content: center;
+    margin: 20px 0;
+  }
+  .search-box input {
+    width: 60%;
+    padding: 12px 20px;
+    border: none;
+    border-radius: 40px;
+    font-size: 1.1em;
+    outline: none;
+    color: #000;
+  }
+
+  /* Car grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 25px;
+    padding: 20px;
+  }
+  .car {
+    background: rgba(255,255,255,0.1);
+    border-radius: 20px;
+    overflow: hidden;
+    position: relative;
+    backdrop-filter: blur(6px);
+    transition: all .4s ease;
+    cursor: pointer;
+  }
+  .car:hover {
+    transform: translateY(-10px) scale(1.03);
+    box-shadow: 0 0 25px cyan, 0 0 35px magenta;
+  }
+  .car img {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+  }
+  .car-info {
+    padding: 15px;
+  }
+  .car-info h3 {
+    margin: 0;
+    font-size: 1.3em;
+    color: #0ff;
+  }
+  .car-info p {
+    font-size: .9em;
+    color: #eee;
+  }
+
+  /* CarGenie bubble */
+  #carGenieBubble {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 70px;
+    height: 70px;
+    background: radial-gradient(circle at top left, cyan, magenta);
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 30px;
+    box-shadow: 0 0 25px magenta, 0 0 40px cyan;
+    cursor: pointer;
+    animation: floaty 3s ease-in-out infinite;
+    z-index: 1000;
+  }
+  @keyframes floaty {
+    0%,100%{transform:translateY(0)}
+    50%{transform:translateY(-10px)}
+  }
+
+  /* Hologram AI window */
+  #aiWindow {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    background: rgba(0, 255, 255, 0.1);
+    border: 2px solid cyan;
+    border-radius: 20px;
+    width: 400px;
+    max-width: 90%;
+    height: 300px;
+    box-shadow: 0 0 20px cyan, 0 0 40px magenta;
+    backdrop-filter: blur(8px);
+    overflow: hidden;
+    transition: transform .4s ease;
+    z-index: 2000;
+  }
+  #aiWindow.active { transform: translate(-50%, -50%) scale(1); }
+  #aiChat {
+    padding: 15px;
+    height: 240px;
+    overflow-y: auto;
+    font-family: 'Courier New', monospace;
+  }
+  .aiMsg {
+    margin: 10px 0;
+    padding: 10px;
+    background: rgba(255,255,255,0.1);
+    border-left: 3px solid magenta;
+    animation: flicker 1.5s infinite;
+  }
+  @keyframes flicker {
+    0%,18%,22%,25%,53%,57%,100%{opacity:1}
+    20%,24%,55%{opacity:.4}
+  }
+  #closeAI {
+    background: rgba(255,255,255,0.1);
+    border: none;
+    color: #fff;
+    width: 100%;
+    padding: 10px;
+    font-size: 1em;
+    cursor: pointer;
+    border-top: 2px solid cyan;
+  }
+  #closeAI:hover { background: rgba(255,255,255,0.3); }
+</style>
+</head>
+<body>
+<h1>CarAIHub 🚗 — Neon Hologram Edition</h1>
+
+<div class="search-box">
+  <input type="text" id="searchInput" placeholder="🔍 Search cars...">
+</div>
+
+<div class="grid" id="carGrid">
+  <!-- Sample car cards -->
+</div>
+
+<!-- CarGenie bubble -->
+<div id="carGenieBubble">💬</div>
+
+<!-- AI window -->
+<div id="aiWindow">
+  <div id="aiChat"></div>
+  <button id="closeAI">Close Chat</button>
+</div>
+
+<script>
+const cars = [
+  {name:"Tata Nexon", info:"Compact SUV with turbo petrol and EV variant.", img:"images/tata.jpg"},
+  {name:"Mahindra Thar", info:"Offroader beast with 4x4 drive.", img:"images/mahindra.jpg"},
+  {name:"Hyundai Creta", info:"Top-selling SUV with tech features.", img:"images/hyundai.jpg"},
+  {name:"Kia Seltos", info:"Stylish SUV with digital cockpit.", img:"images/kia.jpg"},
+  {name:"MG Hector", info:"AI-enabled SUV with panoramic sunroof.", img:"images/mg.jpg"},
+  {name:"Toyota Fortuner", info:"Legendary SUV with premium comfort.", img:"images/toyota.jpg"},
+  {name:"Honda City", info:"Iconic sedan known for smooth performance.", img:"images/honda.jpg"},
+  {name:"Maruti Brezza", info:"Reliable compact SUV with hybrid tech.", img:"images/maruti.jpg"},
+  {name:"Jeep Compass", info:"Rugged and premium SUV from Jeep.", img:"images/jeep.jpg"},
+  {name:"Skoda Slavia", info:"European sedan with sharp design.", img:"images/skoda.jpg"},
+  {name:"Volkswagen Taigun", info:"German-engineered sporty SUV.", img:"images/vw.jpg"},
+  {name:"Tata Harrier", info:"Premium SUV with futuristic design.", img:"images/harrier.jpg"},
+  {name:"Mahindra XUV700", info:"ADAS enabled SUV with luxury feel.", img:"images/xuv700.jpg"},
+  {name:"Hyundai Venue", info:"Compact SUV with connected features.", img:"images/venue.jpg"},
+  {name:"Kia Sonet", info:"Feature-loaded compact SUV.", img:"images/sonet.jpg"},
+  {name:"MG ZS EV", info:"Electric SUV with smart connectivity.", img:"images/zsev.jpg"},
+  {name:"Maruti Swift", info:"Fun hatchback loved by India.", img:"images/swift.jpg"},
+  {name:"Tata Punch", info:"Micro SUV with big attitude.", img:"images/punch.jpg"},
+  {name:"Toyota Innova", info:"Ultimate MPV for comfort and reliability.", img:"images/innova.jpg"},
+  {name:"Honda Elevate", info:"New-gen compact SUV with style.", img:"images/elevate.jpg"}
+];
+
+const grid = document.getElementById("carGrid");
+cars.forEach(c=>{
+  grid.innerHTML += `
+  <div class="car">
+    <img src="${c.img}" alt="${c.name}">
+    <div class="car-info">
+      <h3>${c.name}</h3>
+      <p>${c.info}</p>
+    </div>
+  </div>`;
+});
+
+document.getElementById("searchInput").addEventListener("input", e=>{
+  const val = e.target.value.toLowerCase();
+  document.querySelectorAll(".car").forEach(c=>{
+    c.style.display = c.innerText.toLowerCase().includes(val) ? "block":"none";
+  });
+});
+
+// CarGenie bubble logic
+const bubble = document.getElementById("carGenieBubble");
+const aiWin = document.getElementById("aiWindow");
+const chat = document.getElementById("aiChat");
+const closeBtn = document.getElementById("closeAI");
+
+const replies = [
+  "🔮 Scanning turbo cores... performance optimal.",
+  "⚙️ Calibrating neural engines.",
+  "🚀 Quantum drive initiated. Awaiting destination.",
+  "🛰️ Signal stable. Ready for next command.",
+  "💡 Processing vehicular intelligence data...",
+  "🔥 Engine sync at 99%. Drive safe, commander."
+];
+
+bubble.onclick = ()=>{
+  aiWin.classList.add("active");
+  chat.innerHTML = "";
+  let i=0;
+  const interval = setInterval(()=>{
+    if(i<replies.length){
+      chat.innerHTML += `<div class='aiMsg'>${replies[i++]}</div>`;
+      chat.scrollTop = chat.scrollHeight;
+    } else clearInterval(interval);
+  },1500);
+};
+
+closeBtn.onclick = ()=> aiWin.classList.remove("active");
+</script>
+</body>
+</html>
+

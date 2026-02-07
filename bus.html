@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+    <style>
+        /* 2. CSS Styling (Refined for Dashboard) */
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #5d5d5d;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            overflow: hidden;
+        }
+        
+        #dashboard {
+            background-color: #1c1c1c;
+            color: #fff;
+            padding: 15px 30px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            width: 80%;
+            display: flex; /* Use flexbox for layout */
+            justify-content: space-around;
+            align-items: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+        }
+        
+        .control-info {
+            font-size: 0.9em;
+            text-align: left;
+            padding-right: 20px;
+        }
+
+        .data-panel {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+        }
+        
+        .gauge-area {
+            text-align: center;
+        }
+        
+        .indicator {
+            color: #ffcc00; /* Amber for instruments */
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        /* --- Gear Display --- */
+        #gearDisplay {
+            font-size: 3.5em;
+            font-weight: 900;
+            color: #00ff00; /* Bright Green for current gear */
+            width: 80px;
+            text-align: center;
+            border: 2px solid #00ff00;
+            border-radius: 5px;
+            padding: 5px;
+            background-color: #000;
+        }
+        
+        /* --- RPM Gauge (Simple Bar) --- */
+        #rpm-container {
+            width: 150px;
+            height: 15px;
+            background-color: #444;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        
+        #rpm-bar {
+            height: 100%;
+            width: 0%;
+            background-color: #ff3333; /* Red zone for high RPM */
+            transition: width 0.1s linear;
+        }
+
+
+        /* --- BUS/GAME CONTAINER STYLES (Same as previous, omitted for brevity) --- */
+        #game-container {
+            width: 800px;
+            height: 500px;
+            border: 10px solid #222;
+            background-color: #0d800d; 
+            position: relative;
+            overflow: hidden;
+            perspective: 800px; 
+        }
+
+        #road {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 200px;
+            background-color: #444; 
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.9);
+            background-image: linear-gradient(to right, 
+                transparent 40px, white 40px, white 60px, transparent 60px);
+            background-size: 100px 100%;
+            animation: roadMove 0.5s linear infinite;
+        }
+        
+        @keyframes roadMove {
+            from { background-position-x: 0; }
+            to { background-position-x: 100px; }
+        }
+        
+        #bus {
+            position: absolute;
+            bottom: 10px;
+            left: 350px; 
+            width: 120px;
+            height: 50px;
+            background-color: #007bff; 
+            border: 3px solid #000;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.6);
+            transition: transform 0.05s linear, box-shadow 0.1s; 
+            transform-origin: center bottom;
+        }
+        
+        #bus::before {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            width: 25px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.7); 
+            border-radius: 3px;
+        }
+
+        #bus::after {
+            content: 'CITY TRANSIT';
+            position: absolute;
+            top: 25px;
+            right: 5px;
+            font-size: 8px;
+            color: white;
+            padding: 2px;
+            background: #222;
+            border-radius: 2px;
+        }
+        
+        .light {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            top: 5px;
+            transition: background-color 0.1s;
+            box-shadow: 0 0 2px rgba(255, 255, 0, 0);
+        }
+        
+        .headlight-left { left: 35px; background-color: #ffef3a; }
+        .headlight-right { right: 5px; background-color: #ffef3a; }
+        
+        .brakelight {
+            background-color: red;
+            box-shadow: 0 0 5px red;
+            opacity: 0; 
+        }
+        .brake-left { left: 5px; bottom: 5px; width: 8px; height: 8px; border-radius: 3px; background-color: red; position: absolute; }
+        .brake-right { right: 5px; bottom: 5px; width: 8px; height: 8px; border-radius: 3px; background-color: red; position: absolute; }
+
+
+    </style>
+</head>
+<body>
+
+    <div id="dashboard">
+        
+        <div class="control-info">
+            <h2>🚍 Gear Shift Simulator</h2>
+            <p>Controls:</p>
+            <ul>
+                <li>**W/S**: Accelerate/Brake</li>
+                <li>**A/D**: Steer Left/Right</li>
+                <li>**Q**: **Shift DOWN** (Lowers gear)</li>
+                <li>**E**: **Shift UP** (Raises gear)</li>
+            </ul>
+        </div>
+
+        <div class="data-panel">
+            <div class="gauge-area">
+                <p>Speed: <span class="indicator" id="speedDisplay">0.0</span> km/h</p>
+                <p>Fuel: <span class="indicator" id="fuelDisplay">100.0</span>%</p>
+                <p>Distance: <span class="indicator" id="positionDisplay">0.0</span> m</p>
+            </div>
+
+            <div class="gauge-area">
+                <p>Gear:</p>
+                <div id="gearDisplay">N</div>
+                <p>RPM:</p>
+                <div id="rpm-container"><div id="rpm-bar"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="game-container">
+        <div id="road"></div>
+        <div id="bus">
+            <div class="light headlight-left"></div>
+            <div class="light headlight-right"></div>
+            <div class="brake-left" id="brakeLightLeft"></div>
+            <div class="brake-right" id="brakeLightRight"></div>
+        </div>
+    </div>
+
+    <script>
+        // 3. JavaScript Core (Simulation Logic)
+        const bus = document.getElementById('bus');
+        const road = document.getElementById('road');
+        const speedDisplay = document.getElementById('speedDisplay');
+        const fuelDisplay = document.getElementById('fuelDisplay');
+        const positionDisplay = document.getElementById('positionDisplay');
+        const brakeLightLeft = document.getElementById('brakeLightLeft');
+        const brakeLightRight = document.getElementById('brakeLightRight');
+        const gearDisplay = document.getElementById('gearDisplay');
+        const rpmBar = document.getElementById('rpm-bar');
+
+        // --- Simulation Constants ---
+        const MAX_SPEED = 80; 
+        const BRAKE_RATE = 0.8; 
+        const FRICTION_RATE = 0.15; 
+        const FUEL_CONSUMPTION = 0.02; 
+        const ROAD_BASE_ANIM_SPEED = 0.5; 
+
+        // --- Gear System Constants ---
+        const GEAR_RATIOS = { // Acceleration modifier for each gear
+            'R': -0.4, // Reverse
+            'N': 0,    // Neutral (No acceleration)
+            1: 0.8,
+            2: 0.6,
+            3: 0.4,
+            4: 0.2,
+            5: 0.1 
+        };
+        const MAX_GEAR = 5;
+        const SHIFT_UP_SPEEDS = [0, 15, 30, 45, 60]; // Recommended speed to shift up
+        const SHIFT_DOWN_SPEEDS = [0, 12, 25, 40, 55]; // Recommended speed to shift down
+
+        // --- Bus State ---
+        let currentSpeed = 0; 
+        let currentFuel = 100; 
+        let currentPosition = 0; 
+        let currentGear = 'N'; // Start in Neutral
+        let currentRPM = 0; // Simulated RPM (0-100 for display)
+        let rotation = 0; 
+        let busX = 350; 
+        let busTiltZ = 0; 
+
+        // --- Input State ---
+        const keys = { W: false, S: false, A: false, D: false, Q: false, E: false };
+
+        // --- Event Listeners for Input ---
+        document.addEventListener('keydown', (e) => {
+            const key = e.key.toUpperCase();
+            if (keys.hasOwnProperty(key)) {
+                keys[key] = true;
+                e.preventDefault(); 
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            const key = e.key.toUpperCase();
+            if (keys.hasOwnProperty(key)) {
+                keys[key] = false;
+            }
+        });
+
+        // --- Gear Shifting Functions ---
+
+        function shiftUp() {
+            if (currentGear === 'N' || currentGear === 'R') {
+                currentGear = 1;
+            } else if (currentGear < MAX_GEAR) {
+                currentGear++;
+            }
+            gearDisplay.textContent = currentGear;
+            console.log(`Shifted to Gear: ${currentGear}`);
+        }
+
+        function shiftDown() {
+            if (currentGear > 1) {
+                currentGear--;
+            } else if (currentGear === 1) {
+                currentGear = 'N';
+            }
+            gearDisplay.textContent = currentGear;
+            console.log(`Shifted to Gear: ${currentGear}`);
+        }
+
+
+        // --- Main Simulation Loop ---
+        function updateSimulation() {
+            
+            let isBraking = false;
+            let accelerationFactor = GEAR_RATIOS[currentGear] || 0; // Get acceleration based on gear
+
+            // 1. Handle Gear Shifting Input (E/Q)
+            if (keys.E && currentSpeed > SHIFT_UP_SPEEDS[currentGear] && currentGear !== 'R' && currentGear !== 'N' && currentGear !== MAX_GEAR) {
+                shiftUp();
+            } else if (keys.Q && currentSpeed < SHIFT_DOWN_SPEEDS[currentGear - 1] && currentGear !== 'R' && currentGear !== 'N' && currentGear !== 1) {
+                shiftDown();
+            }
+
+
+            // 2. Handle Speed, RPM, and Fuel
+            
+            if (currentFuel > 0) {
+                if (keys.W && currentGear !== 'N') {
+                    // Accelerate (W) using Gear Ratio
+                    currentSpeed += accelerationFactor;
+                    currentFuel -= FUEL_CONSUMPTION * accelerationFactor;
+
+                    // Simulate RPM: Higher in lower gears and higher at low speed
+                    currentRPM = Math.min(100, (currentSpeed * 5) * (1 / accelerationFactor));
+
+                } else if (keys.S) {
+                    // Brake (S)
+                    currentSpeed = Math.max(0, currentSpeed - BRAKE_RATE);
+                    currentRPM *= 0.8; // RPM drops when braking
+                    isBraking = true;
+                } else {
+                    // Apply Friction 
+                    currentSpeed = Math.max(0, currentSpeed - FRICTION_RATE);
+                    currentRPM *= 0.9; // RPM drops naturally
+                }
+            } else {
+                // Out of fuel logic
+                currentSpeed = Math.max(0, currentSpeed - FRICTION_RATE / 2);
+                currentFuel = 0;
+            }
+
+            // Neutral/Idle RPM
+            if (currentGear === 'N' && currentSpeed < 1) {
+                currentRPM = 10;
+            }
+
+            // Cap the speed and RPM
+            currentSpeed = Math.min(currentSpeed, MAX_SPEED);
+            currentRPM = Math.max(0, currentRPM);
+            currentRPM = Math.min(100, currentRPM);
+
+
+            // 3. Handle Steering and Position (Same as before)
+            // ... [Omitted for brevity, assuming existing steering logic is here]
+            if (currentSpeed > 0.5) {
+                if (keys.A) {
+                    rotation = Math.max(-8, rotation - 0.6); 
+                    busTiltZ = Math.min(5, busTiltZ + 1); 
+                    busX = Math.max(100, busX - (currentSpeed * 0.07)); 
+                }
+                if (keys.D) {
+                    rotation = Math.min(8, rotation + 0.6); 
+                    busTiltZ = Math.max(-5, busTiltZ - 1); 
+                    busX = Math.min(700, busX + (currentSpeed * 0.07)); 
+                }
+            }
+            if (!keys.A && !keys.D) {
+                 rotation *= 0.95; 
+                 busTiltZ *= 0.9;
+                 if (Math.abs(rotation) < 0.1) rotation = 0;
+                 if (Math.abs(busTiltZ) < 0.1) busTiltZ = 0;
+            }
+
+
+            // 4. Update Visuals
+            currentPosition += (currentSpeed / 3.6) * (1/60); 
+            
+            const roadSpeedFactor = Math.max(0.1, currentSpeed / MAX_SPEED);
+            road.style.animationDuration = `${ROAD_BASE_ANIM_SPEED / roadSpeedFactor}s`;
+
+            // Bus Transform
+            bus.style.left = `${busX}px`;
+            bus.style.transform = `rotateZ(${rotation}deg) rotateX(${busTiltZ}deg)`;
+            
+            // Brake Light Effect
+            brakeLightLeft.style.opacity = isBraking ? 1 : 0;
+            brakeLightRight.style.opacity = isBraking ? 1 : 0;
+            
+            // Dashboard Updates
+            speedDisplay.textContent = currentSpeed.toFixed(1);
+            fuelDisplay.textContent = currentFuel.toFixed(1);
+            positionDisplay.textContent = currentPosition.toFixed(1);
+            gearDisplay.textContent = currentGear;
+            rpmBar.style.width = `${currentRPM.toFixed(0)}%`;
+
+
+            requestAnimationFrame(updateSimulation);
+        }
+
+        // Start the simulation
+        updateSimulation();
+    </script>
+
+</body>
+</html>

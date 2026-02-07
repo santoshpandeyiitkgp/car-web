@@ -1,0 +1,3542 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#020207">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Car Hub Pro">
+  <title>Car info Hub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        html, body {
+            height: 100%;
+            width: 100%;
+        }
+        
+        body {
+            font-family: 'Orbitron', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #0a0a0a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #fff;
+            overflow: hidden;
+        }
+        
+        .dashboard-wrapper {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            overflow-y: auto;
+            overflow-x: hidden;
+        }
+        
+        .sidebar {
+            width: 280px;
+            background: linear-gradient(180deg, rgba(15, 15, 35, 0.95) 0%, rgba(25, 25, 45, 0.95) 100%);
+            padding: 20px;
+            overflow-y: auto;
+            border-right: 2px solid rgba(0, 255, 255, 0.3);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.2);
+            flex-shrink: 0;
+        }
+        
+        .sidebar h2 {
+            color: #00ffff;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 20px;
+        }
+        
+        .sidebar a {
+            display: block;
+            color: #00ffff;
+            text-decoration: none;
+            padding: 12px 15px;
+            margin: 8px 0;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            background: rgba(0, 255, 255, 0.05);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+            font-size: 14px;
+        }
+        
+        .sidebar a:hover {
+            background: rgba(0, 255, 255, 0.2);
+            transform: translateX(5px);
+        }
+        
+        .sidebar a i {
+            margin-right: 10px;
+            width: 20px;
+        }
+        
+        .neon-btn {
+            background: linear-gradient(45deg, #ff00ff, #00ffff);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        
+        .neon-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .main-dashboard {
+            flex: 1;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-y: auto;
+        }
+        
+        .dashboard-title {
+            font-size: 48px;
+            color: #00ffff;
+            margin-bottom: 40px;
+        }
+        
+        .gauges-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+            margin-bottom: 40px;
+            max-width: 900px;
+        }
+        
+        .gauge-wrapper {
+            position: relative;
+            background: rgba(20, 20, 40, 0.6);
+            border-radius: 20px;
+            padding: 30px;
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .gauge-wrapper:hover {
+            transform: translateY(-10px) scale(1.05);
+        }
+        
+        .gauge {
+            width: 250px;
+            height: 250px;
+            position: relative;
+            margin: 0 auto;
+        }
+        
+
+        .gauge-inner {
+            width: 85%;
+            height: 85%;
+            background: radial-gradient(circle, #1a1a2e 0%, #0a0a0a 100%);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .gauge-value {
+            font-size: 56px;
+            font-weight: bold;
+            color: #00ffff;
+        }
+        
+        .gauge-label {
+            font-size: 18px;
+            color: #ff00ff;
+            margin-top: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .gauge-unit {
+            font-size: 20px;
+            color: #00ff80;
+            margin-left: 5px;
+        }
+        
+        .status-bars {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            max-width: 900px;
+            width: 100%;
+        }
+        
+        .status-bar {
+            background: rgba(20, 20, 40, 0.6);
+            border-radius: 15px;
+            padding: 20px;
+            border: 2px solid rgba(255, 0, 255, 0.3);
+        }
+        
+        .status-bar h3 {
+            color: #ff00ff;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        .bar-container {
+            width: 100%;
+            height: 30px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ff80, #00ffff, #0080ff);
+            border-radius: 15px;
+            transition: width 1s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .warning-lights {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+        }
+        
+        .warning-light {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .warning-light:hover {
+            transform: scale(1.3) rotate(360deg);
+            transition: all 0.5s ease;
+        }
+        
+        .warning-light.engine {
+            background: rgba(255, 0, 0, 0.2);
+            color: #ff0000;
+        }
+        
+        .warning-light.oil {
+            background: rgba(255, 165, 0, 0.2);
+            color: #ffa500;
+        }
+        
+        .warning-light.battery {
+            background: rgba(0, 255, 0, 0.2);
+            color: #00ff00;
+        }
+        
+        .warning-light.abs {
+            background: rgba(255, 255, 0, 0.2);
+            color: #ffff00;
+        }
+        
+        .control-buttons {
+            display: flex;
+            gap: 20px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .control-btn {
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.2), rgba(255, 0, 255, 0.2));
+            border: 2px solid rgba(0, 255, 255, 0.5);
+            color: #00ffff;
+            padding: 15px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .control-btn:hover {
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.4), rgba(255, 0, 255, 0.4));
+            transform: translateY(-5px) scale(1.05);
+            border-color: rgba(255, 0, 255, 0.8);
+        }
+        
+        .control-btn:active {
+            transform: translateY(0) scale(0.98);
+        }
+        
+        .lightning {
+            position: fixed;
+            width: 2px;
+            height: 150px;
+            background: linear-gradient(180deg, transparent, #00ffff, transparent);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 50;
+        }
+        
+        .energy-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        
+        .gauge-wrapper::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, transparent 60%, rgba(0, 255, 255, 0.1) 100%);
+            border-radius: 20px;
+            pointer-events: none;
+        }
+        
+        .loader-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            overflow: hidden;
+        }
+        
+        .intro-sequence {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .intro-logo {
+            font-size: 140px;
+            font-weight: bold;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 30px;
+            opacity: 0;
+            transform: scale(0.5);
+            animation: logoReveal 2.5s ease-out forwards;
+            text-shadow: 
+                0 0 20px rgba(255, 255, 255, 1),
+                0 0 40px rgba(0, 255, 255, 1), 
+                0 0 80px rgba(0, 255, 255, 0.8),
+                0 0 120px rgba(0, 255, 255, 0.6),
+                0 0 160px rgba(255, 0, 255, 0.4);
+            position: relative;
+            z-index: 2;
+            filter: drop-shadow(0 0 30px #00ffff);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .intro-subtitle {
+            font-size: 40px;
+            color: #ff00ff;
+            letter-spacing: 12px;
+            margin-top: 20px;
+            opacity: 0;
+            animation: subtitleReveal 1.5s ease-out 2s forwards;
+            text-shadow: 
+                0 0 15px rgba(255, 0, 255, 1),
+                0 0 30px rgba(255, 0, 255, 0.8), 
+                0 0 60px rgba(255, 0, 255, 0.6);
+        }
+        
+        @keyframes subtitleReveal {
+            0% {
+                opacity: 0;
+                transform: translateY(50px) scale(0.5);
+                filter: blur(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0px);
+            }
+        }
+        
+        @keyframes logoReveal {
+            0% {
+                opacity: 0;
+                transform: scale(0.3) rotateX(-90deg) rotateZ(-10deg);
+                filter: blur(30px) brightness(0);
+            }
+            30% {
+                opacity: 0.5;
+                transform: scale(0.8) rotateX(-20deg) rotateZ(-5deg);
+                filter: blur(10px) brightness(0.5);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.3) rotateX(5deg) rotateZ(2deg);
+                filter: blur(0px) brightness(2);
+            }
+            70% {
+                transform: scale(0.95) rotateX(0deg) rotateZ(0deg);
+                filter: blur(0px) brightness(1.5);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotateX(0deg) rotateZ(0deg);
+                filter: blur(0px) brightness(1);
+            }
+        }
+        
+        .cinematic-bars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .cinematic-bars::before,
+        .cinematic-bars::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 12%;
+            background: #000000;
+            z-index: 3;
+            animation: barsSlideOut 1s ease-in-out 2.5s forwards;
+        }
+        
+        .cinematic-bars::before {
+            top: 0;
+            transform: translateY(0);
+        }
+        
+        .cinematic-bars::after {
+            bottom: 0;
+            transform: translateY(0);
+        }
+        
+        @keyframes barsSlideOut {
+            0% { transform: translateY(0); }
+            100% { 
+                transform: translateY(-100%);
+            }
+        }
+        
+        .cinematic-bars::after {
+            animation: barsSlideOutBottom 1s ease-in-out 2.5s forwards;
+        }
+        
+        @keyframes barsSlideOutBottom {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(100%); }
+        }
+        
+        .light-sweep {
+            position: absolute;
+            width: 300%;
+            height: 300%;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                transparent 43%,
+                rgba(255, 255, 255, 0.3) 46%,
+                rgba(255, 255, 255, 1) 50%, 
+                rgba(255, 255, 255, 0.3) 54%,
+                transparent 57%,
+                transparent 100%);
+            transform: translateX(-150%) rotate(-25deg);
+            animation: lightSweepAnim 1.5s ease-in 0.8s forwards;
+            pointer-events: none;
+            z-index: 4;
+            filter: blur(2px);
+        }
+        
+        @keyframes lightSweepAnim {
+            0% { 
+                transform: translateX(-150%) rotate(-25deg); 
+                opacity: 0;
+            }
+            20% {
+                opacity: 1;
+            }
+            80% {
+                opacity: 1;
+            }
+            100% { 
+                transform: translateX(150%) rotate(-25deg); 
+                opacity: 0;
+            }
+        }
+        
+        .intro-particles-burst {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .burst-particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #00ffff;
+            border-radius: 50%;
+            left: 50%;
+            top: 50%;
+            box-shadow: 0 0 15px currentColor, 0 0 30px currentColor;
+            animation: burstOut 1.8s ease-out forwards;
+        }
+        
+        @keyframes burstOut {
+            0% {
+                transform: translate(-50%, -50%) translate(0, 0) scale(1);
+                opacity: 1;
+            }
+            20% {
+                transform: translate(-50%, -50%) translate(calc(var(--tx) * 0.2), calc(var(--ty) * 0.2)) scale(1.5);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) translate(var(--tx), var(--ty)) scale(0);
+                opacity: 0;
+            }
+        }
+        
+        .intro-glow-pulse {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.8) 0%, rgba(0, 255, 255, 0.6) 30%, transparent 70%);
+            animation: glowPulseIntro 2.5s ease-in-out;
+            filter: blur(60px);
+            z-index: 1;
+        }
+        
+        @keyframes glowPulseIntro {
+            0% { 
+                transform: translate(-50%, -50%) scale(0);
+                opacity: 0;
+            }
+            40% { 
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 1;
+            }
+            60% { 
+                transform: translate(-50%, -50%) scale(1.2);
+                opacity: 1;
+            }
+            100% { 
+                transform: translate(-50%, -50%) scale(1.5);
+                opacity: 0.3;
+            }
+        }
+        
+        .intro-flash {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, #ffffff 0%, transparent 60%);
+            opacity: 0;
+            animation: flashEffect 0.6s ease-out 1.5s;
+            pointer-events: none;
+            z-index: 5;
+        }
+        
+        .intro-shockwave {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 6;
+        }
+        
+        .shockwave-ring {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 4px solid rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            animation: shockwaveExpand 1.5s ease-out;
+        }
+        
+        @keyframes shockwaveExpand {
+            0% {
+                width: 50px;
+                height: 50px;
+                opacity: 1;
+                border-width: 8px;
+            }
+            100% {
+                width: 2000px;
+                height: 2000px;
+                opacity: 0;
+                border-width: 0px;
+            }
+        }
+        
+        .intro-electric-arcs {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 7;
+        }
+        
+        .electric-arc {
+            position: absolute;
+            width: 4px;
+            background: linear-gradient(180deg, transparent, #ffffff, #00ffff, transparent);
+            box-shadow: 0 0 20px #00ffff, 0 0 40px #00ffff, 0 0 60px #00ffff;
+            transform-origin: top center;
+            animation: arcZap 0.3s ease-out;
+            filter: blur(1px);
+        }
+        
+        @keyframes arcZap {
+            0%, 100% { opacity: 0; }
+            10%, 30%, 50%, 70%, 90% { opacity: 1; }
+            20%, 40%, 60%, 80% { opacity: 0.3; }
+        }
+        
+        .intro-neon-trails {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 8;
+        }
+        
+        .neon-trail {
+            position: absolute;
+            width: 6px;
+            height: 200px;
+            background: linear-gradient(180deg, transparent, #ff00ff, #ffff00, transparent);
+            box-shadow: 0 0 15px currentColor;
+            animation: trailSweep 1s ease-out;
+        }
+        
+        @keyframes trailSweep {
+            0% {
+                opacity: 0;
+                transform: translateY(-200px) scale(0);
+            }
+            50% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(200px) scale(0);
+            }
+        }
+        
+        .intro-star-explosion {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9;
+        }
+        
+        .star-burst {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 4px;
+            height: 4px;
+            background: white;
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            animation: starBurst 1.2s ease-out;
+        }
+        
+        @keyframes starBurst {
+            0% {
+                transform: translate(-50%, -50%) scale(0) rotate(0deg);
+                opacity: 0;
+            }
+            20% {
+                opacity: 1;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(50) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes flashEffect {
+            0% { opacity: 0; }
+            30% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        
+        .intro-complete {
+            animation: fadeOutIntro 0.8s ease-out 3s forwards;
+        }
+        
+        @keyframes fadeOutIntro {
+            0% { opacity: 1; }
+            100% { opacity: 0; pointer-events: none; }
+        }
+        
+        .loader-content {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .loader-road {
+            position: absolute;
+            bottom: 40%;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: repeating-linear-gradient(90deg, #ffff00 0px, #ffff00 40px, transparent 40px, transparent 80px);
+            animation: roadScroll 1s linear infinite;
+            box-shadow: 0 0 20px rgba(255, 255, 0, 0.8);
+        }
+        
+        @keyframes roadScroll {
+            0% { background-position: 0 0; }
+            100% { background-position: 80px 0; }
+        }
+        
+        .loader-car-wrapper {
+            position: relative;
+            margin-bottom: 80px;
+            animation: carHover 2s ease-in-out infinite;
+        }
+        
+        @keyframes carHover {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .loader-car {
+            position: relative;
+            animation: carShake 0.3s ease-in-out infinite;
+        }
+        
+        @keyframes carShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-2px); }
+            75% { transform: translateX(2px); }
+        }
+        
+        .car-body {
+            position: relative;
+            width: 160px;
+            height: 60px;
+            background: linear-gradient(135deg, #00ffff 0%, #0080ff 50%, #ff00ff 100%);
+            border-radius: 15px 15px 8px 8px;
+            margin: 0 auto;
+            box-shadow: 0 0 60px rgba(0, 255, 255, 1), 0 0 100px rgba(255, 0, 255, 0.8), inset 0 0 30px rgba(255, 255, 255, 0.3);
+            animation: carBodyGlow 1.5s ease-in-out infinite, carPulse 2s ease-in-out infinite;
+            z-index: 10;
+        }
+        
+        @keyframes carBodyGlow {
+            0%, 100% { 
+                box-shadow: 0 0 60px rgba(0, 255, 255, 1), 0 0 100px rgba(255, 0, 255, 0.8), inset 0 0 30px rgba(255, 255, 255, 0.3);
+                filter: brightness(1);
+            }
+            25% { 
+                box-shadow: 0 0 80px rgba(255, 0, 255, 1), 0 0 120px rgba(0, 255, 255, 0.8), inset 0 0 40px rgba(255, 255, 255, 0.4);
+                filter: brightness(1.3);
+            }
+            50% { 
+                box-shadow: 0 0 100px rgba(255, 255, 0, 1), 0 0 140px rgba(255, 0, 255, 0.8), inset 0 0 50px rgba(255, 255, 255, 0.5);
+                filter: brightness(1.5);
+            }
+            75% { 
+                box-shadow: 0 0 80px rgba(0, 255, 255, 1), 0 0 120px rgba(255, 255, 0, 0.8), inset 0 0 40px rgba(255, 255, 255, 0.4);
+                filter: brightness(1.3);
+            }
+        }
+        
+        @keyframes carPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .car-top {
+            position: absolute;
+            top: -28px;
+            left: 30px;
+            width: 80px;
+            height: 35px;
+            background: linear-gradient(135deg, #ff00ff 0%, #8000ff 50%, #ff0080 100%);
+            border-radius: 15px 15px 0 0;
+            box-shadow: 0 0 30px rgba(255, 0, 255, 0.8), inset 0 0 20px rgba(255, 255, 255, 0.2);
+            animation: topGlow 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes topGlow {
+            0%, 100% { box-shadow: 0 0 30px rgba(255, 0, 255, 0.8), inset 0 0 20px rgba(255, 255, 255, 0.2); }
+            50% { box-shadow: 0 0 50px rgba(255, 0, 255, 1), inset 0 0 30px rgba(255, 255, 255, 0.4); }
+        }
+        
+        .car-window {
+            position: absolute;
+            top: -22px;
+            left: 35px;
+            width: 70px;
+            height: 22px;
+            background: rgba(0, 255, 255, 0.4);
+            border-radius: 10px 10px 0 0;
+            box-shadow: inset 0 0 20px rgba(0, 255, 255, 0.8);
+            animation: windowFlash 2s ease-in-out infinite;
+        }
+        
+        @keyframes windowFlash {
+            0%, 100% { background: rgba(0, 255, 255, 0.4); }
+            50% { background: rgba(255, 255, 255, 0.6); }
+        }
+        
+        .car-wheel {
+            position: absolute;
+            bottom: -18px;
+            width: 32px;
+            height: 32px;
+            background: radial-gradient(circle, #222 35%, #00ffff 36%, #00ffff 55%, #222 56%, #333 70%, #00ffff 71%);
+            border-radius: 50%;
+            animation: wheelSpinFast 0.3s linear infinite;
+            box-shadow: 0 0 25px rgba(0, 255, 255, 1), 0 0 40px rgba(0, 255, 255, 0.6);
+            border: 2px solid #00ffff;
+        }
+        
+        @keyframes wheelSpinFast {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .wheel-front {
+            right: 15px;
+        }
+        
+        .wheel-back {
+            left: 15px;
+        }
+        
+        .car-exhaust {
+            position: absolute;
+            left: -5px;
+            bottom: 5px;
+            width: 8px;
+            height: 8px;
+            background: #ff4500;
+            border-radius: 50%;
+            box-shadow: 0 0 20px rgba(255, 69, 0, 1), 0 0 40px rgba(255, 69, 0, 0.6);
+            animation: exhaustPulse 0.5s ease-in-out infinite;
+        }
+        
+        @keyframes exhaustPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.5); opacity: 0.5; }
+        }
+        
+        .car-headlight {
+            position: absolute;
+            top: 15px;
+            width: 12px;
+            height: 8px;
+            background: radial-gradient(circle, #ffffff, #ffff00);
+            border-radius: 50%;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 1), 0 0 50px rgba(255, 255, 0, 0.8);
+            animation: headlightBeam 1s ease-in-out infinite;
+        }
+        
+        @keyframes headlightBeam {
+            0%, 100% { box-shadow: 0 0 30px rgba(255, 255, 255, 1), 0 0 50px rgba(255, 255, 0, 0.8); }
+            50% { box-shadow: 0 0 50px rgba(255, 255, 255, 1), 0 0 80px rgba(255, 255, 0, 1); }
+        }
+        
+        .car-headlight.left {
+            right: 8px;
+        }
+        
+        .car-headlight.right {
+            right: 22px;
+        }
+        
+        .car-flame {
+            position: absolute;
+            left: -30px;
+            bottom: 8px;
+            width: 40px;
+            height: 20px;
+            background: linear-gradient(90deg, transparent, #ff4500, #ff0000, #ffff00, transparent);
+            border-radius: 50%;
+            box-shadow: 0 0 30px rgba(255, 69, 0, 1);
+            animation: flameFlicker 0.2s ease-in-out infinite;
+        }
+        
+        @keyframes flameFlicker {
+            0%, 100% { transform: scaleX(1) scaleY(1); opacity: 1; }
+            25% { transform: scaleX(1.2) scaleY(0.8); opacity: 0.8; }
+            50% { transform: scaleX(0.9) scaleY(1.2); opacity: 1; }
+            75% { transform: scaleX(1.1) scaleY(0.9); opacity: 0.9; }
+        }
+        
+        .car-spoiler {
+            position: absolute;
+            left: -5px;
+            top: -15px;
+            width: 12px;
+            height: 28px;
+            background: linear-gradient(180deg, #ff00ff, #8000ff);
+            border-radius: 2px;
+            box-shadow: 0 0 15px rgba(255, 0, 255, 0.8);
+        }
+        
+        .car-stripe {
+            position: absolute;
+            top: 50%;
+            left: 10%;
+            width: 80%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #ffff00, #ffffff, #ffff00, transparent);
+            box-shadow: 0 0 10px rgba(255, 255, 0, 0.8);
+            animation: stripePulse 1s ease-in-out infinite;
+        }
+        
+        @keyframes stripePulse {
+            0%, 100% { opacity: 0.6; }
+            50% { opacity: 1; }
+        }
+        
+        .speed-lines {
+            position: absolute;
+            left: -200px;
+            top: 50%;
+            width: 200px;
+            height: 60px;
+            transform: translateY(-50%);
+        }
+        
+        .speed-lines::before,
+        .speed-lines::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #00ffff, transparent);
+            animation: speedLineMove 0.5s linear infinite;
+        }
+        
+        .speed-lines::before {
+            top: 20%;
+        }
+        
+        .speed-lines::after {
+            top: 80%;
+            animation-delay: 0.25s;
+        }
+        
+        @keyframes speedLineMove {
+            0% { transform: translateX(-100px); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateX(0); opacity: 0; }
+        }
+        
+        .nitro-boost {
+            position: absolute;
+            left: -60px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 80px;
+            height: 40px;
+            background: radial-gradient(ellipse at left, rgba(0, 255, 255, 0.8), rgba(255, 0, 255, 0.6), transparent);
+            border-radius: 50%;
+            animation: nitroBlast 0.3s ease-in-out infinite;
+            filter: blur(8px);
+        }
+        
+        @keyframes nitroBlast {
+            0%, 100% { transform: translateY(-50%) scaleX(1); opacity: 1; }
+            50% { transform: translateY(-50%) scaleX(1.5); opacity: 0.6; }
+        }
+        
+        .ground-sparks {
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 20px;
+        }
+        
+        .ground-sparks::before,
+        .ground-sparks::after {
+            content: '';
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #ffff00;
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(255, 255, 0, 1);
+            animation: sparkFly 0.5s ease-out infinite;
+        }
+        
+        .ground-sparks::before {
+            left: 30%;
+        }
+        
+        .ground-sparks::after {
+            left: 70%;
+            animation-delay: 0.25s;
+        }
+        
+        @keyframes sparkFly {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(30px) translateX(-50px) scale(0); opacity: 0; }
+        }
+        
+        .tire-smoke {
+            position: absolute;
+            bottom: -20px;
+            left: 20px;
+            width: 100px;
+            height: 30px;
+            background: radial-gradient(ellipse, rgba(255, 255, 255, 0.5), transparent);
+            border-radius: 50%;
+            animation: smokeExpand 1s ease-out infinite;
+            filter: blur(10px);
+        }
+        
+        @keyframes smokeExpand {
+            0% { transform: scaleX(0.5) translateX(0); opacity: 0.8; }
+            100% { transform: scaleX(2) translateX(-100px); opacity: 0; }
+        }
+        
+        .loader-lightning-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 50;
+        }
+        
+        .loader-explosion-rings {
+            position: absolute;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 300px;
+        }
+        
+        .loader-energy-waves {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+        
+        .loader-text {
+            margin-top: 30px;
+        }
+        
+        .loader-title {
+            font-size: 36px;
+            color: #00ffff;
+            text-shadow: 0 0 30px rgba(0, 255, 255, 1), 0 0 50px rgba(0, 255, 255, 0.8);
+            margin-bottom: 30px;
+            animation: titlePulse 2s ease-in-out infinite;
+            letter-spacing: 3px;
+        }
+        
+        @keyframes titlePulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.9; }
+        }
+        
+        .loading-bar {
+            width: 300px;
+            height: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 0 auto 20px;
+            border: 2px solid rgba(0, 255, 255, 0.5);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+        
+        .loading-progress {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00ffff, #ff00ff, #00ffff);
+            background-size: 200% 100%;
+            animation: progressGradient 2s linear infinite;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.8);
+            transition: width 0.3s ease;
+        }
+        
+        @keyframes progressGradient {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 200% 50%; }
+        }
+        
+        .loading-percent {
+            font-size: 24px;
+            color: #ff00ff;
+            font-weight: bold;
+            text-shadow: 0 0 20px rgba(255, 0, 255, 0.8);
+            margin-bottom: 10px;
+        }
+        
+        .loading-status {
+            font-size: 14px;
+            color: #00ff80;
+            text-shadow: 0 0 10px rgba(0, 255, 128, 0.6);
+            animation: statusBlink 1.5s ease-in-out infinite;
+        }
+        
+        @keyframes statusBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .loader-particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+        
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+        
+        .particle {
+            position: absolute;
+            background: radial-gradient(circle, rgba(0, 255, 255, 0.8), transparent);
+            border-radius: 50%;
+            animation: particleFloat 6s infinite ease-in-out;
+            opacity: 0.6;
+        }
+        
+        @keyframes particleFloat {
+            0% {
+                transform: translateY(100vh) translateX(0) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-100px) translateX(100px) scale(1);
+                opacity: 0;
+            }
+        }
+        
+        .scanline-effect {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(transparent, rgba(0, 255, 255, 0.5), transparent);
+            animation: scanline 3s linear infinite;
+            pointer-events: none;
+            z-index: 100;
+        }
+        
+        .glow-orb {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            filter: blur(80px);
+            opacity: 0.3;
+            animation: orbMove 20s infinite ease-in-out;
+        }
+        
+        .orb-1 {
+            background: radial-gradient(circle, rgba(0, 255, 255, 0.6), transparent);
+            top: 20%;
+            left: 10%;
+        }
+        
+        .orb-2 {
+            background: radial-gradient(circle, rgba(255, 0, 255, 0.6), transparent);
+            top: 60%;
+            right: 10%;
+            animation-delay: -10s;
+        }
+        
+        .orb-3 {
+            background: radial-gradient(circle, rgba(255, 0, 128, 0.6), transparent);
+            bottom: 20%;
+            left: 30%;
+            animation-delay: -5s;
+        }
+        
+        @keyframes orbMove {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(50px, -50px) scale(1.2); }
+            50% { transform: translate(-30px, 30px) scale(0.8); }
+            75% { transform: translate(40px, 40px) scale(1.1); }
+        }
+        
+        .star-field {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: starTwinkle 3s ease-in-out infinite;
+        }
+        
+        @keyframes starTwinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.5); }
+        }
+        
+        .cosmic-ray {
+            position: fixed;
+            width: 2px;
+            height: 100px;
+            background: linear-gradient(180deg, transparent, rgba(255, 0, 255, 0.8), transparent);
+            box-shadow: 0 0 10px rgba(255, 0, 255, 0.8);
+            animation: rayShoot 3s linear infinite;
+            pointer-events: none;
+            z-index: 2;
+        }
+        
+        @keyframes rayShoot {
+            0% { transform: translateY(-100px) translateX(0) rotate(45deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(120vh) translateX(200px) rotate(45deg); opacity: 0; }
+        }
+        
+        .grid-background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        @keyframes gridMove {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(50px); }
+        }
+        
+        .hologram-line {
+            position: fixed;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.6), transparent);
+            animation: hologramScan 4s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 3;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.8);
+        }
+        
+        @keyframes hologramScan {
+            0% { top: 0%; opacity: 0; }
+            5% { opacity: 1; }
+            95% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+        
+
+        .plasma-wave {
+            position: fixed;
+            width: 200%;
+            height: 200%;
+            top: -50%;
+            left: -50%;
+            background: radial-gradient(circle at 50% 50%, 
+                transparent 0%, 
+                rgba(255, 0, 255, 0.05) 25%, 
+                rgba(0, 255, 255, 0.05) 50%, 
+                transparent 75%);
+            animation: plasmaRotate 30s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        @keyframes plasmaRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .cyber-glitch {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 99;
+            mix-blend-mode: overlay;
+            animation: glitchEffect 8s infinite;
+            opacity: 0;
+        }
+        
+        @keyframes glitchEffect {
+            0%, 90%, 100% { opacity: 0; }
+            91%, 93%, 95%, 97% { 
+                opacity: 0.15;
+                transform: translate(2px, 2px);
+            }
+            92%, 94%, 96%, 98% { 
+                opacity: 0.1;
+                transform: translate(-2px, -2px);
+            }
+        }
+        
+        .hexagon-pattern {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg width='100' height='100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M25 10 L50 0 L75 10 L75 30 L50 40 L25 30 Z' fill='none' stroke='%2300ffff' stroke-width='1'/%3E%3C/svg%3E");
+            background-size: 100px 100px;
+            animation: hexagonFloat 15s linear infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        @keyframes hexagonFloat {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-100px); }
+        }
+        
+        @keyframes fadeOut {
+            to { opacity: 0; transform: scale(0.9); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(1.1); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .mobile-menu-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            background: linear-gradient(45deg, #00ffff, #ff00ff);
+            border: none;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            transition: all 0.3s ease;
+        }
+        
+        .mobile-menu-toggle:active {
+            transform: scale(0.9);
+        }
+        
+        .mobile-controls {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            background: rgba(20, 20, 40, 0.95);
+            border: 2px solid rgba(0, 255, 255, 0.5);
+            border-radius: 20px;
+            padding: 15px;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.4);
+        }
+        
+        .mobile-control-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+        
+        .mobile-control-row:last-child {
+            margin-bottom: 0;
+        }
+        
+        .mobile-btn {
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.3), rgba(255, 0, 255, 0.3));
+            border: 2px solid rgba(0, 255, 255, 0.5);
+            color: #00ffff;
+            padding: 15px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.8);
+            min-width: 80px;
+        }
+        
+        .mobile-btn:active {
+            transform: scale(0.95);
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.5), rgba(255, 0, 255, 0.5));
+        }
+        
+        .mobile-btn.large {
+            padding: 20px 30px;
+            font-size: 16px;
+            min-width: 120px;
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: -280px;
+                top: 0;
+                height: 100%;
+                z-index: 1000;
+                transition: left 0.3s ease;
+                width: 280px;
+            }
+            
+            .sidebar.open {
+                left: 0;
+            }
+            
+            .mobile-menu-toggle {
+                display: block;
+            }
+            
+            .mobile-controls {
+                display: block;
+            }
+            
+            .dashboard-title {
+                font-size: 28px;
+                margin-top: 60px;
+            }
+            
+            .gauges-container {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                margin-bottom: 20px;
+            }
+            
+            .gauge {
+                width: 180px;
+                height: 180px;
+            }
+            
+            .gauge-value {
+                font-size: 38px;
+            }
+            
+            .gauge-label {
+                font-size: 16px;
+            }
+            
+            .status-bars {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                margin-bottom: 100px;
+            }
+            
+            .control-buttons {
+                display: none;
+            }
+            
+            .warning-lights {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+            
+            .warning-light {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+            
+            .main-dashboard {
+                padding: 20px;
+            }
+            
+            .gauge-wrapper {
+                padding: 20px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .dashboard-title {
+                font-size: 24px;
+            }
+            
+            .gauge {
+                width: 160px;
+                height: 160px;
+            }
+            
+            .gauge-value {
+                font-size: 32px;
+            }
+            
+            .mobile-btn {
+                padding: 12px 15px;
+                font-size: 12px;
+                min-width: 70px;
+            }
+            
+            .mobile-btn.large {
+                padding: 15px 20px;
+                font-size: 14px;
+                min-width: 100px;
+            }
+        }
+
+        /* Enhanced Mobile Effects */
+        @media (max-width: 768px) {
+            /* Mobile-specific particle effects */
+            .mobile-particle-burst {
+                position: fixed;
+                width: 100%;
+                height: 100%;
+                pointer-events: none;
+                z-index: 15;
+            }
+            
+            /* Touch ripple effect */
+            .touch-ripple {
+                position: absolute;
+                border-radius: 50%;
+                background: radial-gradient(circle, rgba(0, 255, 255, 0.8), transparent);
+                animation: mobileRipple 0.6s ease-out;
+                pointer-events: none;
+            }
+            
+            /* Mobile-optimized glow */
+            .mobile-glow {
+                position: fixed;
+                width: 200px;
+                height: 200px;
+                border-radius: 50%;
+                pointer-events: none;
+                filter: blur(40px);
+                animation: mobileGlowPulse 3s ease-in-out infinite;
+            }
+            
+            /* Accelerometer-based tilt effect */
+            .tilt-responsive {
+                transition: transform 0.1s ease-out;
+            }
+            
+            /* Mobile swipe indicator */
+            .swipe-indicator {
+                position: fixed;
+                bottom: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                color: #00ffff;
+                font-size: 12px;
+                animation: swipeBounce 2s ease-in-out infinite;
+                text-shadow: 0 0 10px rgba(0, 255, 255, 0.8);
+                z-index: 50;
+            }
+            
+            /* Mobile thermal effect */
+            .thermal-glow {
+                position: absolute;
+                border-radius: 50%;
+                background: radial-gradient(circle, rgba(255, 0, 128, 0.4), transparent);
+                animation: thermalPulse 2s ease-in-out infinite;
+                pointer-events: none;
+            }
+            
+            /* Mobile gesture feedback */
+            .gesture-feedback {
+                position: fixed;
+                pointer-events: none;
+                z-index: 9999;
+            }
+        }
+
+        @keyframes mobileRipple {
+            0% {
+                width: 0;
+                height: 0;
+                opacity: 1;
+            }
+            100% {
+                width: 100px;
+                height: 100px;
+                opacity: 0;
+            }
+        }
+
+        @keyframes mobileGlowPulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.4;
+            }
+            50% {
+                transform: scale(1.2);
+                opacity: 0.8;
+            }
+        }
+
+        @keyframes swipeBounce {
+            0%, 100% {
+                transform: translateX(-50%) translateY(0);
+                opacity: 1;
+            }
+            50% {
+                transform: translateX(-50%) translateY(-10px);
+                opacity: 0.7;
+            }
+        }
+
+        @keyframes thermalPulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.3;
+            }
+            50% {
+                transform: scale(1.3);
+                opacity: 0.6;
+            }
+        }
+
+        /* Mobile-specific animations */
+        @media (max-width: 768px) {
+            /* Reduce animation duration for better mobile performance */
+            @keyframes rotate {
+                from { transform: rotate(0deg); }
+                to { transform: rotate(360deg); }
+            }
+            
+            /* Enhanced button feedback */
+            .mobile-btn:active {
+                transform: scale(0.95);
+                box-shadow: 0 5px 15px rgba(0, 255, 255, 0.5), inset 0 0 20px rgba(0, 255, 255, 0.3);
+            }
+            
+            /* Mobile scroll optimization */
+            .dashboard-wrapper {
+                -webkit-overflow-scrolling: touch;
+            }
+            
+            /* Prevent zoom on input focus */
+            input[type="text"],
+            input[type="number"],
+            input[type="email"],
+            select,
+            textarea {
+                font-size: 16px;
+            }
+            
+            /* Mobile sidebar overlay */
+            .sidebar::before {
+                content: '';
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100vw;
+                height: 100vh;
+                background: rgba(0, 0, 0, 0.7);
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.3s ease;
+                z-index: 999;
+            }
+            
+            .sidebar.open::before {
+                opacity: 1;
+                pointer-events: auto;
+            }
+            
+            /* Mobile-optimized shadows */
+            .gauge-wrapper {
+                box-shadow: 0 10px 30px rgba(0, 255, 255, 0.3);
+            }
+            
+            /* Mobile haptic feedback visual */
+            .haptic-feedback {
+                animation: hapticVibrate 0.2s ease-out;
+            }
+        }
+
+        @keyframes hapticVibrate {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-2px); }
+            75% { transform: translateX(2px); }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <audio id="intro-audio" src="free-ad-ads-background-music-269135.mp3" preload="auto"></audio>
+  <div id="loader" class="loader-container">
+   <div class="intro-sequence intro-complete">
+    <div class="cinematic-bars"></div>
+    <div class="intro-glow-pulse"></div>
+    <div class="intro-particles-burst" id="intro-particles-burst"></div>
+    <div class="intro-shockwave" id="intro-shockwave"></div>
+    <div class="intro-electric-arcs" id="intro-electric-arcs"></div>
+    <div class="intro-neon-trails" id="intro-neon-trails"></div>
+    <div class="intro-star-explosion" id="intro-star-explosion"></div>
+    <div class="light-sweep"></div>
+    <div class="intro-flash"></div>
+    <h1 class="intro-logo">TURBO<span class="intro-subtitle">CAR INFO HUB</span></h1>
+   </div>
+   <div class="loader-content" style="display: none;">
+    <div class="loader-road"></div>
+    <div class="loader-car-wrapper">
+     <div class="loader-car">
+      <div class="car-body">
+       <div class="car-top"></div>
+       <div class="car-window"></div>
+       <div class="car-wheel wheel-front"></div>
+       <div class="car-wheel wheel-back"></div>
+       <div class="car-exhaust"></div>
+       <div class="car-headlight left"></div>
+       <div class="car-headlight right"></div>
+       <div class="car-flame"></div>
+       <div class="car-spoiler"></div>
+       <div class="car-stripe"></div>
+      </div>
+      <div class="speed-lines"></div>
+      <div class="nitro-boost"></div>
+     </div>
+     <div class="ground-sparks"></div>
+     <div class="tire-smoke"></div>
+    </div>
+    <div class="loader-text">
+     <h2 class="loader-title">CAR DASHBOARD PRO</h2>
+     <div class="loading-bar">
+      <div class="loading-progress" id="loading-progress"></div>
+     </div>
+     <p class="loading-percent" id="loading-percent">0%</p>
+     <p class="loading-status" id="loading-status">Igniting engine...</p>
+    </div>
+    <div class="loader-particles"></div>
+    <div class="loader-lightning-container"></div>
+    <div class="loader-explosion-rings"></div>
+    <div class="loader-energy-waves"></div>
+   </div>
+  </div>
+  <canvas id="three-canvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;"></canvas><button class="mobile-menu-toggle" onclick="toggleMobileMenu()" aria-label="Toggle menu"> <i class="fas fa-bars"></i> </button>
+  <div class="grid-background"></div>
+  <div class="plasma-wave"></div>
+  <div class="hexagon-pattern"></div>
+  <div class="star-field" id="star-field"></div>
+  <div class="particles" id="particles"></div>
+  <div class="scanline-effect"></div>
+  <div class="hologram-line"></div>
+  <div class="cyber-glitch"></div>
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+  <div class="glow-orb orb-3"></div>
+  <div class="dashboard-wrapper" id="dashboard-wrapper" style="display: none;">
+    <div class="sidebar">
+     <h2 id="sidebar-title">🚗 CAR HUB PRO</h2>
+     <a href="Home.html"><i class="fas fa-home"></i> Home</a>
+     <a href="Car info.html"><i class="fas fa-car"></i> Car Info</a>
+     
+     <a href="Owners.html"><i class="fas fa-user-astronaut"></i> Founder</a>
+     <a href="calculater.html"><i class="fas fa-tachometer-alt"></i> Calculator</a>
+     <a href="ani.html"><i class="fas fa-film"></i> Animations</a>
+     <a href="map.html"><i class="fas fa-map-marked-alt"></i> Map</a>
+     <a href="Solar system.html"><i class="fas fa-satellite"></i> Solar System</a>
+     <a href="color.html"><i class="fas fa-palette"></i> Color Accessibility</a>
+     <a href="p.html"><i class="fas fa-code"></i> Mini Code Editor</a>
+     <a href="game start.html"><i class="fas fa-gamepad"></i> Games</a>
+     <a href="Search.html"><i class="fas fa-truck-monster"></i> SUVs</a>
+     <a href="Train.html"><i class="fas fa-train"></i> Trains</a>
+     <a href="aiai.html"><i class="fas fa-robot"></i> AI</a>
+     <a href="co pilot.html"><i class="fas fa-user-friends"></i> Co-Pilot</a>
+     <a href="camera.html"><i class="fas fa-camera"></i> Camera</a>
+     <a href="1 2 3 4 player.html"><i class="fas fa-users"></i> 4 player game</a>
+     <a href="start.html"><i class="fas fa-gamepad"></i> Simulation</a>
+     <a href="ga.html"><i class="fas fa-gamepad"></i> 🎮 Mega Neon Hub</a>
+     <a href="pic.html"><i class="fas fa-image"></i> Text to Picture</a>
+     <a href="speech.html"><i class="fas fa-volume-up"></i> Text to Speech</a>
+     <a href="code.html"><i class="fas fa-code"></i> Code Editor</a>
+    <div style="margin-top:30px; text-align: center;"><button class="neon-btn" onclick="openSettings()">⚙️ SETTINGS</button>
+    </div>
+   </div>
+   <div class="main-dashboard">
+    <h1 class="dashboard-title" id="dashboard-title">🚗💨 DASHBOARD PRO</h1>
+    <div class="gauges-container">
+     <div class="gauge-wrapper">
+      <div class="gauge">
+       <div class="gauge-inner">
+       <div class="gauge-value" id="speed-value">
+        0<span class="gauge-unit">km/h</span>
+       </div>
+       <div class="gauge-label" id="speed-label">
+        Speed
+       </div>
+      </div>
+      </div>
+     </div>
+     <div class="gauge-wrapper">
+      <div class="gauge">
+       <div class="gauge-inner">
+       <div class="gauge-value" id="rpm-value">
+        0<span class="gauge-unit">RPM</span>
+       </div>
+       <div class="gauge-label" id="rpm-label">
+        Engine
+       </div>
+      </div>
+      </div>
+     </div>
+    </div>
+    <div class="status-bars">
+     <div class="status-bar">
+      <h3 id="fuel-label">⛽ Fuel Level</h3>
+      <div class="bar-container">
+       <div class="bar-fill" id="fuel-bar" style="width: 75%;"></div>
+      </div>
+     </div>
+     <div class="status-bar">
+      <h3 id="temp-label">�����️ Temperature</h3>
+      <div class="bar-container">
+       <div class="bar-fill" id="temp-bar" style="width: 60%;"></div>
+      </div>
+     </div>
+    </div>
+    <div class="warning-lights">
+     <div class="warning-light engine" title="Engine Warning"><i class="fas fa-exclamation-triangle"></i>
+     </div>
+     <div class="warning-light oil" title="Oil Pressure"><i class="fas fa-oil-can"></i>
+     </div>
+     <div class="warning-light battery" title="Battery"><i class="fas fa-battery-full"></i>
+     </div>
+     <div class="warning-light abs" title="ABS"><i class="fas fa-circle"></i>
+     </div>
+    </div>
+    <div class="control-buttons"><button class="control-btn" onclick="startEngine()">🔥 Start Engine</button> <button class="control-btn" onclick="accelerate()">⚡ Accelerate</button> <button class="control-btn" onclick="brake()">🛑 Brake</button> <button class="control-btn" onclick="resetDashboard()">🔄 Reset</button>
+    </div>
+   </div>
+  </div>
+  <div class="mobile-controls">
+   <div class="mobile-control-row"><button class="mobile-btn large" onclick="startEngine()">🔥 START</button>
+   </div>
+   <div class="mobile-control-row"><button class="mobile-btn" onclick="accelerate()">⚡ GAS</button> <button class="mobile-btn" onclick="brake()">🛑 BRAKE</button>
+   </div>
+   <div class="mobile-control-row"><button class="mobile-btn" onclick="resetDashboard()">🔄 RESET</button>
+   </div>
+  </div>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script>
+        const defaultConfig = {
+            dashboard_title: "🚗💨 DASHBOARD PRO",
+            speed_label: "Speed",
+            rpm_label: "Engine",
+            fuel_label: "⛽ Fuel Level",
+            temp_label: "🌡️ Temperature"
+        };
+        
+        let currentSpeed = 0;
+        let currentRPM = 0;
+        let engineRunning = false;
+        
+        async function onConfigChange(config) {
+            document.getElementById('dashboard-title').textContent = config.dashboard_title || defaultConfig.dashboard_title;
+            document.getElementById('speed-label').textContent = config.speed_label || defaultConfig.speed_label;
+            document.getElementById('rpm-label').textContent = config.rpm_label || defaultConfig.rpm_label;
+            document.getElementById('fuel-label').textContent = config.fuel_label || defaultConfig.fuel_label;
+            document.getElementById('temp-label').textContent = config.temp_label || defaultConfig.temp_label;
+        }
+        
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+        
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["dashboard_title", config.dashboard_title || defaultConfig.dashboard_title],
+                ["speed_label", config.speed_label || defaultConfig.speed_label],
+                ["rpm_label", config.rpm_label || defaultConfig.rpm_label],
+                ["fuel_label", config.fuel_label || defaultConfig.fuel_label],
+                ["temp_label", config.temp_label || defaultConfig.temp_label]
+            ]);
+        }
+        
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange,
+                mapToCapabilities,
+                mapToEditPanelValues
+            });
+        }
+        
+        // Initialize Three.js 3D Scene with MASSIVE Car Model
+        function initThreeJS() {
+            const canvas = document.getElementById('three-canvas');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+            
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            camera.position.set(15, 8, 15);
+            camera.lookAt(0, 0, 0);
+            
+            // Add lights
+            const ambientLight = new THREE.AmbientLight(0x404040, 2);
+            scene.add(ambientLight);
+            
+            const directionalLight1 = new THREE.DirectionalLight(0x00ffff, 2);
+            directionalLight1.position.set(10, 10, 10);
+            scene.add(directionalLight1);
+            
+            const directionalLight2 = new THREE.DirectionalLight(0xff00ff, 2);
+            directionalLight2.position.set(-10, 10, -10);
+            scene.add(directionalLight2);
+            
+            const pointLight1 = new THREE.PointLight(0x00ffff, 3, 50);
+            pointLight1.position.set(0, 5, 10);
+            scene.add(pointLight1);
+            
+            const pointLight2 = new THREE.PointLight(0xff00ff, 3, 50);
+            pointLight2.position.set(0, 5, -10);
+            scene.add(pointLight2);
+            
+            // Create 3D Car Model
+            const carGroup = new THREE.Group();
+            
+            // Car body
+            const bodyGeometry = new THREE.BoxGeometry(4, 1.2, 2);
+            const bodyMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0x00ffff,
+                emissive: 0x00ffff,
+                emissiveIntensity: 0.3,
+                shininess: 100,
+                specular: 0xffffff
+            });
+            const carBody = new THREE.Mesh(bodyGeometry, bodyMaterial);
+            carBody.position.y = 0.8;
+            carGroup.add(carBody);
+            
+            // Car roof/cabin
+            const roofGeometry = new THREE.BoxGeometry(2, 0.8, 1.8);
+            const roofMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0xff00ff,
+                emissive: 0xff00ff,
+                emissiveIntensity: 0.2,
+                shininess: 100
+            });
+            const roof = new THREE.Mesh(roofGeometry, roofMaterial);
+            roof.position.set(-0.3, 1.7, 0);
+            carGroup.add(roof);
+            
+            // Windows (transparent)
+            const windowGeometry = new THREE.BoxGeometry(1.8, 0.6, 1.7);
+            const windowMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0x88ffff,
+                transparent: true,
+                opacity: 0.3,
+                emissive: 0x00ffff,
+                emissiveIntensity: 0.5
+            });
+            const windows = new THREE.Mesh(windowGeometry, windowMaterial);
+            windows.position.set(-0.3, 1.7, 0);
+            carGroup.add(windows);
+            
+            // Front bumper
+            const bumperGeometry = new THREE.BoxGeometry(0.3, 0.4, 2);
+            const bumperMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0xffff00,
+                emissive: 0xffff00,
+                emissiveIntensity: 0.4
+            });
+            const frontBumper = new THREE.Mesh(bumperGeometry, bumperMaterial);
+            frontBumper.position.set(2.15, 0.4, 0);
+            carGroup.add(frontBumper);
+            
+            // Headlights
+            const headlightGeometry = new THREE.SphereGeometry(0.2, 16, 16);
+            const headlightMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0xffffff,
+                emissive: 0xffffff,
+                emissiveIntensity: 1
+            });
+            const headlight1 = new THREE.Mesh(headlightGeometry, headlightMaterial);
+            headlight1.position.set(2.3, 0.6, 0.6);
+            carGroup.add(headlight1);
+            
+            const headlight2 = new THREE.Mesh(headlightGeometry, headlightMaterial);
+            headlight2.position.set(2.3, 0.6, -0.6);
+            carGroup.add(headlight2);
+            
+            // Tail lights
+            const taillightMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0xff0000,
+                emissive: 0xff0000,
+                emissiveIntensity: 1
+            });
+            const taillight1 = new THREE.Mesh(headlightGeometry, taillightMaterial);
+            taillight1.position.set(-2.3, 0.6, 0.6);
+            carGroup.add(taillight1);
+            
+            const taillight2 = new THREE.Mesh(headlightGeometry, taillightMaterial);
+            taillight2.position.set(-2.3, 0.6, -0.6);
+            carGroup.add(taillight2);
+            
+            // Wheels
+            const wheelGeometry = new THREE.CylinderGeometry(0.4, 0.4, 0.3, 32);
+            const wheelMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0x333333,
+                emissive: 0xff00ff,
+                emissiveIntensity: 0.2
+            });
+            
+            const wheel1 = new THREE.Mesh(wheelGeometry, wheelMaterial);
+            wheel1.rotation.z = Math.PI / 2;
+            wheel1.position.set(1.2, 0.4, 1.2);
+            carGroup.add(wheel1);
+            
+            const wheel2 = new THREE.Mesh(wheelGeometry, wheelMaterial);
+            wheel2.rotation.z = Math.PI / 2;
+            wheel2.position.set(1.2, 0.4, -1.2);
+            carGroup.add(wheel2);
+            
+            const wheel3 = new THREE.Mesh(wheelGeometry, wheelMaterial);
+            wheel3.rotation.z = Math.PI / 2;
+            wheel3.position.set(-1.2, 0.4, 1.2);
+            carGroup.add(wheel3);
+            
+            const wheel4 = new THREE.Mesh(wheelGeometry, wheelMaterial);
+            wheel4.rotation.z = Math.PI / 2;
+            wheel4.position.set(-1.2, 0.4, -1.2);
+            carGroup.add(wheel4);
+            
+            // Spoiler
+            const spoilerGeometry = new THREE.BoxGeometry(0.2, 0.6, 1.8);
+            const spoilerMaterial = new THREE.MeshPhongMaterial({ 
+                color: 0xff00ff,
+                emissive: 0xff00ff,
+                emissiveIntensity: 0.3
+            });
+            const spoiler = new THREE.Mesh(spoilerGeometry, spoilerMaterial);
+            spoiler.position.set(-2.2, 1.2, 0);
+            carGroup.add(spoiler);
+            
+            // Underglow effect
+            const underglowGeometry = new THREE.PlaneGeometry(4.5, 2.5);
+            const underglowMaterial = new THREE.MeshBasicMaterial({ 
+                color: 0x00ffff,
+                transparent: true,
+                opacity: 0.4,
+                side: THREE.DoubleSide
+            });
+            const underglow = new THREE.Mesh(underglowGeometry, underglowMaterial);
+            underglow.rotation.x = -Math.PI / 2;
+            underglow.position.y = 0.05;
+            carGroup.add(underglow);
+            
+            scene.add(carGroup);
+            
+            // Store wheels for animation
+            const wheels = [wheel1, wheel2, wheel3, wheel4];
+            
+            // Create geometric particles
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 500;
+            const posArray = new Float32Array(particlesCount * 3);
+            const colorArray = new Float32Array(particlesCount * 3);
+            
+            for (let i = 0; i < particlesCount * 3; i += 3) {
+                posArray[i] = (Math.random() - 0.5) * 150;
+                posArray[i + 1] = (Math.random() - 0.5) * 150;
+                posArray[i + 2] = (Math.random() - 0.5) * 150;
+                
+                const colorChoice = Math.random();
+                if (colorChoice < 0.33) {
+                    colorArray[i] = 0; colorArray[i + 1] = 1; colorArray[i + 2] = 1;
+                } else if (colorChoice < 0.66) {
+                    colorArray[i] = 1; colorArray[i + 1] = 0; colorArray[i + 2] = 1;
+                } else {
+                    colorArray[i] = 1; colorArray[i + 1] = 1; colorArray[i + 2] = 0;
+                }
+            }
+            
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            particlesGeometry.setAttribute('color', new THREE.BufferAttribute(colorArray, 3));
+            
+            const particlesMaterial = new THREE.PointsMaterial({
+                size: 0.7,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.8,
+                blending: THREE.AdditiveBlending
+            });
+            
+            const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particlesMesh);
+            
+            // Add rotating wireframe geometries
+            const torusGeometry = new THREE.TorusGeometry(18, 1.2, 16, 100);
+            const torusMaterial = new THREE.MeshBasicMaterial({ 
+                color: 0x00ffff, 
+                wireframe: true,
+                transparent: true,
+                opacity: 0.3
+            });
+            const torus = new THREE.Mesh(torusGeometry, torusMaterial);
+            scene.add(torus);
+            
+            const octahedronGeometry = new THREE.OctahedronGeometry(12);
+            const octahedronMaterial = new THREE.MeshBasicMaterial({ 
+                color: 0xff00ff, 
+                wireframe: true,
+                transparent: true,
+                opacity: 0.25
+            });
+            const octahedron = new THREE.Mesh(octahedronGeometry, octahedronMaterial);
+            scene.add(octahedron);
+            
+            // Add more geometric shapes
+            const icosahedronGeometry = new THREE.IcosahedronGeometry(8);
+            const icosahedronMaterial = new THREE.MeshBasicMaterial({ 
+                color: 0xffff00, 
+                wireframe: true,
+                transparent: true,
+                opacity: 0.2
+            });
+            const icosahedron = new THREE.Mesh(icosahedronGeometry, icosahedronMaterial);
+            scene.add(icosahedron);
+            
+            // Animation loop
+            let time = 0;
+            let wheelRotation = 0;
+            
+            window.carAnimationSpeed = 0;
+            
+            function animate() {
+                requestAnimationFrame(animate);
+                time += 0.01;
+                
+                // Rotate and move car
+                carGroup.rotation.y += 0.01;
+                carGroup.position.y = Math.sin(time * 2) * 0.3;
+                
+                // Rotate wheels based on speed
+                wheelRotation += window.carAnimationSpeed * 0.1;
+                wheels.forEach(wheel => {
+                    wheel.rotation.x = wheelRotation;
+                });
+                
+                // Pulsate car materials based on speed
+                const pulseIntensity = 0.3 + (window.carAnimationSpeed * 0.05);
+                bodyMaterial.emissiveIntensity = pulseIntensity;
+                
+                // Animate underglow
+                underglow.material.opacity = 0.3 + Math.sin(time * 3) * 0.2;
+                underglow.scale.set(1 + Math.sin(time * 2) * 0.1, 1 + Math.sin(time * 2) * 0.1, 1);
+                
+                // Rotate particles
+                particlesMesh.rotation.x += 0.0005;
+                particlesMesh.rotation.y += 0.001;
+                
+                // Rotate geometries
+                torus.rotation.x += 0.003;
+                torus.rotation.y += 0.005;
+                
+                octahedron.rotation.x -= 0.002;
+                octahedron.rotation.y += 0.004;
+                
+                icosahedron.rotation.x += 0.001;
+                icosahedron.rotation.z += 0.003;
+                
+                // Pulsating effect
+                torus.scale.set(
+                    1 + Math.sin(time) * 0.1,
+                    1 + Math.sin(time) * 0.1,
+                    1 + Math.sin(time) * 0.1
+                );
+                
+                // Animate lights
+                pointLight1.intensity = 2 + Math.sin(time * 2) * 1;
+                pointLight2.intensity = 2 + Math.cos(time * 2) * 1;
+                pointLight1.position.x = Math.sin(time) * 10;
+                pointLight2.position.x = Math.cos(time) * 10;
+                
+                // Camera orbit
+                const radius = 15;
+                camera.position.x = Math.cos(time * 0.2) * radius;
+                camera.position.z = Math.sin(time * 0.2) * radius;
+                camera.lookAt(0, 0, 0);
+                
+                renderer.render(scene, camera);
+            }
+            
+            animate();
+            
+            // Handle window resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+        
+        // Start Three.js after a brief delay
+        setTimeout(() => {
+            if (typeof THREE !== 'undefined') {
+                initThreeJS();
+            }
+        }, 500);
+        
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                const size = Math.random() * 6 + 2;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDuration = (Math.random() * 4 + 4) + 's';
+                particle.style.animationDelay = Math.random() * 5 + 's';
+                
+                const colors = ['rgba(0, 255, 255, 0.8)', 'rgba(255, 0, 255, 0.8)', 'rgba(255, 0, 128, 0.8)', 'rgba(0, 255, 128, 0.8)'];
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.background = `radial-gradient(circle, ${color}, transparent)`;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+        
+        createParticles();
+        
+        function createStarField() {
+            const starField = document.getElementById('star-field');
+            const starCount = 100;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                
+                const size = Math.random() * 3 + 1;
+                star.style.width = size + 'px';
+                star.style.height = size + 'px';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDuration = (Math.random() * 3 + 2) + 's';
+                star.style.animationDelay = Math.random() * 3 + 's';
+                
+                starField.appendChild(star);
+            }
+        }
+        
+        createStarField();
+        
+        function showLoader() {
+            const loader = document.getElementById('loader');
+            const introSequence = document.querySelector('.intro-sequence');
+            const loaderContent = document.querySelector('.loader-content');
+            const progress = document.getElementById('loading-progress');
+            const percent = document.getElementById('loading-percent');
+                const status = document.getElementById('loading-status');
+                const dashboard = document.getElementById('dashboard-wrapper');
+                const introAudio = document.getElementById('intro-audio');
+
+                function createIntroAudioPlayButton() {
+                    if (!introAudio) return;
+                    if (document.getElementById('intro-audio-play-btn')) return;
+                    const btn = document.createElement('button');
+                    btn.id = 'intro-audio-play-btn';
+                    btn.innerText = '▶ Play Intro Music';
+                    btn.style.cssText = 'position: fixed; bottom: 20px; right: 20px; z-index: 10001; padding: 10px 14px; background: #00ffff; color: #000; border-radius: 8px; border: none; font-weight: 700; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,0.4);';
+                    btn.onclick = () => {
+                        introAudio.currentTime = 0;
+                        introAudio.play().then(() => btn.remove()).catch((e) => console.warn('Play failed', e));
+                    };
+                    document.body.appendChild(btn);
+                }
+
+                if (introAudio) {
+                    try {
+                        introAudio.volume = 0.8;
+                        introAudio.currentTime = 0;
+                        const p = introAudio.play();
+                        if (p && p.catch) {
+                            p.catch((err) => {
+                                console.warn('Intro audio autoplay prevented', err);
+                                createIntroAudioPlayButton();
+                            });
+                        }
+                    } catch (err) {
+                        console.warn('Intro audio play error', err);
+                        createIntroAudioPlayButton();
+                    }
+                }
+            
+            // Create intro particle burst - MASSIVE explosion
+            const burstContainer = document.getElementById('intro-particles-burst');
+            for (let i = 0; i < 120; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'burst-particle';
+                const angle = (i / 120) * Math.PI * 2;
+                const distance = 400 + Math.random() * 300;
+                particle.style.setProperty('--tx', Math.cos(angle) * distance + 'px');
+                particle.style.setProperty('--ty', Math.sin(angle) * distance + 'px');
+                particle.style.animationDelay = (1.0 + Math.random() * 0.3) + 's';
+                const colors = ['#00ffff', '#ff00ff', '#ffff00', '#ffffff', '#ff0080'];
+                particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.width = (4 + Math.random() * 4) + 'px';
+                particle.style.height = particle.style.width;
+                burstContainer.appendChild(particle);
+            }
+            
+            // Create shockwave rings
+            const shockwaveContainer = document.getElementById('intro-shockwave');
+            for (let i = 0; i < 5; i++) {
+                const ring = document.createElement('div');
+                ring.className = 'shockwave-ring';
+                ring.style.animationDelay = (1.2 + i * 0.15) + 's';
+                const colors = ['rgba(255, 255, 255, 0.8)', 'rgba(0, 255, 255, 0.8)', 'rgba(255, 0, 255, 0.8)'];
+                ring.style.borderColor = colors[i % colors.length];
+                shockwaveContainer.appendChild(ring);
+            }
+            
+            // Create electric arcs
+            const arcsContainer = document.getElementById('intro-electric-arcs');
+            for (let i = 0; i < 24; i++) {
+                const arc = document.createElement('div');
+                arc.className = 'electric-arc';
+                const angle = (i / 24) * 360;
+                arc.style.height = (Math.random() * 400 + 200) + 'px';
+                arc.style.left = '50%';
+                arc.style.top = '50%';
+                arc.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
+                arc.style.animationDelay = (1.5 + i * 0.02) + 's';
+                arcsContainer.appendChild(arc);
+            }
+            
+            // Create neon trails
+            const trailsContainer = document.getElementById('intro-neon-trails');
+            for (let i = 0; i < 30; i++) {
+                const trail = document.createElement('div');
+                trail.className = 'neon-trail';
+                trail.style.left = Math.random() * 100 + '%';
+                trail.style.animationDelay = (1.3 + Math.random() * 0.8) + 's';
+                const colors = ['#00ffff', '#ff00ff', '#ffff00', '#00ff80'];
+                trail.style.background = `linear-gradient(180deg, transparent, ${colors[i % colors.length]}, ${colors[(i + 1) % colors.length]}, transparent)`;
+                trailsContainer.appendChild(trail);
+            }
+            
+            // Create star explosions
+            const starContainer = document.getElementById('intro-star-explosion');
+            for (let i = 0; i < 12; i++) {
+                const star = document.createElement('div');
+                star.className = 'star-burst';
+                const colors = ['#ffffff', '#00ffff', '#ff00ff', '#ffff00'];
+                star.style.background = colors[i % colors.length];
+                star.style.boxShadow = `0 0 50px ${colors[i % colors.length]}`;
+                star.style.animationDelay = (1.4 + i * 0.1) + 's';
+                starContainer.appendChild(star);
+            }
+
+            // Additional intro sparkles (small fast pops) for extra punch
+            const sparksContainer = document.createElement('div');
+            sparksContainer.id = 'intro-sparks';
+            sparksContainer.style.cssText = 'position:absolute; inset:0; pointer-events:none; z-index:11;';
+            for (let i = 0; i < 60; i++) {
+                const s = document.createElement('div');
+                const size = Math.random() * 6 + 2;
+                const colors = ['#ffffff', '#00ffff', '#ff00ff', '#ffff00'];
+                s.style.cssText = `position:absolute; width:${size}px; height:${size}px; border-radius:50%; background:${colors[Math.floor(Math.random()*colors.length)]}; left:${Math.random()*100}%; top:${Math.random()*100}%; box-shadow:0 0 18px currentColor; animation:sparkPop ${0.6+Math.random()*1}s ease-out ${Math.random()*0.8}s forwards;`;
+                sparksContainer.appendChild(s);
+            }
+            introSequence.appendChild(sparksContainer);
+
+            // Add a tiny sound-wave visualizer (no audio, purely decorative)
+            const soundBars = document.createElement('div');
+            soundBars.id = 'intro-soundbars';
+            soundBars.style.cssText = 'position:absolute; left:50%; bottom:10%; transform:translateX(-50%); display:flex; gap:6px; pointer-events:none; z-index:12;';
+            for (let i = 0; i < 12; i++) {
+                const b = document.createElement('div');
+                b.style.cssText = `width:6px; height:${Math.random()*36+8}px; background:linear-gradient(180deg,#00ffff,#ff00ff); box-shadow:0 0 12px currentColor; animation:soundBars ${0.9+Math.random()*0.8}s ease-in-out ${i*0.05}s infinite; transform-origin:bottom center;`;
+                soundBars.appendChild(b);
+            }
+            introSequence.appendChild(soundBars);
+            
+            // After intro (3.5 seconds), show the loading screen
+            setTimeout(() => {
+                introSequence.style.display = 'none';
+                loaderContent.style.display = 'block';
+                
+                const statuses = [
+                    'Igniting engine...',
+                    'Charging nitro boost...',
+                    'Warming up turbo...',
+                    'Activating neon lights...',
+                    'Calibrating speedometer...',
+                    'Syncing dashboard systems...',
+                    'Loading ultra graphics...',
+                    'Preparing for takeoff...',
+                    'Systems ready!'
+                ];
+                
+                let width = 0;
+                let statusIndex = 0;
+                
+                const interval = setInterval(() => {
+                    if (width >= 100) {
+                        clearInterval(interval);
+                        setTimeout(() => {
+                            loader.style.animation = 'fadeOut 0.5s ease-out forwards';
+                            setTimeout(() => {
+                                loader.style.display = 'none';
+                                dashboard.style.display = 'flex';
+                                dashboard.style.animation = 'fadeIn 0.5s ease-in forwards';
+                                startMegaEffects();
+                            }, 500);
+                        }, 500);
+                    } else {
+                        width += Math.random() * 3 + 1;
+                        if (width > 100) width = 100;
+                        progress.style.width = width + '%';
+                        percent.textContent = Math.floor(width) + '%';
+                        
+                        const newStatusIndex = Math.floor(width / 11);
+                        if (newStatusIndex !== statusIndex && newStatusIndex < statuses.length) {
+                            statusIndex = newStatusIndex;
+                            status.textContent = statuses[statusIndex];
+                        }
+                    }
+                }, 50);
+                
+                // Animated particles for loader
+                for (let i = 0; i < 30; i++) {
+                    const particle = document.createElement('div');
+                    particle.style.cssText = `
+                        position: absolute;
+                        width: ${Math.random() * 6 + 3}px;
+                        height: ${Math.random() * 6 + 3}px;
+                        background: ${['#00ffff', '#ff00ff', '#ffff00', '#00ff80'][Math.floor(Math.random() * 4)]};
+                        border-radius: 50%;
+                        left: ${Math.random() * 100}%;
+                        animation: particleFloat ${Math.random() * 4 + 3}s ease-in-out infinite;
+                        animation-delay: ${Math.random() * 2}s;
+                        box-shadow: 0 0 15px currentColor;
+                        opacity: ${Math.random() * 0.5 + 0.5};
+                    `;
+                    document.querySelector('.loader-particles').appendChild(particle);
+                }
+                
+                // Lightning bolts
+                const lightningContainer = document.querySelector('.loader-lightning-container');
+                const lightningInterval = setInterval(() => {
+                    const lightning = document.createElement('div');
+                    lightning.style.cssText = `
+                        position: absolute;
+                        width: 3px;
+                        height: ${Math.random() * 200 + 100}px;
+                        background: linear-gradient(180deg, transparent, #00ffff, #ffffff, #00ffff, transparent);
+                        left: ${Math.random() * 100}%;
+                        top: ${Math.random() * 50}%;
+                        box-shadow: 0 0 20px #00ffff, 0 0 40px #00ffff;
+                        animation: lightningFlash 0.3s ease-out;
+                        transform: rotate(${Math.random() * 20 - 10}deg);
+                    `;
+                    lightningContainer.appendChild(lightning);
+                    setTimeout(() => lightning.remove(), 300);
+                }, 800);
+                
+                // Explosion rings
+                const explosionContainer = document.querySelector('.loader-explosion-rings');
+                const explosionInterval = setInterval(() => {
+                    const ring = document.createElement('div');
+                    ring.style.cssText = `
+                        position: absolute;
+                        top: 50%;
+                        left: 50%;
+                        transform: translate(-50%, -50%);
+                        border: 3px solid ${['#00ffff', '#ff00ff', '#ffff00'][Math.floor(Math.random() * 3)]};
+                        border-radius: 50%;
+                        animation: explosionExpand 1.5s ease-out;
+                        box-shadow: 0 0 20px currentColor, inset 0 0 20px currentColor;
+                    `;
+                    explosionContainer.appendChild(ring);
+                    setTimeout(() => ring.remove(), 1500);
+                }, 500);
+                
+                // Energy waves
+                const waveContainer = document.querySelector('.loader-energy-waves');
+                const waveInterval = setInterval(() => {
+                    const wave = document.createElement('div');
+                    wave.style.cssText = `
+                        position: absolute;
+                        width: 100%;
+                        height: 4px;
+                        background: linear-gradient(90deg, transparent, #ff00ff, #00ffff, #ff00ff, transparent);
+                        top: ${Math.random() * 100}%;
+                        box-shadow: 0 0 20px rgba(255, 0, 255, 0.8);
+                        animation: waveSlide 1s ease-out;
+                    `;
+                    waveContainer.appendChild(wave);
+                    setTimeout(() => wave.remove(), 1000);
+                }, 600);
+                
+                // Clear intervals when loading is done
+                setTimeout(() => {
+                    clearInterval(lightningInterval);
+                    clearInterval(explosionInterval);
+                    clearInterval(waveInterval);
+                }, 10000);
+                
+            }, 3500);
+            
+            // Add extra animation styles
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes lightningFlash {
+                    0%, 100% { opacity: 0; }
+                    10%, 30%, 50%, 70%, 90% { opacity: 1; }
+                    20%, 40%, 60%, 80% { opacity: 0.3; }
+                }
+                @keyframes explosionExpand {
+                    0% { width: 20px; height: 20px; opacity: 1; }
+                    100% { width: 400px; height: 400px; opacity: 0; }
+                }
+                @keyframes waveSlide {
+                    0% { transform: translateX(-100%); opacity: 0; }
+                    50% { opacity: 1; }
+                    100% { transform: translateX(100%); opacity: 0; }
+                }
+                @keyframes sparkPop {
+                    0% { transform: scale(0); opacity: 1; }
+                    70% { transform: scale(1.1); opacity: 0.8; }
+                    100% { transform: scale(1.25); opacity: 0; }
+                }
+                @keyframes soundBars {
+                    0% { transform: scaleY(0.4); opacity: 0.6; }
+                    50% { transform: scaleY(1); opacity: 1; }
+                    100% { transform: scaleY(0.5); opacity: 0.6; }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+        
+        showLoader();
+        
+        // START MEGA EFFECTS AFTER LOAD
+        function startMegaEffects() {
+            // INTRO MEGA EFFECTS - MAX INTENSITY
+            createGravityWells();
+            createSonicRings();
+            createDNAHelixes();
+            createMatrixRain();
+            createEMFields();
+            createQuantumParticles();
+            createOrbitalSatellites();
+            createTimeDistortions();
+            createSpiralGalaxies();
+            createPhotonBeams();
+            createAtomicStructures();
+            createWormhole();
+            createLaserGrid();
+            createHolographicPanels();
+            createNeuralNetwork();
+            createTeslaCoils();
+            createBlackHoles();
+            createSupernova();
+            createMagneticFields();
+            createQuantumFields();
+            createCrystalShards();
+            createCursorTrails();
+            createPlasmaBolts();
+            createRainbowWaves();
+            createMeteorShower();
+            createFractalSpirals();
+            createVortexPortals();
+            createNeonPulses();
+            createDigitalRain();
+            createEnergyShields();
+            createCosmicDust();
+            createPrismRefractions();
+            // MAX INTRO EFFECTS
+            createAuroraEffect();
+            createQuantumGrid();
+            createChromaticBursts();
+            createHolographicWaves();
+        }
+        
+        // All effect functions removed from dashboard
+        
+        
+        // DASHBOARD FUNCTIONS
+        
+        // DASHBOARD FUNCTIONS
+        function updateSpeed(speed) {
+            currentSpeed = Math.max(0, Math.min(220, speed));
+            document.getElementById('speed-value').innerHTML = Math.round(currentSpeed) + '<span class="gauge-unit">km/h</span>';
+        }
+        
+        function updateRPM(rpm) {
+            currentRPM = Math.max(0, Math.min(8000, rpm));
+            document.getElementById('rpm-value').innerHTML = Math.round(currentRPM) + '<span class="gauge-unit">RPM</span>';
+        }
+        
+        function startEngine() {
+            if (!engineRunning) {
+                engineRunning = true;
+                let rpm = 0;
+                const interval = setInterval(() => {
+                    rpm += 100;
+                    updateRPM(rpm);
+                    if (rpm >= 800) {
+                        clearInterval(interval);
+                        updateRPM(800);
+                    }
+                }, 50);
+            }
+        }
+        
+        function accelerate() {
+            if (engineRunning) {
+                const targetSpeed = Math.min(currentSpeed + 30, 220);
+                const targetRPM = Math.min(currentRPM + 1500, 6500);
+                
+                const speedInterval = setInterval(() => {
+                    currentSpeed += 2;
+                    updateSpeed(currentSpeed);
+                    window.carAnimationSpeed = currentSpeed / 20;
+                    if (currentSpeed >= targetSpeed) {
+                        clearInterval(speedInterval);
+                    }
+                }, 50);
+                
+                const rpmInterval = setInterval(() => {
+                    currentRPM += 100;
+                    updateRPM(currentRPM);
+                    if (currentRPM >= targetRPM) {
+                        clearInterval(rpmInterval);
+                    }
+                }, 50);
+            }
+        }
+        
+        function brake() {
+            const targetSpeed = Math.max(currentSpeed - 40, 0);
+            const targetRPM = engineRunning ? Math.max(currentRPM - 2000, 800) : 0;
+            
+            const speedInterval = setInterval(() => {
+                currentSpeed -= 3;
+                updateSpeed(currentSpeed);
+                window.carAnimationSpeed = currentSpeed / 20;
+                if (currentSpeed <= targetSpeed) {
+                    clearInterval(speedInterval);
+                }
+            }, 50);
+            
+            const rpmInterval = setInterval(() => {
+                currentRPM -= 150;
+                updateRPM(currentRPM);
+                if (currentRPM <= targetRPM) {
+                    clearInterval(rpmInterval);
+                }
+            }, 50);
+        }
+        
+        function resetDashboard() {
+            engineRunning = false;
+            currentSpeed = 0;
+            currentRPM = 0;
+            window.carAnimationSpeed = 0;
+            updateSpeed(0);
+            updateRPM(0);
+        }
+        
+        function openContactPopup() {
+            const message = document.createElement('div');
+            message.style.cssText = 'position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(0, 255, 255, 0.2); border: 2px solid #00ffff; padding: 30px; border-radius: 15px; z-index: 1000; text-align: center; box-shadow: 0 0 40px rgba(0, 255, 255, 0.5);';
+            message.innerHTML = '<h2 style="color: #00ffff; margin-bottom: 15px;">Contact Info</h2><p style="color: white;">Contact feature coming soon!</p><button onclick="this.parentElement.remove()" style="margin-top: 20px; padding: 10px 20px; background: #00ffff; color: black; border: none; border-radius: 8px; cursor: pointer; font-weight: bold;">Close</button>';
+            document.body.appendChild(message);
+        }
+        
+        function openSettings() {
+            const existingPanel = document.getElementById('settings-panel');
+            if (existingPanel) {
+                existingPanel.remove();
+                return;
+            }
+            
+            const settingsPanel = document.createElement('div');
+            settingsPanel.id = 'settings-panel';
+            settingsPanel.style.cssText = `
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                width: 90%;
+                max-width: 700px;
+                max-height: 85vh;
+                background: linear-gradient(135deg, rgba(15, 15, 35, 0.98) 0%, rgba(25, 25, 45, 0.98) 100%);
+                border: 3px solid rgba(0, 255, 255, 0.6);
+                border-radius: 20px;
+                padding: 30px;
+                z-index: 10000;
+                box-shadow: 0 0 60px rgba(0, 255, 255, 0.8), 0 0 100px rgba(255, 0, 255, 0.5);
+                overflow-y: auto;
+                animation: settingsFadeIn 0.3s ease-out;
+            `;
+            
+            settingsPanel.innerHTML = `
+                <style>
+                    @keyframes settingsFadeIn {
+                        from { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+                        to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+                    }
+                    .settings-header {
+                        text-align: center;
+                        margin-bottom: 30px;
+                        color: #00ffff;
+                        font-size: 32px;
+                        text-shadow: 0 0 20px rgba(0, 255, 255, 1);
+                        animation: pulse 2s ease-in-out infinite;
+                    }
+                    .settings-section {
+                        margin-bottom: 25px;
+                        padding: 20px;
+                        background: rgba(0, 0, 0, 0.3);
+                        border-radius: 12px;
+                        border: 1px solid rgba(0, 255, 255, 0.2);
+                    }
+                    .settings-section h3 {
+                        color: #ff00ff;
+                        margin-bottom: 15px;
+                        font-size: 20px;
+                        text-shadow: 0 0 10px rgba(255, 0, 255, 0.8);
+                    }
+                    .setting-item {
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        margin-bottom: 15px;
+                        padding: 10px;
+                        background: rgba(0, 255, 255, 0.05);
+                        border-radius: 8px;
+                    }
+                    .setting-label {
+                        color: #00ffff;
+                        font-size: 14px;
+                    }
+                    .toggle-switch {
+                        position: relative;
+                        width: 60px;
+                        height: 30px;
+                        background: rgba(100, 100, 100, 0.5);
+                        border-radius: 15px;
+                        cursor: pointer;
+                        transition: all 0.3s ease;
+                        border: 2px solid rgba(0, 255, 255, 0.3);
+                    }
+                    .toggle-switch.active {
+                        background: linear-gradient(90deg, #00ffff, #ff00ff);
+                        box-shadow: 0 0 20px rgba(0, 255, 255, 0.8);
+                    }
+                    .toggle-slider {
+                        position: absolute;
+                        top: 3px;
+                        left: 3px;
+                        width: 20px;
+                        height: 20px;
+                        background: white;
+                        border-radius: 50%;
+                        transition: all 0.3s ease;
+                        box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+                    }
+                    .toggle-switch.active .toggle-slider {
+                        left: 33px;
+                    }
+                    .slider-container {
+                        width: 60%;
+                    }
+                    .slider {
+                        width: 100%;
+                        height: 6px;
+                        border-radius: 5px;
+                        background: rgba(100, 100, 100, 0.5);
+                        outline: none;
+                        -webkit-appearance: none;
+                    }
+                    .slider::-webkit-slider-thumb {
+                        -webkit-appearance: none;
+                        appearance: none;
+                        width: 20px;
+                        height: 20px;
+                        border-radius: 50%;
+                        background: linear-gradient(135deg, #00ffff, #ff00ff);
+                        cursor: pointer;
+                        box-shadow: 0 0 15px rgba(0, 255, 255, 0.8);
+                    }
+                    .slider::-moz-range-thumb {
+                        width: 20px;
+                        height: 20px;
+                        border-radius: 50%;
+                        background: linear-gradient(135deg, #00ffff, #ff00ff);
+                        cursor: pointer;
+                        box-shadow: 0 0 15px rgba(0, 255, 255, 0.8);
+                        border: none;
+                    }
+                    .color-picker {
+                        width: 60px;
+                        height: 30px;
+                        border: 2px solid rgba(0, 255, 255, 0.5);
+                        border-radius: 8px;
+                        cursor: pointer;
+                        background: transparent;
+                    }
+                    .select-dropdown {
+                        background: rgba(0, 0, 0, 0.5);
+                        color: #00ffff;
+                        border: 2px solid rgba(0, 255, 255, 0.5);
+                        border-radius: 8px;
+                        padding: 8px 15px;
+                        font-size: 14px;
+                        cursor: pointer;
+                        outline: none;
+                    }
+                    .select-dropdown option {
+                        background: #1a1a2e;
+                        color: #00ffff;
+                    }
+                    .button-group {
+                        display: flex;
+                        gap: 10px;
+                        justify-content: center;
+                        margin-top: 30px;
+                    }
+                    .settings-btn {
+                        padding: 12px 30px;
+                        border: 2px solid;
+                        border-radius: 10px;
+                        font-size: 16px;
+                        font-weight: bold;
+                        cursor: pointer;
+                        transition: all 0.3s ease;
+                        text-transform: uppercase;
+                    }
+                    .btn-save {
+                        background: linear-gradient(135deg, rgba(0, 255, 0, 0.2), rgba(0, 255, 128, 0.2));
+                        border-color: #00ff80;
+                        color: #00ff80;
+                    }
+                    .btn-save:hover {
+                        background: linear-gradient(135deg, rgba(0, 255, 0, 0.4), rgba(0, 255, 128, 0.4));
+                        box-shadow: 0 0 30px rgba(0, 255, 128, 0.8);
+                        transform: scale(1.05);
+                    }
+                    .btn-reset {
+                        background: linear-gradient(135deg, rgba(255, 165, 0, 0.2), rgba(255, 200, 0, 0.2));
+                        border-color: #ffa500;
+                        color: #ffa500;
+                    }
+                    .btn-reset:hover {
+                        background: linear-gradient(135deg, rgba(255, 165, 0, 0.4), rgba(255, 200, 0, 0.4));
+                        box-shadow: 0 0 30px rgba(255, 165, 0, 0.8);
+                        transform: scale(1.05);
+                    }
+                    .btn-close {
+                        background: linear-gradient(135deg, rgba(255, 0, 0, 0.2), rgba(255, 0, 128, 0.2));
+                        border-color: #ff0080;
+                        color: #ff0080;
+                    }
+                    .btn-close:hover {
+                        background: linear-gradient(135deg, rgba(255, 0, 0, 0.4), rgba(255, 0, 128, 0.4));
+                        box-shadow: 0 0 30px rgba(255, 0, 128, 0.8);
+                        transform: scale(1.05);
+                    }
+                </style>
+                
+                <h2 class="settings-header">⚙️ MEGA SETTINGS HUB</h2>
+                
+                <div class="settings-section">
+                    <h3>🎨 Visual Effects</h3>
+                    <div class="setting-item">
+                        <span class="setting-label">Particle Effects</span>
+                        <div class="toggle-switch active" onclick="toggleSetting(this, 'particles')">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <span class="setting-label">Lightning Bolts</span>
+                        <div class="toggle-switch active" onclick="toggleSetting(this, 'lightning')">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <span class="setting-label">Neon Glow</span>
+                        <div class="toggle-switch active" onclick="toggleSetting(this, 'neonGlow')">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <span class="setting-label">Rainbow Effects</span>
+                        <div class="toggle-switch active" onclick="toggleSetting(this, 'rainbow')">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <span class="setting-label">3D Car Model</span>
+                        <div class="toggle-switch active" onclick="toggleSetting(this, 'threeCar')">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <span class="setting-label">Effect Intensity</span>
+                        <div class="slider-container">
+                            <input type="range" min="0" max="100" value="100" class="slider" oninput="updateEffectIntensity(this.value)">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="settings-section">
+                    <h3>🎭 Animation Speed</h3>
+                    <div class="setting-item">
+                        <span class="setting-label">Gauge Rotation</span>
+                        <div class="slider-container">
+                            <input type="range" min="1" max="10" value="4" class="slider" oninput="updateAnimationSpeed('gauge', this.value)">
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <span class="setting-label">Particle Speed</span>
+                        <div class="slider-container">
+                            <input type="range" min="1" max="10" value="6" class="slider" oninput="updateAnimationSpeed('particle', this.value)">
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <span class="setting-label">Pulse Rate</span>
+                        <div class="slider-container">
+                            <input type="range" min="1" max="10" value="5" class="slider" oninput="updateAnimationSpeed('pulse', this.value)">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="settings-section">
+                    <h3>🎨 Color Theme</h3>
+                    <div class="setting-item">
+                        <span class="setting-label">Primary Color</span>
+                        <input type="color" value="#00ffff" class="color-picker" onchange="updateColor('primary', this.value)">
+                    </div>
+                    <div class="setting-item">
+                        <span class="setting-label">Secondary Color</span>
+                        <input type="color" value="#ff00ff" class="color-picker" onchange="updateColor('secondary', this.value)">
+                    </div>
+                    <div class="setting-item">
+                        <span class="setting-label">Accent Color</span>
+                        <input type="color" value="#ffff00" class="color-picker" onchange="updateColor('accent', this.value)">
+                    </div>
+                    <div class="setting-item">
+                        <span class="setting-label">Theme Preset</span>
+                        <select class="select-dropdown" onchange="applyTheme(this.value)">
+                            <option value="cyberpunk">Cyberpunk (Default)</option>
+                            <option value="ocean">Ocean Blue</option>
+                            <option value="sunset">Sunset Orange</option>
+                            <option value="matrix">Matrix Green</option>
+                            <option value="royal">Royal Purple</option>
+                            <option value="fire">Fire Red</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="settings-section">
+                    <h3>🔊 Audio & Performance</h3>
+                    <div class="setting-item">
+                        <span class="setting-label">Sound Effects</span>
+                        <div class="toggle-switch" onclick="toggleSetting(this, 'sound')">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <span class="setting-label">High Performance Mode</span>
+                        <div class="toggle-switch" onclick="toggleSetting(this, 'performance')">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <span class="setting-label">Reduce Motion</span>
+                        <div class="toggle-switch" onclick="toggleSetting(this, 'reduceMotion')">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="settings-section">
+                    <h3>📊 Dashboard Display</h3>
+                    <div class="setting-item">
+                        <span class="setting-label">Show Warning Lights</span>
+                        <div class="toggle-switch active" onclick="toggleSetting(this, 'warnings')">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <span class="setting-label">Show Status Bars</span>
+                        <div class="toggle-switch active" onclick="toggleSetting(this, 'statusBars')">
+                            <div class="toggle-slider"></div>
+                        </div>
+                    </div>
+                    <div class="setting-item">
+                        <span class="setting-label">Speedometer Style</span>
+                        <select class="select-dropdown" onchange="updateSpeedoStyle(this.value)">
+                            <option value="modern">Modern (Default)</option>
+                            <option value="classic">Classic Analog</option>
+                            <option value="digital">Digital Display</option>
+                            <option value="minimal">Minimal</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="button-group">
+                    <button class="settings-btn btn-save" onclick="saveSettings()">💾 Save Settings</button>
+                    <button class="settings-btn btn-reset" onclick="resetSettings()">🔄 Reset Default</button>
+                    <button class="settings-btn btn-close" onclick="closeSettings()">✖️ Close</button>
+                </div>
+            `;
+            
+            document.body.appendChild(settingsPanel);
+        }
+        
+        window.settingsConfig = {
+            particles: true,
+            lightning: true,
+            neonGlow: true,
+            rainbow: true,
+            threeCar: true,
+            sound: false,
+            performance: false,
+            reduceMotion: false,
+            warnings: true,
+            statusBars: true,
+            effectIntensity: 100,
+            colors: {
+                primary: '#00ffff',
+                secondary: '#ff00ff',
+                accent: '#ffff00'
+            }
+        };
+        
+        function toggleSetting(element, setting) {
+            element.classList.toggle('active');
+            window.settingsConfig[setting] = element.classList.contains('active');
+            applySettingChange(setting, window.settingsConfig[setting]);
+        }
+        
+        function applySettingChange(setting, value) {
+            switch(setting) {
+                case 'particles':
+                    document.getElementById('particles').style.display = value ? 'block' : 'none';
+                    break;
+                case 'threeCar':
+                    document.getElementById('three-canvas').style.display = value ? 'block' : 'none';
+                    break;
+                case 'warnings':
+                    document.querySelector('.warning-lights').style.display = value ? 'flex' : 'none';
+                    break;
+                case 'statusBars':
+                    document.querySelector('.status-bars').style.display = value ? 'grid' : 'none';
+                    break;
+                case 'reduceMotion':
+                    if (value) {
+                        document.querySelectorAll('*').forEach(el => {
+                            el.style.animationDuration = '0s';
+                        });
+                    } else {
+                        location.reload();
+                    }
+                    break;
+            }
+        }
+        
+        function updateEffectIntensity(value) {
+            window.settingsConfig.effectIntensity = value;
+            const opacity = value / 100;
+            document.querySelectorAll('.particles, .star-field, .glow-orb').forEach(el => {
+                el.style.opacity = opacity;
+            });
+        }
+        
+        function updateAnimationSpeed(type, value) {
+            const speed = value / 5;
+            document.documentElement.style.setProperty(`--${type}-speed`, speed);
+        }
+        
+        function updateColor(type, color) {
+            window.settingsConfig.colors[type] = color;
+            document.documentElement.style.setProperty(`--color-${type}`, color);
+        }
+        
+        function applyTheme(theme) {
+            const themes = {
+                cyberpunk: { primary: '#00ffff', secondary: '#ff00ff', accent: '#ffff00' },
+                ocean: { primary: '#00bfff', secondary: '#0080ff', accent: '#00ffff' },
+                sunset: { primary: '#ff6b35', secondary: '#ff8c42', accent: '#ffaa00' },
+                matrix: { primary: '#00ff00', secondary: '#00cc00', accent: '#88ff88' },
+                royal: { primary: '#8b00ff', secondary: '#b800ff', accent: '#e000ff' },
+                fire: { primary: '#ff0000', secondary: '#ff4500', accent: '#ff8c00' }
+            };
+            
+            const colors = themes[theme];
+            updateColor('primary', colors.primary);
+            updateColor('secondary', colors.secondary);
+            updateColor('accent', colors.accent);
+            
+            document.querySelector('input[type="color"][onchange*="primary"]').value = colors.primary;
+            document.querySelector('input[type="color"][onchange*="secondary"]').value = colors.secondary;
+            document.querySelector('input[type="color"][onchange*="accent"]').value = colors.accent;
+        }
+        
+        function updateSpeedoStyle(style) {
+            // This would update the speedometer visual style
+            console.log('Speedometer style changed to:', style);
+        }
+        
+        function saveSettings() {
+            localStorage.setItem('dashboardSettings', JSON.stringify(window.settingsConfig));
+            
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: linear-gradient(135deg, rgba(0, 255, 128, 0.9), rgba(0, 200, 100, 0.9));
+                color: white;
+                padding: 20px 30px;
+                border-radius: 12px;
+                font-weight: bold;
+                z-index: 10001;
+                box-shadow: 0 0 30px rgba(0, 255, 128, 0.8);
+                animation: slideInRight 0.3s ease-out;
+            `;
+            notification.textContent = '✅ Settings Saved Successfully!';
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.3s ease-in';
+                setTimeout(() => notification.remove(), 300);
+            }, 2000);
+        }
+        
+        function resetSettings() {
+            window.settingsConfig = {
+                particles: true,
+                lightning: true,
+                neonGlow: true,
+                rainbow: true,
+                threeCar: true,
+                sound: false,
+                performance: false,
+                reduceMotion: false,
+                warnings: true,
+                statusBars: true,
+                effectIntensity: 100,
+                colors: {
+                    primary: '#00ffff',
+                    secondary: '#ff00ff',
+                    accent: '#ffff00'
+                }
+            };
+            localStorage.removeItem('dashboardSettings');
+            location.reload();
+        }
+        
+        function closeSettings() {
+            const panel = document.getElementById('settings-panel');
+            if (panel) {
+                panel.style.animation = 'settingsFadeOut 0.3s ease-in';
+                setTimeout(() => panel.remove(), 300);
+            }
+        }
+        
+        const settingsStyle = document.createElement('style');
+        settingsStyle.textContent = `
+            @keyframes slideInRight {
+                from { transform: translateX(400px); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOutRight {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(400px); opacity: 0; }
+            }
+            @keyframes settingsFadeOut {
+                from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+                to { opacity: 0; transform: translate(-50%, -50%) scale(0.8); }
+            }
+        `;
+        document.head.appendChild(settingsStyle);
+        
+        setInterval(() => {
+            if (engineRunning && currentSpeed > 0) {
+                const fuelConsumption = currentSpeed / 10000;
+                const currentFuel = parseInt(document.getElementById('fuel-bar').style.width) || 75;
+                if (currentFuel > 10) {
+                    document.getElementById('fuel-bar').style.width = (currentFuel - fuelConsumption) + '%';
+                }
+            }
+        }, 1000);
+        
+        updateSpeed(0);
+        updateRPM(0);
+        
+        // Mobile-specific effects and optimizations
+        function initMobileEffects() {
+            // Touch ripple effect
+            document.addEventListener('touchstart', (e) => {
+                const touch = e.touches[0];
+                const ripple = document.createElement('div');
+                ripple.className = 'touch-ripple';
+                ripple.style.left = touch.clientX + 'px';
+                ripple.style.top = touch.clientY + 'px';
+                ripple.style.background = 'radial-gradient(circle, rgba(0, 255, 255, 0.8), transparent)';
+                document.body.appendChild(ripple);
+                setTimeout(() => ripple.remove(), 600);
+            });
+            
+            // Accelerometer/DeviceOrientation for tilt effect (if available)
+            if (window.DeviceOrientationEvent) {
+                window.addEventListener('deviceorientation', (e) => {
+                    const alpha = e.alpha; // Z axis rotation (0-360)
+                    const beta = e.beta;   // X axis rotation (-180 to 180)
+                    const gamma = e.gamma; // Y axis rotation (-90 to 90)
+                    
+                    const dashboard = document.querySelector('.main-dashboard');
+                    if (dashboard) {
+                        const tiltX = gamma * 0.5;
+                        const tiltY = beta * 0.3;
+                        dashboard.style.transform = `perspective(1000px) rotateX(${tiltY}deg) rotateY(${tiltX}deg)`;
+                    }
+                });
+            }
+            
+            // Gesture feedback for button presses
+            document.querySelectorAll('.mobile-btn').forEach(btn => {
+                btn.addEventListener('touchstart', () => {
+                    btn.classList.add('haptic-feedback');
+                });
+                btn.addEventListener('touchend', () => {
+                    btn.classList.remove('haptic-feedback');
+                });
+            });
+            
+            // Add mobile glow effects
+            const glowContainer = document.createElement('div');
+            glowContainer.style.cssText = 'position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5;';
+            
+            for (let i = 0; i < 3; i++) {
+                const glow = document.createElement('div');
+                glow.className = 'mobile-glow';
+                glow.style.left = (Math.random() * window.innerWidth - 100) + 'px';
+                glow.style.top = (Math.random() * window.innerHeight - 100) + 'px';
+                const colors = ['rgba(0, 255, 255, 0.5)', 'rgba(255, 0, 255, 0.5)', 'rgba(255, 0, 128, 0.5)'];
+                glow.style.background = colors[i];
+                glow.style.animationDelay = (i * 1) + 's';
+                glowContainer.appendChild(glow);
+            }
+            document.body.appendChild(glowContainer);
+            
+            // Swipe detection for navigation
+            let touchStartX = 0;
+            let touchEndX = 0;
+            
+            document.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            });
+            
+            document.addEventListener('touchend', (e) => {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+            });
+            
+            function handleSwipe() {
+                const swipeDistance = touchStartX - touchEndX;
+                const sidebar = document.querySelector('.sidebar');
+                
+                // Swipe left - open menu
+                if (swipeDistance > 50 && !sidebar.classList.contains('open')) {
+                    sidebar.classList.add('open');
+                }
+                // Swipe right - close menu
+                else if (swipeDistance < -50 && sidebar.classList.contains('open')) {
+                    sidebar.classList.remove('open');
+                }
+            }
+            
+            // Add thermal glow to gauge wrappers
+            document.querySelectorAll('.gauge-wrapper').forEach((wrapper, index) => {
+                const thermal = document.createElement('div');
+                thermal.className = 'thermal-glow';
+                thermal.style.width = '200px';
+                thermal.style.height = '200px';
+                thermal.style.left = '50%';
+                thermal.style.top = '50%';
+                thermal.style.transform = 'translate(-50%, -50%)';
+                thermal.style.animationDelay = (index * 0.5) + 's';
+                wrapper.appendChild(thermal);
+            });
+            
+            // Mobile particle burst on dashboard load
+            const particleBurst = document.createElement('div');
+            particleBurst.className = 'mobile-particle-burst';
+            document.body.appendChild(particleBurst);
+            
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                const angle = (i / 20) * Math.PI * 2;
+                const distance = Math.random() * 200 + 100;
+                
+                particle.style.cssText = `
+                    position: absolute;
+                    width: ${Math.random() * 8 + 4}px;
+                    height: ${Math.random() * 8 + 4}px;
+                    left: 50%;
+                    top: 50%;
+                    background: ${['#00ffff', '#ff00ff', '#ffff00'][Math.floor(Math.random() * 3)]};
+                    border-radius: 50%;
+                    box-shadow: 0 0 15px currentColor;
+                    animation: mobileBurstParticle 2s ease-out;
+                    animation-delay: ${Math.random() * 0.5}s;
+                    --tx: ${Math.cos(angle) * distance}px;
+                    --ty: ${Math.sin(angle) * distance}px;
+                `;
+                particleBurst.appendChild(particle);
+            }
+            
+            // Add mobile burst animation style
+            const burstStyle = document.createElement('style');
+            burstStyle.textContent = `
+                @keyframes mobileBurstParticle {
+                    0% {
+                        transform: translate(-50%, -50%) translate(0, 0) scale(1);
+                        opacity: 1;
+                    }
+                    100% {
+                        transform: translate(-50%, -50%) translate(var(--tx), var(--ty)) scale(0);
+                        opacity: 0;
+                    }
+                }
+            `;
+            document.head.appendChild(burstStyle);
+            
+            // Enhanced vibration feedback for mobile
+            function triggerHaptic() {
+                if (navigator.vibrate) {
+                    navigator.vibrate(10);
+                }
+            }
+            
+            document.querySelectorAll('.mobile-btn').forEach(btn => {
+                btn.addEventListener('click', triggerHaptic);
+            });
+            
+            // Mobile optimization: Reduce effect intensity on low-end devices
+            if (navigator.deviceMemory && navigator.deviceMemory < 4) {
+                document.querySelectorAll('[class*="animation"]').forEach(el => {
+                    el.style.animationDuration = '0.5s';
+                });
+            }
+        }
+        
+        // Initialize mobile effects when dashboard loads
+        setTimeout(() => {
+            if (document.getElementById('dashboard-wrapper').style.display !== 'none') {
+                initMobileEffects();
+                // Dashboard effects disabled - moved to intro
+            }
+        }, 4000);
+        
+        // Enhanced mobile button handlers with visual feedback
+        const originalStartEngine = window.startEngine;
+        window.startEngine = function() {
+            const btn = event.target;
+            btn.style.animation = 'buttonPress 0.2s ease-out';
+            if (navigator.vibrate) navigator.vibrate([20, 10, 20]);
+            originalStartEngine.call(this);
+        };
+        
+        const originalAccelerate = window.accelerate;
+        window.accelerate = function() {
+            const btn = event.target;
+            btn.style.animation = 'buttonPress 0.2s ease-out';
+            if (navigator.vibrate) navigator.vibrate([10, 10, 10, 10, 20]);
+            originalAccelerate.call(this);
+        };
+        
+        const originalBrake = window.brake;
+        window.brake = function() {
+            const btn = event.target;
+            btn.style.animation = 'buttonPress 0.2s ease-out';
+            if (navigator.vibrate) navigator.vibrate([30, 15, 30]);
+            originalBrake.call(this);
+        };
+        
+        // Add button press animation style
+        const buttonPressStyle = document.createElement('style');
+        buttonPressStyle.textContent = `
+            @keyframes buttonPress {
+                0% { transform: scale(1); }
+                50% { transform: scale(0.95); }
+                100% { transform: scale(1); }
+            }
+        `;
+        document.head.appendChild(buttonPressStyle);
+        
+        // Mobile viewport optimization
+        if (window.innerHeight < 600) {
+            document.querySelector('.mobile-controls').style.bottom = '10px';
+            document.querySelector('.mobile-controls').style.padding = '10px';
+        }
+        
+        // Mobile menu toggle
+        function toggleMobileMenu() {
+            const sidebar = document.querySelector('.sidebar');
+            if (sidebar) {
+                sidebar.classList.toggle('open');
+            }
+        }
+        
+        // Close mobile menu when clicking outside
+        document.addEventListener('click', (e) => {
+            const sidebar = document.querySelector('.sidebar');
+            const menuToggle = document.querySelector('.mobile-menu-toggle');
+            
+            if (sidebar && sidebar.classList.contains('open') && 
+                !sidebar.contains(e.target) && 
+                !menuToggle.contains(e.target)) {
+                sidebar.classList.remove('open');
+            }
+        });
+        
+        // Prevent scroll on mobile when menu is open
+        const sidebarElement = document.querySelector('.sidebar');
+        if (sidebarElement) {
+            const observer = new MutationObserver(() => {
+                if (sidebarElement.classList.contains('open')) {
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    document.body.style.overflow = '';
+                }
+            });
+            observer.observe(sidebarElement, { attributes: true, attributeFilter: ['class'] });
+        }
+        
+        // Mobile-specific optimizations
+        if (window.matchMedia('(max-width: 768px)').matches) {
+            // Reduce particle count on mobile
+            window.particleCount = 15;
+            
+            // Optimize Three.js for mobile
+            if (typeof THREE !== 'undefined') {
+                const canvas = document.getElementById('three-canvas');
+                if (canvas) {
+                    canvas.style.filter = 'brightness(0.9)';
+                }
+            }
+            
+            // Optimize animation frame rate for mobile
+            document.documentElement.style.setProperty('--mobile-optimization', '1');
+        }
+        
+        // Viewport height fix for mobile browsers
+        function setViewportHeight() {
+            const vh = window.innerHeight * 0.01;
+            document.documentElement.style.setProperty('--vh', vh + 'px');
+        }
+        
+        setViewportHeight();
+        window.addEventListener('resize', setViewportHeight);
+        window.addEventListener('orientationchange', setViewportHeight);
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b89761d30a5a834',t:'MTc2NzUxNjM0NS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

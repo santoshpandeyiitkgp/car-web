@@ -1,0 +1,219 @@
+/* ----------------------------------------------------
+   INDIAN TRAIN SIMULATOR 2D — ULTRA++ MODE CSS
+---------------------------------------------------- */
+
+:root {
+    --bg: #0c0c0c;
+    --glass: rgba(255, 255, 255, 0.15);
+    --neon: #00eaff;
+    --neon2: #ff0077;
+    --text: #ffffff;
+    --accent: #ff8c00;
+    --shadow: 0 0 20px rgba(0, 255, 255, 0.6);
+    --font: 'Poppins', sans-serif;
+}
+
+/* RESET */
+* {
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    box-sizing: border-box;
+    font-family: var(--font);
+}
+
+body {
+    background: linear-gradient(135deg, #00111a, #000000);
+    height: 100vh;
+    overflow: hidden;
+    color: var(--text);
+}
+
+/* ----------------------------------------------------
+   MAIN MENU
+---------------------------------------------------- */
+#main-menu {
+    text-align: center;
+    margin-top: 80px;
+    animation: fadeDown 1s ease;
+}
+
+#main-menu h1 {
+    font-size: 60px;
+    color: var(--neon);
+    text-shadow: 0 0 25px var(--neon);
+    margin-bottom: 10px;
+}
+
+#main-menu h3 {
+    font-size: 28px;
+    opacity: 0.8;
+    margin-bottom: 40px;
+}
+
+/* Buttons */
+.menu-btn {
+    width: 280px;
+    margin: 10px;
+    padding: 14px 20px;
+    border-radius: 12px;
+    border: none;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    background: var(--glass);
+    backdrop-filter: blur(10px);
+    color: var(--text);
+    box-shadow: 0 0 10px var(--neon2);
+    transition: 0.2s ease;
+}
+
+.menu-btn:hover {
+    transform: scale(1.07);
+    box-shadow: 0 0 25px var(--neon);
+}
+
+/* ----------------------------------------------------
+   CAREER MODE MENU
+---------------------------------------------------- */
+.hidden {
+    display: none;
+}
+
+#career-ui {
+    padding: 30px;
+    position: absolute;
+    width: 100%;
+    top: 60px;
+    text-align: center;
+    animation: fadeUp 0.8s ease;
+}
+
+#career-info {
+    width: 350px;
+    margin: 0 auto;
+    padding: 20px;
+    background: var(--glass);
+    backdrop-filter: blur(15px);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+}
+
+/* Career info fields */
+#career-info p {
+    margin: 10px 0;
+    font-size: 20px;
+}
+
+/* ----------------------------------------------------
+   GAME CANVAS AREA
+---------------------------------------------------- */
+#game-canvas {
+    background: #1d1d1d;
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+}
+
+/* ----------------------------------------------------
+   HUD (Speed, Brake, etc)
+---------------------------------------------------- */
+#hud {
+    position: absolute;
+    bottom: 20px;
+    left: 20px;
+    display: flex;
+    gap: 15px;
+}
+
+.hud-box {
+    background: var(--glass);
+    padding: 12px 18px;
+    border-radius: 12px;
+    backdrop-filter: blur(8px);
+    color: var(--text);
+    font-size: 18px;
+    box-shadow: 0 0 12px rgba(0, 255, 255, 0.4);
+    cursor: default;
+}
+
+/* Horn */
+#horn-btn:hover {
+    box-shadow: 0 0 25px var(--neon2);
+    transform: scale(1.1);
+}
+
+/* ----------------------------------------------------
+   PAUSE MENU
+---------------------------------------------------- */
+#pause-menu {
+    position: absolute;
+    width: 400px;
+    top: 150px;
+    left: calc(50% - 200px);
+    background: var(--glass);
+    padding: 30px;
+    border-radius: 14px;
+    text-align: center;
+    backdrop-filter: blur(15px);
+    box-shadow: var(--shadow);
+}
+
+#pause-menu h2 {
+    font-size: 40px;
+    margin-bottom: 25px;
+}
+
+/* ----------------------------------------------------
+   ANIMATIONS
+---------------------------------------------------- */
+@keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-30px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(50px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ----------------------------------------------------
+   RESPONSIVE DESIGN
+---------------------------------------------------- */
+@media (max-width: 600px) {
+    #main-menu h1 { font-size: 40px; }
+    .menu-btn { width: 220px; }
+    #career-info { width: 290px; }
+}
+
+/* ----------------------------------------------------
+   Logo Hub styles (preview + export)
+---------------------------------------------------- */
+.logo-hub{
+    margin: 28px auto 40px;
+    display:flex;
+    align-items:center;
+    gap:28px;
+    justify-content:center;
+    flex-wrap:wrap;
+    z-index:12;
+}
+.logo-hub img#logo-img{
+    width:320px;
+    max-width:45vw;
+    height:auto;
+    filter: drop-shadow(0 20px 40px rgba(0,0,0,0.7)) saturate(140%);
+    transition: transform 0.45s cubic-bezier(.2,.9,.2,1), filter 0.35s;
+    border-radius:18px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.00));
+}
+.logo-hub img#logo-img:hover{ transform:translateY(-8px) scale(1.03) rotate(-0.6deg); filter: drop-shadow(0 30px 50px rgba(0,255,255,0.18)) saturate(180%); }
+.logo-actions{ display:flex; gap:14px; flex-direction:column; align-items:center; }
+.logo-actions .cta-button{ padding:12px 20px; font-size:1rem; border-radius:12px; }
+
+@media (max-width:840px){
+    .logo-hub{ gap:14px; }
+    .logo-actions{ flex-direction:row; }
+}
+

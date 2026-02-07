@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+<style>
+html, body { margin:0; padding:0; overflow:hidden; height:100%; background:#000; }
+#ui { position:absolute; top:15px; left:15px; z-index:10; color:cyan; font-family:sans-serif; }
+button { margin:4px; padding:6px 10px; border:1px solid cyan; border-radius:8px; background:rgba(0,255,255,0.15); color:white; cursor:pointer; }
+button:hover { background:cyan; color:black; }
+video#bgVideo { position:fixed; top:0; left:0; width:100vw; height:100vh; object-fit:cover; z-index:-1; filter:brightness(0.3); }
+#speedDisplay { position:absolute; bottom:20px; left:50%; transform:translateX(-50%); color:cyan; font-family:Arial; font-size:24px; z-index:10; }
+</style>
+</head>
+<body>
+
+<video autoplay muted loop id="bgVideo">
+  <source src="https://media.istockphoto.com/id/1095416032/video/electric-car-dashboard-display-closeup.mp4" type="video/mp4">
+</video>
+
+<div id="ui">
+  <h3>🚗 Car Game</h3>
+  <button id="btnModel0">MG Hector</button>
+  <button id="btnModel1">BMW</button>
+  <button id="btnModel2">Audi</button>
+  <button id="btnModel3">Toy Car</button>
+  <p>Use WASD or Arrow keys to drive. Press C to switch camera view.</p>
+</div>
+
+<div id="speedDisplay">Speed: 0 km/h</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r152/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/examples/js/controls/OrbitControls.js"></script>
+
+<script>
+let scene, camera, renderer, player;
+let velocity = new THREE.Vector3(0,0,0);
+let speed = 0, acceleration = 0.02, maxSpeed = 1.0;
+let keys = {w:false, a:false, s:false, d:false};
+let camMode = 0; // 0=behind,1=driver,2=side
+const loader = new THREE.GLTFLoader();
+
+const cars = [
+  {name:'MG Hector', url:'https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Models/2.0/CesiumMilkTruck/glTF-Binary/CesiumMilkTruck.glb'},
+  {name:'BMW', url:'https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Models/2.0/ToyCar/glTF-Binary/ToyCar.glb'},
+  {name:'Audi', url:'https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Models/2.0/VolkswagenT1/glTF-Binary/VolkswagenT1.glb'},
+  {name:'Toy Car', url:'https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Models/2.0/Buggy/glTF-Binary/Buggy.glb'}
+];
+
+init();
+animate();
+
+function init(){
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+  renderer = new THREE.WebGLRenderer({antialias:true});
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  document.body.appendChild(renderer.domElement);
+
+  // Lights
+  const dirLight = new THREE.DirectionalLight(0xffffff,1);
+  dirLight.position.set(5,10,7);
+  scene.add(dirLight);
+  scene.add(new THREE.AmbientLight(0x404040,1.5));
+
+  // Ground (online road texture)
+  const roadTex = new THREE.TextureLoader().load('https://i.imgur.com/tq8L0hR.jpeg');
+  roadTex.wrapS = roadTex.wrapT = THREE.RepeatWrapping;
+  roadTex.repeat.set(100,100);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(1000,1000), new THREE.MeshStandardMaterial({map:roadTex}));
+  ground.rotation.x = -Math.PI/2;
+  scene.add(ground);
+
+  camera.position.set(0,5,-10);
+
+  // Buttons
+  document.getElementById("btnModel0").onclick = ()=>loadCar(0);
+  document.getElementById("btnModel1").onclick = ()=>loadCar(1);
+  document.getElementById("btnModel2").onclick = ()=>loadCar(2);
+  document.getElementById("btnModel3").onclick = ()=>loadCar(3);
+
+  // Keyboard
+  window.addEventListener('keydown', e=>{
+    if(e.key.toLowerCase()=='w') keys.w=true;
+    if(e.key.toLowerCase()=='s') keys.s=true;
+    if(e.key.toLowerCase()=='a') keys.a=true;
+    if(e.key.toLowerCase()=='d') keys.d=true;
+    if(e.key=='c') camMode=(camMode+1)%3;
+  });
+  window.addEventListener('keyup', e=>{
+    if(e.key.toLowerCase()=='w') keys.w=false;
+    if(e.key.toLowerCase()=='s') keys.s=false;
+    if(e.key.toLowerCase()=='a') keys.a=false;
+    if(e.key.toLowerCase()=='d') keys.d=false;
+  });
+
+  window.addEventListener('resize', ()=>{
+    camera.aspect = window.innerWidth/window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  loadCar(0);
+}
+
+function loadCar(i){
+  loader.load(cars[i].url, gltf=>{
+    if(player) scene.remove(player);
+    player = gltf.scene;
+    player.scale.set(2,2,2);
+    player.position.set(0,0,0);
+    player.rotation.y = Math.PI;
+    scene.add(player);
+  }, undefined, err=>{console.error(err)});
+}
+
+function animate(){
+  requestAnimationFrame(animate);
+
+  if(player){
+    if(keys.w) speed += acceleration;
+    else if(keys.s) speed -= acceleration;
+    else speed *= 0.98;
+    speed = Math.max(-maxSpeed, Math.min(maxSpeed, speed));
+
+    if(keys.a) player.rotation.y += 0.03;
+    if(keys.d) player.rotation.y -= 0.03;
+
+    velocity.set(Math.sin(player.rotation.y)*speed,0,Math.cos(player.rotation.y)*speed);
+    player.position.add(velocity);
+
+    let camOffset;
+    if(camMode==0) camOffset = new THREE.Vector3(0,5,-10);
+    else if(camMode==1) camOffset = new THREE.Vector3(0,2,0.5);
+    else camOffset = new THREE.Vector3(10,5,0);
+    const camPos = player.position.clone().add(camOffset.clone().applyAxisAngle(new THREE.Vector3(0,1,0), player.rotation.y));
+    camera.position.lerp(camPos,0.1);
+    if(camMode==1) camera.lookAt(player.position.clone().add(new THREE.Vector3(0,1,0)));
+    else camera.lookAt(player.position);
+
+    document.getElementById("speedDisplay").innerText = "Speed: "+(speed*50).toFixed(0)+" km/h";
+  }
+
+  renderer.render(scene,camera);
+}
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+  <style>
+    * { margin: 5; padding: 07; box-sizing: border-box; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #000;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px;
+      text-align: left;
+      overflow-x: hidden;
+      overflow-y: auto;
+  
+    }
+    h1 {
+      font-size: 3em;
+      margin-bottom: 20px;
+      animation: neon 2s infinite alternate;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    /* LOADING SCREEN */
+    #loader {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      z-index: 9999;
+    }
+
+    .speedometer {
+      width: 150px;
+      height: 150px;
+      border: 8px solid #ff0000;
+      border-radius: 50%;
+      position: relative;
+      box-shadow: 0 0 30px #ff7300, 0 0 60px #ff0000;
+    }
+
+    .needle {
+      width: 5px;
+      height: 70px;
+      background: #fff;
+      position: absolute;
+      bottom: 50%;
+      left: 50%;
+      transform-origin: bottom center;
+      animation: rev 2s infinite ease-in-out;
+    }
+
+    @keyframes rev {
+      0%   { transform: rotate(-60deg); background: #0f0; }
+      50%  { transform: rotate(60deg); background: #ff0; }
+      100% { transform: rotate(120deg); background: #f00; }
+    }
+
+    #loader p {
+      margin-top: 20px;
+      font-size: 1.5em;
+      color: #ff7300;
+      text-shadow: 0 0 10px #ff0000;
+      animation: blink 1s infinite alternate;
+    }
+
+    @keyframes blink {
+      from { opacity: 1; }
+      to { opacity: 0.5; }
+    }
+
+    /* MAIN PAGE */
+    canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: -2;
+    }
+
+    h1 {
+      font-size: 3em;
+      margin-bottom: 20px;
+      animation: neon 2s infinite alternate;
+      text-align: center;
+      text-transform: uppercase;
+    }
+    h3 {
+      font-size: 1.5em;
+      margin-bottom: 30px;
+      text-align: center;
+      color: #ffdd00;
+      text-shadow: 0 0 10px #ff0000;
+    }
+
+    @keyframes neon {
+      from { text-shadow: 0 0 20px #ff0000, 0 0 40px #ff7300; }
+      to { text-shadow: 0 0 40px #ff7300, 0 0 80px #ff0000; }
+    }
+
+    .section {
+      background: rgba(0,0,0,0.7);
+      border-radius: 15px;
+      padding: 20px;
+      margin: 15px 0;
+      box-shadow: 0 0 20px rgba(255,0,0,0.6), inset 0 0 10px rgba(255,255,255,0.2);
+      transition: transform 0.3s ease;
+      backdrop-filter: blur(8px);
+    }
+
+    .section:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 30px #ff7300, 0 0 60px #ff0000;
+    }
+
+    .section h2 {
+      color: #ffdd00;
+      text-shadow: 0 0 10px #ff0000;
+      margin-bottom: 10px;
+    }
+
+    .section p {
+      font-size: 1.2em;
+      line-height: 1.5;
+      color: #f0f0f0;
+    }
+
+    footer {
+      margin-top: 30px;
+      font-size: 1em;
+      color: #ffdd00;
+      text-align: center;
+    }
+
+    .btn {
+      display: inline-block;
+      margin: 25px auto;
+      padding: 12px 25px;
+      background: linear-gradient(45deg, #ff0000, #ff7300);
+      color: #fff;
+      font-size: 1.2em;
+      text-decoration: none;
+      border-radius: 10px;
+      box-shadow: 0 0 20px #ff0000, 0 0 40px #ff7300;
+      transition: 0.3s ease-in-out;
+    }
+
+    .btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 30px #ff7300, 0 0 60px #ff0000;
+    }
+  </style>
+</head>
+<body>
+  <audio id="headlight" src="https://pixabay.com/music/upbeat-adverse-conditions-343300/" autoplay loop></audio>
+  <!-- LOADING SCREEN -->
+  <div id="loader">
+    <div class="speedometer">
+      <div class="needle"></div>
+    </div>
+    <p>Revving up engines...</p>
+  </div>
+
+  <!-- MAIN PAGE -->
+  <canvas id="particles"></canvas>
+  <h1>🚘 Car Information Hub</h1>
+
+  <!-- Example Section -->
+<!-- 1. Engine -->
+<div class="section">
+  <h2>1. Engine (Heart ❤️)</h2>
+  <p>The engine is the powerhouse of the car. It converts fuel into mechanical energy using combustion.
+     Main parts: <b>cylinders</b>, <b>pistons</b>, <b>valves</b>, <b>spark plugs</b>, 
+     <b>crankshaft</b>, and <b>camshaft</b>.</p><br>
+     The car engine is basically the heart of the vehicle, turning fuel into motion.<br>
+
+<h3>Most modern cars use an internal combustion engine (ICE).<br>
+
+“Internal combustion” means the fuel burns inside the engine, not outside like in a steam engine.<br>
+
+The engine’s main job: convert chemical energy (fuel) → mechanical energy (movement).<br>
+
+Engines run mostly on petrol (gasoline) or diesel.<br>
+
+The core design is called the four-stroke cycle (Otto cycle for petrol).<br>
+
+Those four strokes are: Intake, Compression, Power, Exhaust.<br>
+
+In the intake stroke, the piston goes down, sucking in air + fuel.<br>
+
+During compression, the piston goes up, squeezing that mix tightly.<br>
+
+A spark plug (in petrol engines) ignites the compressed fuel-air.<br>
+
+That causes a mini explosion, pushing the piston down — the power stroke.<br>
+
+Finally, the piston rises again to push out burnt gases = exhaust stroke.<br>
+
+This cycle repeats super-fast (thousands of times per minute).<br>
+
+The moving pistons connect to a crankshaft, which spins.<br>
+
+The crankshaft’s rotation eventually turns the wheels.<br>
+
+Cylinders are where pistons move up and down.<br>
+
+Engines can have 3, 4, 6, 8, 10, or even 12 cylinders.<br>
+
+More cylinders = smoother + more powerful engine.<br>
+
+The engine block is the main body, housing cylinders.<br>
+
+On top sits the cylinder head, containing valves & spark plugs.<br>
+
+Valves control air/fuel entry and exhaust exit.<br>
+
+The camshaft opens and closes valves at perfect timing.<br>
+
+Timing is synced using a timing belt/chain.<br>
+
+Pistons have rings to keep fuel/air sealed and reduce oil leakage.<br>
+
+Connecting rods link pistons to the crankshaft.<br>
+
+The oil system lubricates moving parts, preventing wear.<br>
+
+Without oil, the engine would seize (jam).<br>
+
+The cooling system (radiator + coolant) prevents overheating.<br>
+
+Fuel is delivered via fuel injectors (modern) or carburetors (old).<br>
+
+Injectors spray fuel in precise amounts into cylinders.<br>
+
+The ignition system sparks at the right moment to burn fuel.<br>
+
+In diesel engines, no spark plug — fuel ignites from compression heat.<br>
+
+Exhaust gases exit through the exhaust manifold.<br>
+
+They pass through a catalytic converter, reducing pollution.<br>
+
+Finally, gases leave through the muffler & tailpipe (making less noise).<br>
+
+Air enters through an air filter, ensuring no dust enters cylinders.<br>
+
+The throttle body controls how much air enters (linked to accelerator pedal).<br>
+
+Modern engines have ECUs (Engine Control Units) — a mini computer.<br>
+
+ECU monitors sensors & adjusts fuel, air, timing for efficiency.<br>
+
+Engines produce torque (rotational force) & horsepower (power output).<br>
+
+Torque helps in pickup/acceleration, horsepower helps in top speed.<br>
+
+Turbochargers or superchargers push extra air for more power.<br>
+
+Hybrid cars combine an ICE with an electric motor for efficiency.<br>
+
+Fully electric cars skip the engine, using motors + batteries instead.<br>
+
+Engines need regular maintenance: oil changes, filters, spark plugs.<br>
+
+Bad maintenance = overheating, knocking, or engine failure.<br>
+
+Performance engines (sports cars) are tuned for speed & high RPMs.<br>
+
+Diesel engines = better fuel economy, more torque, but noisier.<br>
+
+Petrol engines = smoother, quicker revs, but less fuel-efficient.<br></h3>
+<audio autoplay loop muted>
+  <source src="C:\Users\Santosh\Downloads\Untitled video - Made with Clipchamp.m4a" type="audio/mpeg">
+</audio>
+</div>
+</body>
+
+In short: the car engine is a power factory, running complex science every second just so your car moves 🚗💨.<br>
+  <img src="https://tse3.mm.bing.net/th/id/OIP.XKVSciE_PA-IvP3yLewqpwHaFd?pid=Api&P=0&h=180" 
+       alt="Car Engine" style="width:100%; border-radius:10px; margin-top:10px;">
+</div>
+
+<!-- 2. Transmission -->
+<div class="section">
+  <h2>2. Transmission / Gearbox ⚙️</h2>
+  <p>Transfers engine power to the wheels. It controls torque & speed. 
+     Types: <b>Manual</b>, <b>Automatic</b>, <b>CVT</b>, and <b>DCT</b>.</p><br>
+     <h3>1. Transmission (gearbox) is the system that **transfers power from the engine to the wheels**.<br>
+2. It changes **torque and speed** so the car can move smoothly at different speeds.<br>
+3. Low gears = more torque, less speed (good for starting, climbing).<br>
+4. High gears = less torque, more speed (good for cruising, highways).<br>
+5. Manual gearboxes need the **driver to shift gears** using a clutch pedal + gear stick.<br>
+6. Automatic gearboxes shift gears on their own using **torque converter or clutches**.<br>
+7. Common types: **Manual, Automatic, CVT (Continuously Variable), DCT (Dual-Clutch)**.<br>
+8. Transmission also allows the car to go **reverse** and stay in **neutral**.<br>
+9. Without a gearbox, the engine would stall or be unable to handle different speeds.<br>
+10. In short, it’s the **middleman between engine and wheels**, making driving possible ⚙️🚗.<br><h3></h3>
+
+  <img src="https://tse1.mm.bing.net/th/id/OIP.pDtlOfGwWre6yXff9hjjhgHaFc?pid=Api&P=0&h=180" 
+       alt="Transmission System" style="width:100%; border-radius:10px; margin-top:10px;">
+</div>
+
+<!-- 3. Clutch -->
+<div class="section">
+  <h2>3. Clutch 🏁</h2>
+  <p>Connects and disconnects the engine from the gearbox (mainly in manual cars). 
+     It lets the driver smoothly engage gears without damaging parts.</p><br>
+     <h3>Clutch</h3><br>
+<h3>1. The clutch connects and disconnects the engine from the gearbox.</h3><br>
+<h3>2. It is mainly used in manual transmission cars.</h3><br>
+<h3>3. When the driver presses the clutch pedal, the engine power flow to the wheels stops.</h3><br>
+<h3>4. This allows smooth gear shifting without damaging the gearbox.</h3><br>
+<h3>5. When the pedal is released, the clutch re-engages and power flows again.</h3><br>
+<h3>6. The main parts are clutch plate, flywheel, pressure plate, and release bearing.</h3><br>
+<h3>7. Friction between the clutch plate and flywheel transfers power.</h3><br>
+<h3>8. Automatics don’t use a clutch pedal; they use torque converters instead.</h3><br>
+<h3>9. A worn clutch can slip, causing loss of power and poor acceleration.</h3><br>
+<h3>10. Clutch adjustment and maintenance are important for smooth driving.</h3><br>
+<h3>11. Racing cars often use stronger multi-plate clutches for quick shifts.</h3><br>
+<h3>12. The clutch is always located between the engine and the transmission.</h3><br>
+<h3>13. Without it, changing gears would grind the gearbox.</h3><br>
+<h3>14. It acts as a safety bridge for power transfer.</h3><br>
+<h3>15. Overall, the clutch makes driving flexible, smooth, and safe.</h3><br>
+
+<img src="https://tse2.mm.bing.net/th/id/OIP.wDe-sICfRfRmXNz7jDdp3AHaEK?pid=Api&P=0&h=180" 
+       alt="Clutch Plate" style="width:100%; border-radius:10px; margin-top:10px;">
+</div>
+
+<!-- 4. Brakes -->
+<div class="section">
+  <h2>4. Brakes 🦵</h2>
+  <p>Stops or slows the car by creating friction. Types: <b>Disc brakes</b> (modern, strong), 
+     <b>Drum brakes</b> (older), plus <b>ABS</b> for safety.</p><br>
+     <h3>Brakes</h3><br>
+<h3>1. Brakes are the main safety system to slow down or stop a car.</h3><br>
+<h3>2. They work using friction between brake pads/shoes and discs/drums.</h3><br>
+<h3>3. Disc brakes use calipers to press pads on a rotating disc.</h3><br>
+<h3>4. Drum brakes use brake shoes pressing against a drum.</h3><br>
+<h3>5. Hydraulic pressure is used to amplify the driver’s foot force.</h3><br>
+<h3>6. ABS (Anti-lock Braking System) prevents wheels from locking and skidding.</h3><br>
+<h3>7. Brakes must be regularly checked for pad wear and brake fluid level.</h3><br>
+<h3>8. Worn brakes increase stopping distance and reduce safety.</h3><br>
+<h3>9. Modern cars may have ventilated discs for better cooling.</h3><br>
+<h3>10. Emergency/hand brakes provide backup stopping control.</h3><br>
+<h3>11. Good brakes are crucial for high-speed driving and city traffic.</h3><br>
+<h3>12. Brake lines carry fluid under pressure to the braking system.</h3><br>
+<h3>13. Brake rotors and drums need periodic inspection for warping.</h3><br>
+<h3>14. Regular maintenance ensures responsive and reliable braking.</h3><br>
+<h3>15. In short, brakes are essential for driver and passenger safety.</h3><br>
+
+  <img src="https://tse3.mm.bing.net/th/id/OIP.pBsD0sg4bQm8WulglirrRgHaHa?pid=Api&P=0&h=180" 
+       alt="Car Brakes" style="width:100%; border-radius:10px; margin-top:10px;">
+</div>
+
+<!-- 5. Suspension -->
+<div class="section">
+  <h2>5. Suspension 🛞</h2>
+  <p>Absorbs shocks from the road and keeps the ride smooth. Includes springs, struts, and shock absorbers. 
+     Provides comfort + stability.</p>
+     <h3>Suspension</h3><br>
+<h3>1. The suspension system absorbs shocks from uneven roads for a smooth ride.</h3><br>
+<h3>2. It consists of springs, shock absorbers, struts, and control arms.</h3><br>
+<h3>3. Springs support the weight of the vehicle and absorb bumps.</h3><br>
+<h3>4. Shock absorbers reduce oscillations and control spring movement.</h3><br>
+<h3>5. Control arms connect wheels to the car body and allow controlled motion.</h3><br>
+<h3>6. Suspension keeps tyres in contact with the road for better grip.</h3><br>
+<h3>7. It improves handling, stability, and safety during turns and bumps.</h3><br>
+<h3>8. Different cars have different suspensions: MacPherson strut, double wishbone, multi-link, etc.</h3><br>
+<h3>9. Sports cars often have stiff suspension for better handling.</h3><br>
+<h3>10. Luxury cars have softer suspension for comfortable rides.</h3><br>
+<h3>11. Worn suspension parts can cause bouncing, poor handling, and uneven tyre wear.</h3><br>
+<h3>12. Proper maintenance ensures safety and ride comfort.</h3><br>
+<h3>13. Suspension works with steering and braking for overall vehicle control.</h3><br>
+<h3>14. It also absorbs vibrations from the engine and road.</h3><br>
+<h3>15. In short, suspension keeps the car stable, safe, and comfortable.</h3><br>
+
+  <img src="https://tse3.mm.bing.net/th/id/OIP.pIU4-7R3NscTITIhwnm6HwHaFO?pid=Api&P=0&h=180" 
+       alt="Car Suspension" style="width:100%; border-radius:10px; margin-top:10px;">
+</div>
+
+<!-- 6. Steering -->
+<div class="section">
+  <h2>6. Steering System 🖐️</h2>
+  <p>Controls the car’s direction. Types: <b>Manual</b>, <b>Hydraulic Power Steering</b>, 
+     and <b>Electric Power Steering</b>.</p>
+     <h3>Steering System</h3><br>
+<h3>1. The steering system allows the driver to control the direction of the car.</h3><br>
+<h3>2. It connects the steering wheel to the front wheels through linkages and gears.</h3><br>
+<h3>3. Older cars use manual steering, while modern cars use hydraulic or electric power steering.</h3><br>
+<h3>4. Power steering reduces the effort needed to turn the wheel.</h3><br>
+<h3>5. The rack-and-pinion system converts rotational motion of the steering wheel into linear motion of the wheels.</h3><br>
+<h3>6. Proper steering ensures accurate handling and stability while driving.</h3><br>
+<h3>7. Steering alignment keeps wheels straight and prevents uneven tyre wear.</h3><br>
+<h3>8. Worn steering components can cause vibrations, drifting, or poor control.</h3><br>
+<h3>9. Steering also works with suspension to maintain smooth motion over bumps.</h3><br>
+<h3>10. Modern cars may have variable steering ratio for better handling at different speeds.</h3><br>
+<h3>11. Steering feedback helps the driver feel the road conditions.</h3><br>
+<h3>12. Emergency systems like EPS (Electronic Power Steering) can assist in critical situations.</h3><br>
+<h3>13. Steering maintenance is crucial for safety and driving precision.</h3><br>
+<h3>14. It ensures easy maneuvering in traffic and tight turns.</h3><br>
+<h3>15. In short, steering is the driver’s main tool for controlling car direction.</h3><br>
+
+  <img src="https://tse3.mm.bing.net/th/id/OIP.p5uVCK-KV5NEuZX6F38LugHaFI?pid=Api&P=0&h=180" 
+       alt="Steering Wheel" style="width:100%; border-radius:10px; margin-top:10px;">
+</div>
+
+<!-- 7. Chassis -->
+<div class="section">
+  <h2>7. Chassis 🦴</h2>
+  <p>The skeleton of the car that holds the engine, suspension, body, and wheels together. 
+     It provides strength & safety.</p>
+     <h3>Chassis</h3><br>
+<h3>1. The chassis is the main frame of the car that supports all components.</h3><br>
+<h3>2. It provides structural strength and rigidity to the vehicle.</h3><br>
+<h3>3. The engine, transmission, suspension, and body are mounted on the chassis.</h3><br>
+<h3>4. It helps absorb shocks from the road along with the suspension system.</h3><br>
+<h3>5. Modern cars use ladder frame or unibody chassis designs.</h3><br>
+<h3>6. Ladder frames are strong and used in trucks and SUVs for off-road durability.</h3><br>
+<h3>7. Unibody chassis combines body and frame for lighter weight and better handling.</h3><br>
+<h3>8. The chassis ensures safety by maintaining the integrity of the vehicle in accidents.</h3><br>
+<h3>9. It also affects ride comfort, stability, and cornering performance.</h3><br>
+<h3>10. Materials like high-strength steel or aluminum are commonly used.</h3><br>
+<h3>11. The chassis forms the base for mounting brakes, fuel tank, and other essential systems.</h3><br>
+<h3>12. Proper chassis design reduces vibrations and noise inside the cabin.</h3><br>
+<h3>13. Rust-proofing and coatings protect the chassis from corrosion.</h3><br>
+<h3>14. A strong chassis increases the overall lifespan of the car.</h3><br>
+<h3>15. In short, the chassis is the backbone that holds the whole car together.</h3><br>
+
+  <img src="https://media.istockphoto.com/id/924455456/photo/pickup-car-chassis-bottom-view.jpg?s=2048x2048&w=is&k=20&c=58BeCbah9g6blLSuIGxxKsacbq0B1Jt-v_kPlIUdd9Q=" 
+       alt="Car Chassis" style="width:100%; border-radius:10px; margin-top:10px;">
+</div>
+
+<!-- 8. Fuel System -->
+<div class="section">
+  <h2>8. Fuel System ⛽</h2>
+  <p>Stores and delivers fuel to the engine. Includes <b>fuel tank</b>, <b>pump</b>, 
+     and <b>injector/carburetor</b>.</p>
+     <h3>Fuel System ⛽</h3><br>
+<h3>1. The fuel system stores and delivers fuel to the engine for combustion.</h3><br>
+<h3>2. It consists of the fuel tank, fuel pump, fuel filter, and fuel injectors or carburetor.</h3><br>
+<h3>3. The fuel tank safely stores petrol or diesel until needed.</h3><br>
+<h3>4. The fuel pump sends fuel from the tank to the engine under pressure.</h3><br>
+<h3>5. The fuel filter removes dirt and impurities to protect the engine.</h3><br>
+<h3>6. Fuel injectors spray a precise amount of fuel into the combustion chamber.</h3><br>
+<h3>7. Carburetors (in older cars) mix fuel and air before combustion.</h3><br>
+<h3>8. Modern fuel systems are controlled electronically by the ECU for efficiency.</h3><br>
+<h3>9. Proper fuel delivery ensures smooth acceleration and optimal engine performance.</h3><br>
+<h3>10. Fuel system maintenance includes checking pumps, filters, and injectors.</h3><br>
+<h3>11. Leaks or blockages can cause engine misfires or poor mileage.</h3><br>
+<h3>12. Fuel system also works with the exhaust system to reduce pollution.</h3><br>
+<h3>13. High-pressure fuel systems are used in diesel and turbocharged engines.</h3><br>
+<h3>14. Fuel level sensors notify the driver via the dashboard gauge.</h3><br>
+<h3>15. In short, the fuel system ensures the engine always has the right amount of clean fuel for power.</h3><br>
+
+  <img src="https://tse2.mm.bing.net/th/id/OIP.VB40TTZIJFBBbwEQraAmsQHaEV?pid=Api&P=0&h=180" 
+       alt="Fuel System" style="width:100%; border-radius:10px; margin-top:10px;">
+</div>
+
+<!-- 9. Cooling System -->
+<div class="section">
+  <h2>9. Cooling System ❄️</h2>
+  <p>Prevents overheating. Includes radiator, coolant, fan, and water pump.</p>
+  <h3>Cooling System</h3><br>
+<h3>1. The cooling system prevents the engine from overheating during operation.</h3><br>
+<h3>2. It consists of the radiator, coolant, water pump, thermostat, and hoses.</h3><br>
+<h3>3. Coolant absorbs heat from the engine and circulates it through the radiator.</h3><br>
+<h3>4. The radiator dissipates heat into the air to lower the coolant temperature.</h3><br>
+<h3>5. The water pump keeps the coolant flowing throughout the engine and radiator.</h3><br>
+<h3>6. The thermostat regulates the engine temperature by controlling coolant flow.</h3><br>
+<h3>7. Fans assist the radiator in cooling, especially at low speeds or idle.</h3><br>
+<h3>8. Coolant also contains anti-corrosion and anti-freeze properties to protect the system.</h3><br>
+<h3>9. A faulty cooling system can cause engine overheating and damage.</h3><br>
+<h3>10. Radiator cap maintains the correct pressure in the cooling system.</h3><br>
+<h3>11. Leaks in hoses or radiator can reduce cooling efficiency.</h3><br>
+<h3>12. Regular coolant changes are necessary for optimal performance.</h3><br>
+<h3>13. Temperature sensors send readings to the dashboard gauge for driver awareness.</h3><br>
+<h3>14. Some modern cars use electric water pumps for better efficiency.</h3><br>
+<h3>15. In short, the cooling system keeps the engine running at safe temperatures.</h3><br>
+
+  <img src="https://tse2.mm.bing.net/th/id/OIP.2MvJqWSdZtYR6NLmWNhC3QHaDt?pid=Api&P=0&h=180" 
+       alt="Cooling Radiator" style="width:100%; border-radius:10px; margin-top:10px;">
+</div>
+
+<!-- 10. Electrical -->
+<div class="section">
+  <h2>10. Electrical System ⚡</h2>
+  <p>Battery, alternator, and wiring that power lights, AC, horn, and infotainment systems.</p>
+  <img src="https://tse2.mm.bing.net/th/id/OIP.RJtOxIPtaa1Lk7BmsGGSyQHaF0?pid=Api&P=0&h=180" 
+       alt="Car Battery" style="width:100%; border-radius:10px; margin-top:10px;">
+</div>
+
+<!-- 11. Exhaust -->
+<div class="section">
+  <h2>11. Exhaust System 💨</h2>
+  <p>Removes burnt gases. Includes <b>manifold</b>, <b>catalytic converter</b>, and <b>silencer</b>.</p>
+  <h3>Electrical System</h3><br>
+<h3>1. The electrical system powers all electronic components of the car.</h3><br>
+<h3>2. It includes the battery, alternator, starter motor, wiring, and fuses.</h3><br>
+<h3>3. The battery provides initial power to start the engine.</h3><br>
+<h3>4. The alternator recharges the battery while the engine runs.</h3><br>
+<h3>5. Wiring distributes electricity to lights, dashboard, sensors, and accessories.</h3><br>
+<h3>6. Fuses protect circuits from overload and short circuits.</h3><br>
+<h3>7. The starter motor cranks the engine to initiate combustion.</h3><br>
+<h3>8. Modern cars also use ECUs to control engine and electronic systems.</h3><br>
+<h3>9. Headlights, indicators, wipers, and infotainment rely on this system.</h3><br>
+<h3>10. Faulty electrical systems can prevent the car from starting or functioning properly.</h3><br>
+<h3>11. Battery maintenance includes checking voltage and terminals for corrosion.</h3><br>
+<h3>12. Alternator must provide sufficient output to power electronics while driving.</h3><br>
+<h3>13. Electrical failures can be caused by loose connections, blown fuses, or worn wires.</h3><br>
+<h3>14. Proper maintenance ensures reliability and safety of all car electronics.</h3><br>
+<h3>15. In short, the electrical system is the lifeline for modern car functionality.</h3><br>
+
+  <img src="https://tse4.mm.bing.net/th/id/OIP.6hQtCbaTk4D1mKdj71MauAHaE8?pid=Api&P=0&h=180" 
+       alt="Exhaust Pipe" style="width:100%; border-radius:10px; margin-top:10px;">
+</div>
+
+<!-- 12. Body -->
+<div class="section">
+  <h2>12. Body 😎</h2>
+  <p>The outer structure of the car that affects looks, aerodynamics, and safety.</p>
+  <h3>Car Body</h3><br>
+<h3>1. The car body forms the outer structure of the vehicle.</h3><br>
+<h3>2. It provides protection for passengers and internal components.</h3><br>
+<h3>3. Car bodies can be made from steel, aluminum, or composite materials.</h3><br>
+<h3>4. Modern cars use unibody construction where the body and frame are integrated.</h3><br>
+<h3>5. Older vehicles used body-on-frame construction, common in trucks and SUVs.</h3><br>
+<h3>6. The body also determines the car’s shape, style, and aerodynamics.</h3><br>
+<h3>7. Doors, windows, and roof are all part of the car body.</h3><br>
+<h3>8. Crumple zones in the body absorb impact during accidents.</h3><br>
+<h3>9. Paint and coatings protect against rust and corrosion.</h3><br>
+<h3>10. The body supports mounting points for lights, bumpers, and mirrors.</h3><br>
+<h3>11. Interior panels, seats, and dashboard are attached to the body structure.</h3><br>
+<h3>12. Safety features like airbags are integrated into the body framework.</h3><br>
+<h3>13. Aerodynamic design improves fuel efficiency and stability at high speeds.</h3><br>
+<h3>14. Reinforced pillars and roof protect occupants during rollovers.</h3><br>
+<h3>15. In short, the car body provides safety, style, and structural integrity.</h3><br>
+
+  <img src="https://tse4.mm.bing.net/th/id/OIP.PuWKs0cTpocNxEOj4zqGfAHaEK?pid=Api&P=0&h=180" 
+       alt="Car Body" style="width:100%; border-radius:10px; margin-top:10px;">
+</div>
+
+<!-- 13. AC & Heating -->
+<div class="section">
+  <h2>13. AC & Heating 🌡️</h2>
+  <p>Keeps cabin temperature comfortable. Uses a <b>compressor</b>, <b>condenser</b>, and <b>evaporator</b>.</p>
+  <h3>AC & Heating System</h3><br>
+<h3>1. The AC & heating system controls the interior climate of the car.</h3><br>
+<h3>2. Air conditioning cools the cabin using refrigerant and a compressor.</h3><br>
+<h3>3. The evaporator absorbs heat from the air inside the car.</h3><br>
+<h3>4. The condenser releases heat outside the vehicle.</h3><br>
+<h3>5. The blower fan circulates cooled or heated air into the cabin.</h3><br>
+<h3>6. The heating system uses engine coolant to warm the air.</h3><br>
+<h3>7. HVAC controls allow the driver to adjust temperature and fan speed.</h3><br>
+<h3>8. Modern cars have automatic climate control for precise temperature settings.</h3><br>
+<h3>9. AC filters remove dust and allergens from incoming air.</h3><br>
+<h3>10. Proper maintenance includes checking refrigerant levels and cleaning vents.</h3><br>
+<h3>11. Leaks or faulty compressors can reduce cooling efficiency.</h3><br>
+<h3>12. AC & heating contribute to passenger comfort and safe driving in extreme weather.</h3><br>
+<h3>13. Sensors monitor cabin and outside temperature for optimal performance.</h3><br>
+<h3>14. Rear AC vents ensure uniform cooling for all passengers.</h3><br>
+<h3>15. In short, the system keeps the cabin comfortable and climate-controlled.</h3><br>
+
+  
+  <img src="https://tse4.mm.bing.net/th/id/OIP.nVwbwntT2QS_CxbtAC3IHQHaE8?pid=Api&P=0&h=180" 
+       alt="Car AC Controls" style="width:100%; border-radius:10px; margin-top:10px;">
+</div>
+
+<!-- 14. Dashboard -->
+<div class="section">
+  <h2>14. Dashboard 📊</h2>
+  <p>Contains speedometer, fuel gauge, infotainment, and navigation display.</p>
+  <h3>Dashboard</h3><br>
+<h3>1. The dashboard displays vital information to the driver.</h3><br>
+<h3>2. It includes the speedometer, fuel gauge, and engine temperature gauge.</h3><br>
+<h3>3. Modern dashboards also show RPM, oil pressure, and battery voltage.</h3><br>
+<h3>4. Warning lights alert the driver to issues like low fuel or engine problems.</h3><br>
+<h3>5. Digital dashboards may include navigation, infotainment, and climate control.</h3><br>
+<h3>6. It provides real-time data for safe and efficient driving.</h3><br>
+<h3>7. Dashboard lights help visibility during night driving.</h3><br>
+<h3>8. Some dashboards have touchscreens for media and vehicle settings.</h3><br>
+<h3>9. Heads-up displays project information onto the windshield for convenience.</h3><br>
+<h3>10. Proper dashboard functioning ensures the driver can monitor the car easily.</h3><br>
+<h3>11. Sensors feed information like speed, temperature, and fuel level to the dashboard.</h3><br>
+<h3>12. Dashboard design affects driver comfort and accessibility.</h3><br>
+<h3>13. Emergency indicators like airbags and ABS warnings are displayed here.</h3><br>
+<h3>14. Regular maintenance keeps dashboard electronics accurate and responsive.</h3><br>
+<h3>15. In short, the dashboard is the car’s information hub for safe driving.</h3><br>
+
+  <img src="https://tse2.mm.bing.net/th/id/OIP.-rwWRiEpGP46IGX7kPeF8AHaDt?pid=Api&P=0&h=180" 
+       alt="Car Dashboard" style="width:100%; border-radius:10px; margin-top:10px;">
+</div>
+
+<!-- 15. Wheels & Tires -->
+<div class="section">
+  <h2>15. Wheels & Tires 🛞</h2>
+  <p>Provide grip and stability. Alloy or steel rims hold the tires, which touch the road.</p>
+  <h3>Wheels & Tyres</h3><br>
+<h3>1. Wheels provide the structure for mounting tyres and supporting the car.</h3><br>
+<h3>2. Tyres are made of rubber and contain air to absorb shocks from the road.</h3><br>
+<h3>3. Tread patterns on tyres provide grip, traction, and water dispersion.</h3><br>
+<h3>4. Proper tyre pressure ensures safety, fuel efficiency, and better handling.</h3><br>
+<h3>5. Tyres must be balanced and aligned to prevent uneven wear and vibrations.</h3><br>
+<h3>6. Different tyres are used for summer, winter, and all-season conditions.</h3><br>
+<h3>7. Wheels can be steel, alloy, or aluminum for strength and lightweight performance.</h3><br>
+<h3>8. Worn-out tyres reduce braking efficiency and increase the risk of skidding.</h3><br>
+<h3>9. Wheel bearings allow smooth rotation and support the vehicle’s weight.</h3><br>
+<h3>10. Tyres come in various sizes and ratings depending on car type and load.</h3><br>
+<h3>11. Run-flat tyres allow temporary driving after a puncture.</h3><br>
+<h3>12. Rotating tyres regularly ensures even wear and longer life.</h3><br>
+<h3>13. Proper wheels and tyres are crucial for handling, comfort, and safety.</h3><br>
+<h3>14. High-performance cars may use wider tyres for better grip and stability.</h3><br>
+<h3>15. In short, wheels and tyres are the only contact point with the road and essential for driving.</h3><br>
+
+  <img src="https://tse3.mm.bing.net/th/id/OIP.bJMXOrB53i8YLWrIMtcsnQHaE8?pid=Api&P=0&h=180" 
+       alt="Car Tires" style="width:100%; border-radius:10px; margin-top:10px;">
+</div>
+
+<!-- 16. Drive System -->
+<div class="section">
+  <h2>16. Drive System 🚙</h2>
+  <p>Determines how power reaches wheels: <b>FWD</b>, <b>RWD</b>, <b>AWD</b>, or <b>4x4</b>.</p>
+  <h3>Drive System</h3><br>
+<h3>1. The drive system transfers engine power to the wheels to make the car move.</h3><br>
+<h3>2. It includes components like the drive shaft, differential, axles, and wheels.</h3><br>
+<h3>3. Front-wheel drive cars send power to the front wheels.</h3><br>
+<h3>4. Rear-wheel drive cars send power to the rear wheels.</h3><br>
+<h3>5. All-wheel drive (AWD) or four-wheel drive (4WD) sends power to all wheels for better traction.</h3><br>
+<h3>6. The differential allows wheels to rotate at different speeds during turns.</h3><br>
+<h3>7. Drive shafts transmit torque from the gearbox to the differential and wheels.</h3><br>
+<h3>8. CV joints in drive shafts allow smooth rotation even while steering.</h3><br>
+<h3>9. The system ensures efficient power transfer from engine to road.</h3><br>
+<h3>10. A faulty drive system can cause vibrations, noise, and poor acceleration.</h3><br>
+<h3>11. Regular lubrication and maintenance prevent wear and damage.</h3><br>
+<h3>12. Performance cars may have limited-slip differentials for better handling.</h3><br>
+<h3>13. Proper drive system setup improves fuel efficiency and traction.</h3><br>
+<h3>14. It works with the gearbox, clutch, and wheels to move the vehicle smoothly.</h3><br>
+<h3>15. In short, the drive system is essential for transmitting engine power to the road.</h3><br>
+
+  <img src="https://tse2.mm.bing.net/th/id/OIP._b7GS1TKhc7B_KHBTrD-LAHaEC?pid=Api&P=0&h=180" 
+       alt="Drive Shaft" style="width:100%; border-radius:10px; margin-top:10px;">
+</div>
+
+<!-- 17. Safety -->
+<div class="section">
+  <h2>17. Safety Systems 🛡️</h2>
+  <p>Protects passengers: <b>Airbags</b>, <b>seatbelts</b>, <b>ABS</b>, <b>traction control</b>, and <b>ADAS</b>.</p>
+  <h3>Safety Systems 🛡️</h3><br>
+<h3>1. Safety systems protect passengers during accidents and improve overall driving safety.</h3><br>
+<h3>2. Airbags deploy on impact to cushion occupants and reduce injury.</h3><br>
+<h3>3. Seat belts restrain passengers and prevent ejection during collisions.</h3><br>
+<h3>4. Anti-lock Braking System (ABS) prevents wheels from locking and skidding.</h3><br>
+<h3>5. Electronic Stability Control (ESC) helps maintain control during sharp turns or slippery roads.</h3><br>
+<h3>6. Traction Control prevents wheel spin for better grip.</h3><br>
+<h3>7. Crumple zones in the car body absorb impact energy during accidents.</h3><br>
+<h3>8. Side-impact bars strengthen doors and protect passengers in side collisions.</h3><br>
+<h3>9. Lane departure warning alerts the driver if the car drifts from its lane.</h3><br>
+<h3>10. Blind-spot monitoring detects vehicles in areas difficult to see.</h3><br>
+<h3>11. Parking sensors and cameras assist in avoiding obstacles while parking.</h3><br>
+<h3>12. Automatic emergency braking can stop the car to avoid collisions.</h3><br>
+<h3>13. Tire pressure monitoring ensures tyres are safe for driving.</h3><br>
+<h3>14. Safety systems work together to prevent accidents and reduce injuries.</h3><br>
+<h3>15. In short, these systems make driving safer for both passengers and others on the road.</h3><br>
+
+  <img src="https://tse1.mm.bing.net/th/id/OIP.bTTTIdjRsHVQ0HAPCjsuxgAAAA?pid=Api&P=0&h=180" 
+       alt="Airbags Safety" style="width:100%; border-radius:10px; margin-top:10px;">
+</div>
+<div class="section">
+  <h1> 18. Lights and indicater  </h1><br>
+  <p> Essential for visibility and communication: <b>Headlights</b>, <b>taillights</b>, <b>indicators</b>, and <b>brake lights</b>.</p>
+  <h3>Lights & Indicators</h3><br>
+<h3>1. Lights illuminate the road and make the car visible to others.</h3><br>
+<h3>2. Headlights provide forward visibility during night or low-light conditions.</h3><br>
+<h3>3. High beams give maximum light for open roads, while low beams prevent glare to other drivers.</h3><br>
+<h3>4. Tail lights show the car’s position at night and during braking.</h3><br>
+<h3>5. Indicators or turn signals inform other drivers about lane changes or turns.</h3><br>
+<h3>6. Brake lights alert vehicles behind when slowing down or stopping.</h3><br>
+<h3>7. Fog lights improve visibility in fog, rain, or snow.</h3><br>
+<h3>8. Hazard lights warn others in case of emergencies or breakdowns.</h3><br>
+<h3>9. Modern cars use LED or Xenon lights for better efficiency and brightness.</h3><br>
+<h3>10. Dashboard lights indicate headlight, indicator, or other system statuses.</h3><br>
+<h3>11. Properly aligned lights improve visibility and reduce accidents.</h3><br>
+<h3>12. Bulbs, wiring, and switches need regular inspection.</h3><br>
+<h3>13. Some cars have automatic lights and daytime running lights for convenience.</h3><br>
+<h3>14. Malfunctioning lights reduce safety and are illegal on the road.</h3><br>
+<h3>15. In short, lights and indicators are crucial for visibility, communication, and safety.</h3><br>
+  <img src="https://tse3.mm.bing.net/th/id/OIP.Ph2A9s2CCx9Z3xxthBWbOAHaD5?pid=Api&P=0&h=180" 
+       alt="Car Lights" style="width:100%; border-radius:10px; margin-top:10px;">
+
+
+  <!-- (Other sections same as before...) -->
+
+  <footer>🔥 Car Knowledge Hub | Made with Style & Speed 🚗💨</footer>
+  <a href="Dashboard.html" class="btn">🚀 Go to Dashboard</a>
+  <h1> Wanna have some music time</h1>
+  <a href="Info.html" class="btn">🎵 Click Here</a>
+  <!-- Sounds -->
+  <audio id="engineSound" src="https://www.fesliyanstudios.com/play-mp3/387" preload="auto"></audio>
+  <audio id="bgMusic" src="https://www.fesliyanstudios.com/play-mp3/6777" preload="auto" loop></audio>
+    <audio id="bgMusic" loop>
+        <source src="Background.mp3" type="audio/mp3">
+    </audio>
+  <script>
+    // Hide loader after 3s
+    window.onload = () => {
+      setTimeout(() => {
+        document.getElementById("loader").style.display = "none";
+        document.getElementById("bgMusic").play();
+        document.getElementById("engineSound").play();
+      }, 3000);
+    };
+
+    // Particle Effect
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    let particlesArray = [];
+    const colors = ['#ff0000', '#ff7300', '#ffffff'];
+
+    function Particle() {
+      this.x = Math.random() * canvas.width;
+      this.y = Math.random() * canvas.height;
+      this.size = Math.random() * 3 + 1;
+      this.speedX = (Math.random() - 0.5) * 2;
+      this.speedY = (Math.random() - 0.5) * 2;
+      this.color = colors[Math.floor(Math.random() * colors.length)];
+    }
+
+    Particle.prototype.update = function() {
+      this.x += this.speedX;
+      this.y += this.speedY;
+      if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+      if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+    };
+
+    Particle.prototype.draw = function() {
+      ctx.fillStyle = this.color;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+      ctx.fill();
+    };
+
+    function initParticles() {
+      for (let i = 0; i < 100; i++) {
+        particlesArray.push(new Particle());
+      }
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particlesArray.forEach(p => { p.update(); p.draw(); });
+      requestAnimationFrame(animate);
+    }
+
+    initParticles();
+    animate();
+  </script>
+  
+
+
+</body>
+</html>
+

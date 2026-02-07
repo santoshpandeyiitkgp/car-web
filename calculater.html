@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      background: url('https://images.unsplash.com/photo-1503376780353-7e6692767b70') no-repeat center center/cover;
+      font-family: 'Poppins', sans-serif;
+      color: #fff;
+      overflow: hidden;
+    }
+
+    /* Glass + Glow animation background */
+    body::before {
+      content: "";
+      position: absolute;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 25% 25%, #00fff2, transparent 60%),
+                  radial-gradient(circle at 75% 75%, #ff00ff, transparent 60%);
+      filter: blur(150px);
+      animation: moveBg 8s linear infinite alternate;
+      z-index: 0;
+    }
+
+    @keyframes moveBg {
+      0% { transform: translate(0, 0); }
+      100% { transform: translate(-20%, -20%); }
+    }
+
+    h1 {
+      font-size: 3em;
+      color: cyan;
+      text-shadow: 0 0 20px cyan, 0 0 40px #0ff;
+      z-index: 2;
+      margin-bottom: 20px;
+      animation: pulseText 2s infinite alternate;
+    }
+
+    @keyframes pulseText {
+      0% { text-shadow: 0 0 10px cyan, 0 0 20px #0ff; }
+      100% { text-shadow: 0 0 30px cyan, 0 0 60px #0ff; }
+    }
+
+    .calculator {
+      position: relative;
+      width: 360px;
+      padding: 25px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: 0 0 25px rgba(0, 255, 255, 0.3);
+      backdrop-filter: blur(15px);
+      z-index: 2;
+      animation: glassFloat 6s ease-in-out infinite alternate;
+    }
+
+    @keyframes glassFloat {
+      0% { transform: translateY(0px); }
+      100% { transform: translateY(-10px); }
+    }
+
+    .box {
+      margin-bottom: 15px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      font-weight: bold;
+      color: #00eaff;
+      margin-bottom: 5px;
+      text-shadow: 0 0 10px cyan;
+    }
+
+    input {
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      outline: none;
+      font-size: 1em;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      box-shadow: inset 0 0 10px rgba(0, 255, 255, 0.3);
+      transition: 0.3s;
+    }
+
+    input:focus {
+      box-shadow: 0 0 20px cyan, inset 0 0 10px cyan;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #00ffff, #00ccff, #0099ff);
+      color: #000;
+      font-weight: bold;
+      font-size: 1.1em;
+      cursor: pointer;
+      box-shadow: 0 0 20px cyan;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 40px cyan;
+    }
+
+    #result {
+      margin-top: 20px;
+      font-size: 1.3em;
+      text-align: center;
+      color: #00ffff;
+      text-shadow: 0 0 10px cyan;
+    }
+
+    a {
+      display: block;
+      margin-top: 10px;
+      text-align: center;
+      color: #00ffff;
+      text-decoration: none;
+      text-shadow: 0 0 8px cyan;
+    }
+
+    a:hover {
+      text-shadow: 0 0 20px cyan, 0 0 30px #0ff;
+    }
+
+    /* Floating Neon Orbs */
+    .orb {
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0,255,255,0.6), transparent);
+      filter: blur(30px);
+      animation: floatOrb 8s infinite alternate ease-in-out;
+      z-index: 0;
+    }
+
+    .orb:nth-child(1) { top: 10%; left: 15%; animation-delay: 0s; }
+    .orb:nth-child(2) { bottom: 15%; right: 20%; animation-delay: 3s; }
+
+    @keyframes floatOrb {
+      0% { transform: translateY(0); opacity: 0.8; }
+      100% { transform: translateY(-30px); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="orb"></div>
+  <div class="orb"></div>
+
+  <h1>🚀 Speed Calculator</h1>
+
+  <div class="calculator">
+    <div class="box">
+      <label for="distance">Distance (km):</label>
+      <input type="number" id="distance" placeholder="Enter distance" />
+    </div>
+
+    <div class="box">
+      <label for="time">Time (hours):</label>
+      <input type="number" id="time" placeholder="Enter time" />
+    </div>
+
+    <button onclick="calculateSpeedAndPlay()">Calculate Speed</button>
+    <h2 id="result"></h2>
+    <a href="Dashboard.html">⬅ Back to Dashboard</a>
+  </div>
+
+  <!-- Auto-playing engine sound -->
+  <audio id="music" src="car sound.mp3" autoplay loop></audio>
+
+  <script>
+    function calculateSpeedAndPlay() {
+      const distance = parseFloat(document.getElementById('distance').value);
+      const time = parseFloat(document.getElementById('time').value);
+      const result = document.getElementById('result');
+      const music = document.getElementById('music');
+
+      if (isNaN(distance) || isNaN(time) || time <= 0) {
+        result.innerText = '⚠️ Please enter valid distance and time.';
+        return;
+      }
+
+      const speed = distance / time;
+      result.innerText = `🏎️ Speed: ${speed.toFixed(2)} km/h`;
+
+      music.currentTime = 0;
+      music.play();
+    }
+  </script>
+</body>
+</html>
+

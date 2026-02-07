@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #111, #000);
+      font-family: Arial, sans-serif;
+      color: white;
+    }
+
+    .container {
+      text-align: center;
+    }
+
+    h1 {
+      letter-spacing: 2px;
+      margin-bottom: 10px;
+    }
+
+    .viewer {
+      width: 600px;
+      height: 350px;
+      overflow: hidden;
+      border-radius: 16px;
+      border: 2px solid #0ff;
+      cursor: grab;
+      box-shadow: 0 0 25px #0ff;
+    }
+
+    .viewer img {
+      height: 100%;
+      user-select: none;
+      pointer-events: none;
+      transform: translateX(0);
+      transition: transform 0.05s linear;
+    }
+
+    p {
+      margin-top: 10px;
+      opacity: 0.7;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>BREZZA 360° VIEW</h1>
+
+    <div class="viewer" id="viewer">
+      <!-- 360 panoramic image -->
+      <img
+        id="car"
+        src="https://i.ibb.co/D4nV4X4/brezza-360.jpg"
+        alt="Brezza 360 View"
+      />
+    </div>
+
+    <p>Drag left or right 👆</p>
+  </div>
+
+  <script>
+    const viewer = document.getElementById("viewer");
+    const car = document.getElementById("car");
+
+    let isDown = false;
+    let startX = 0;
+    let currentX = 0;
+
+    viewer.addEventListener("mousedown", e => {
+      isDown = true;
+      startX = e.clientX;
+      viewer.style.cursor = "grabbing";
+    });
+
+    window.addEventListener("mouseup", () => {
+      isDown = false;
+      viewer.style.cursor = "grab";
+    });
+
+    window.addEventListener("mousemove", e => {
+      if (!isDown) return;
+      const walk = e.clientX - startX;
+      currentX += walk * 0.5;
+      car.style.transform = `translateX(${currentX}px)`;
+      startX = e.clientX;
+    });
+  </script>
+</body>
+</html>
+

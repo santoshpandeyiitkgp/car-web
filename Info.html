@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #000;
+      color: #fff;
+      text-align: center;
+      padding: 40px;
+    }
+
+    .audio-box {
+      margin: 20px;
+      padding: 20px;
+      border: 2px solid #ff7300;
+      border-radius: 10px;
+      background: rgba(255, 0, 0, 0.1);
+      box-shadow: 0 0 20px #ff0000, 0 0 40px #ff7300;
+    }
+
+    .btn {
+      margin-top: 15px;
+      padding: 10px 20px;
+      background: linear-gradient(45deg, #ff0000, #ff7300);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1em;
+    }
+
+    .btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 25px #ff7300, 0 0 50px #ff0000;
+    }
+  </style>
+</head>
+<body>
+  <h1>🚘 Car Information Hub</h1>
+
+  <!-- Audio File Explorer -->
+  <div class="audio-box">
+    <h2>🎵 Add Your Own Car Sound</h2>
+    <input type="file" id="audioFile" accept="audio/*">
+    <br>
+    <audio id="player" controls></audio>
+    <br>
+    <button class="btn" onclick="playAudio()">▶ Play</button>
+    <button class="btn" onclick="pauseAudio()">⏸ Pause</button>
+  </div>
+
+  <script>
+    const fileInput = document.getElementById("audioFile");
+    const player = document.getElementById("player");
+
+    fileInput.addEventListener("change", function () {
+      const file = this.files[0];
+      if (file) {
+        player.src = URL.createObjectURL(file);
+        player.play();
+      }
+    });
+
+    function playAudio() {
+      player.play();
+    }
+
+    function pauseAudio() {
+      player.pause();
+    }
+  </script>
+</body>
+</html>
+

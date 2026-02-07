@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Car infoHub</title>
+     <link rel="icon" href="icon.png" type="image/png">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&family=Rajdhani:wght@700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --neon-cyan: #00f2ff;
+            --neon-mag: #ff00ff;
+            --neon-yellow: #f4ff00;
+            --bg-dark: #010206;
+            --glitch-speed: 0.2s;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; cursor: none; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: white;
+            font-family: 'Rajdhani', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            perspective: 1000px;
+        }
+
+        /* ========== BACKGROUND LAYERS ========== */
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            z-index: -3;
+        }
+
+        .noise {
+            position: fixed;
+            inset: 0;
+            background: url('https://grainy-gradients.vercel.app/noise.svg');
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: 10;
+            filter: contrast(150%) brightness(100%);
+        }
+
+        .world-grid {
+            position: fixed;
+            width: 400%; height: 400%;
+            background-image: 
+                linear-gradient(rgba(0, 242, 255, 0.2) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 242, 255, 0.2) 1px, transparent 1px);
+            background-size: 80px 80px;
+            transform: rotateX(60deg) translateZ(-300px);
+            bottom: -20%;
+            z-index: -2;
+            mask-image: linear-gradient(to top, rgba(0,0,0,1), transparent);
+        }
+
+        /* ========== SCANLINE EFFECT ========== */
+        body::before {
+            content: " ";
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 4px, 3px 100%;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        /* ========== UI ELEMENTS ========== */
+        #cursor {
+            position: fixed;
+            width: 40px; height: 40px;
+            border: 1px solid var(--neon-cyan);
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.08s ease-out;
+            display: flex; align-items: center; justify-content: center;
+        }
+        #cursor::after { content: ''; width: 4px; height: 4px; background: var(--neon-mag); }
+
+        .container {
+            transform-style: preserve-3d;
+            text-align: center;
+            z-index: 5;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 10vw;
+            font-weight: 900;
+            text-transform: uppercase;
+            position: relative;
+            color: #fff;
+            letter-spacing: -2px;
+            filter: drop-shadow(0 0 15px var(--neon-cyan));
+            animation: main-glitch 3s infinite;
+        }
+
+        h1::before, h1::after {
+            content: "TERMINAL";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg-dark);
+        }
+        h1::before { left: 2px; text-shadow: -2px 0 red; clip: rect(44px, 900px, 56px, 0); animation: glitch-anim 5s infinite linear alternate-reverse; }
+        h1::after { left: -2px; text-shadow: -2px 0 blue; clip: rect(10px, 900px, 30px, 0); animation: glitch-anim 2s infinite linear alternate-reverse; }
+
+        .btn-ignite {
+            margin-top: 50px;
+            padding: 25px 80px;
+            background: transparent;
+            border: 2px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            font-family: 'Orbitron';
+            font-weight: 900;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+            position: relative;
+            transition: 0.3s;
+            clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+            cursor: pointer;
+        }
+
+        .btn-ignite:hover {
+            background: var(--neon-cyan);
+            color: #000;
+            box-shadow: 0 0 80px var(--neon-cyan);
+            transform: scale(1.1) rotateX(10deg);
+        }
+
+        /* ========== HUD SPEEDOMETER ========== */
+        .hud {
+            position: absolute;
+            bottom: 40px; right: 40px;
+            font-family: 'Orbitron';
+            text-align: right;
+            border-right: 5px solid var(--neon-cyan);
+            padding-right: 20px;
+        }
+        .speed-val { font-size: 5rem; color: var(--neon-yellow); display: block; line-height: 1; }
+        .unit { letter-spacing: 10px; color: var(--neon-cyan); }
+
+        /* ========== ANIMATIONS ========== */
+        @keyframes glitch-anim {
+            0% { clip: rect(31px, 9999px, 94px, 0); }
+            20% { clip: rect(62px, 9999px, 42px, 0); }
+            /* ... abbreviated for space ... */
+            100% { clip: rect(10px, 9999px, 65px, 0); }
+        }
+
+        @keyframes main-glitch {
+            0% { transform: skew(0deg); }
+            2% { transform: skew(10deg); }
+            4% { transform: skew(-10deg); }
+            5% { transform: skew(0deg); }
+        }
+
+        .warp-speed { animation: flash 0.1s infinite; }
+        @keyframes flash { 0% { opacity: 1; } 50% { opacity: 0.7; } 100% { opacity: 1; } }
+
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+    <div id="cursor"></div>
+    <div class="noise"></div>
+    <div class="world-grid" id="grid"></div>
+
+    <div class="container" id="parallax">
+        <div style="color: var(--neon-mag); letter-spacing: 10px; margin-bottom: 20px;">
+            [ SYSTEM STATUS: CRITICAL ]
+        </div>
+
+        <h1>Car Info Hub</h1>
+
+        <button class="btn-ignite" onclick="launch()" src="Main.html">
+            INITIATE HYPERDRIVE
+        </button>
+    </div>
+
+    <div class="hud">
+        <span class="speed-val" id="speedVal">000</span>
+        <span class="unit">VELOCITY_KMH</span>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <script>
+        const speedText = document.getElementById('speedVal');
+        const container = document.getElementById('parallax');
+        const cursor = document.getElementById('cursor');
+        let isWarping = false;
+        let starVelocity = 0.5;
+
+        // 1. THREE.JS STARFIELD ENGINE
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+        const starGeometry = new THREE.BufferGeometry();
+        const starCount = 3000;
+        const posArray = new Float32Array(starCount * 3);
+
+        for(let i=0; i < starCount * 3; i++) {
+            posArray[i] = (Math.random() - 0.5) * 1000;
+        }
+        starGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+        const starMaterial = new THREE.PointsMaterial({ size: 0.7, color: 0x00f2ff });
+        const stars = new THREE.Points(starGeometry, starMaterial);
+        scene.add(stars);
+        camera.position.z = 1;
+
+        function animateStars() {
+            requestAnimationFrame(animateStars);
+            stars.rotation.z += 0.001;
+            const positions = starGeometry.attributes.position.array;
+            for(let i=2; i<positions.length; i+=3) {
+                positions[i] += starVelocity;
+                if(positions[i] > 500) positions[i] = -500;
+            }
+            starGeometry.attributes.position.needsUpdate = true;
+            renderer.render(scene, camera);
+        }
+        animateStars();
+
+        // 2. MOUSE INTERACTION
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX - 20 + 'px';
+            cursor.style.top = e.clientY - 20 + 'px';
+            
+            if(!isWarping) {
+                const x = (window.innerWidth / 2 - e.clientX) / 30;
+                const y = (window.innerHeight / 2 - e.clientY) / 30;
+                container.style.transform = `rotateY(${x}deg) rotateX(${-y}deg)`;
+                
+                let speed = Math.floor(Math.abs(x) + Math.abs(y)) * 12;
+                speedText.innerText = speed.toString().padStart(3, '0');
+                starVelocity = 0.5 + (speed / 100);
+            }
+        });
+
+        // 3. LAUNCH SEQUENCE
+        // 3. LAUNCH SEQUENCE
+function launch() {
+    if (isWarping) return; // Prevent double clicks
+    
+    isWarping = true;
+    document.body.classList.add('warp-speed');
+    
+    let velocityBoost = 0;
+    let speedDisplay = 0;
+
+    const timer = setInterval(() => {
+        velocityBoost += 2; // Accelerate stars
+        speedDisplay += 15; // Increase HUD numbers
+        
+        starVelocity = 0.5 + velocityBoost;
+        speedText.innerText = (speedDisplay).toString().padStart(3, '0');
+
+        // Visual "Shake" intensity increase
+        container.style.filter = `blur(${velocityBoost / 10}px) brightness(${1 + velocityBoost / 20})`;
+
+        if (speedDisplay >= 1200) {
+            clearInterval(timer);
+            
+            // Final Flash Effect
+            document.body.style.transition = "background 0.2s ease-in";
+            document.body.style.background = "#ffffff";
+            
+            // Redirect to Main.html
+            setTimeout(() => {
+                window.location.href = "Main.html";
+            }, 300);
+        }
+    }, 30);
+}
+
+
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+    body {
+        margin: 0;
+        background: radial-gradient(circle at center, #000011, #000000 70%);
+        font-family: 'Poppins', sans-serif;
+        overflow: hidden;
+        color: white;
+    }
+
+    /* Neon glow lines */
+    .scanlines {
+        position: fixed;
+        inset: 0;
+        background: repeating-linear-gradient(
+            to bottom,
+            rgba(255, 255, 255, 0.02) 0,
+            rgba(255, 255, 255, 0.02) 1px,
+            transparent 2px
+        );
+        pointer-events: none;
+    }
+
+    /* Center Dashboard Box */
+    .cluster {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 90vw;
+        height: 80vh;
+        border-radius: 25px;
+        backdrop-filter: blur(12px);
+        background: rgba(20, 20, 40, 0.35);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 0 30px rgba(0, 140, 255, 0.5);
+        padding: 20px;
+    }
+
+    /* Speed number */
+    .speed {
+        font-size: 90px;
+        font-weight: 800;
+        text-align: center;
+        text-shadow: 0 0 20px #00aaff;
+        margin-top: 20px;
+    }
+
+    /* KM/H text */
+    .unit {
+        text-align: center;
+        margin-top: -20px;
+        font-size: 22px;
+        opacity: 0.8;
+        letter-spacing: 6px;
+    }
+
+    /* RPM Ring */
+    .rpm-ring {
+        width: 230px;
+        height: 230px;
+        border-radius: 50%;
+        border: 6px solid rgba(0, 150, 255, 0.3);
+        margin: 20px auto;
+        position: relative;
+        box-shadow: 0 0 30px rgba(0, 150, 255, 0.5);
+    }
+
+    .rpm-progress {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        border: 6px solid #00ccff;
+        clip-path: polygon(50% 50%, 0 0, 100% 0);
+        transform-origin: center;
+        transform: rotate(0deg);
+        transition: 0.1s linear;
+    }
+
+    /* Bottom Buttons */
+    .controls {
+        display: flex;
+        justify-content: space-around;
+        margin-top: 20px;
+    }
+
+    .btn {
+        width: 90px;
+        height: 90px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(8px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        box-shadow: 0 0 20px rgba(0, 140, 255, 0.4);
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .btn:active {
+        transform: scale(0.92);
+        box-shadow: 0 0 40px rgba(0, 200, 255, 0.8);
+    }
+</style>
+</head>
+
+<body>
+<div class="scanlines"></div>
+
+<div class="cluster">
+    <div class="speed" id="speedVal">0</div>
+    <div class="unit">KM/H</div>
+
+    <div class="rpm-ring">
+        <div class="rpm-progress" id="rpmVal"></div>
+    </div>
+
+    <div class="controls">
+        <div class="btn">Music</div>
+        <div class="btn">Car Info</div>
+        <div class="btn">Maps</div>
+        <div class="btn">Settings</div>
+    </div>
+</div>
+
+<script>
+    let speed = 0;
+    let rpm = 0;
+
+    // Fake animation loop (looks real)
+    setInterval(() => {
+        speed = (speed + Math.random() * 3) % 160;
+        rpm = speed * 4;
+
+        document.getElementById("speedVal").textContent = Math.floor(speed);
+        document.getElementById("rpmVal").style.transform = `rotate(${rpm}deg)`;
+    }, 100);
+</script>
+
+</body>
+</html>
+

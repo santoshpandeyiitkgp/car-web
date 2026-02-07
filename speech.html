@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  background:#020617;
+  color:#e5e7eb;
+  font-family:Arial, sans-serif;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+
+.card{
+  width:380px;
+  padding:20px;
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(14px);
+  border-radius:18px;
+  box-shadow:0 0 35px rgba(0,0,0,0.6);
+}
+
+h2{text-align:center;}
+
+textarea, select, button, input{
+  width:100%;
+  margin-top:10px;
+  padding:10px;
+  border-radius:10px;
+  border:none;
+}
+
+textarea{height:100px;resize:none;}
+
+label{font-size:14px;margin-top:10px;display:block;}
+
+button{
+  background:#38bdf8;
+  color:#020617;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:hover{background:#0ea5e9;}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h2>TTS Pro 🔊</h2>
+
+  <textarea id="text" placeholder="Type something fire..."></textarea>
+
+  <select id="voiceSelect"></select>
+
+  <label>Speed</label>
+  <input type="range" id="rate" min="0.5" max="2" value="1" step="0.1">
+
+  <label>Pitch</label>
+  <input type="range" id="pitch" min="0" max="2" value="1" step="0.1">
+
+  <button onclick="speak()">Speak</button>
+  <button onclick="download()">Download Audio</button>
+</div>
+
+<script>
+let voices=[];
+const voiceSelect=document.getElementById("voiceSelect");
+
+function loadVoices(){
+  voices=speechSynthesis.getVoices();
+  voiceSelect.innerHTML="";
+  voices.forEach((v,i)=>{
+    let opt=document.createElement("option");
+    opt.value=i;
+    opt.text=`${v.name} (${v.lang})`;
+    voiceSelect.appendChild(opt);
+  });
+}
+speechSynthesis.onvoiceschanged=loadVoices;
+
+function getUtterance(){
+  const u=new SpeechSynthesisUtterance(
+    document.getElementById("text").value
+  );
+  u.voice=voices[voiceSelect.value];
+  u.rate=document.getElementById("rate").value;
+  u.pitch=document.getElementById("pitch").value;
+  return u;
+}
+
+function speak(){
+  if(!text.value) return;
+  speechSynthesis.speak(getUtterance());
+}
+
+async function download(){
+  if(!text.value) return alert("Type something first 😐");
+
+  const ctx=new AudioContext();
+  const dest=ctx.createMediaStreamDestination();
+  const recorder=new MediaRecorder(dest.stream);
+  let chunks=[];
+
+  recorder.ondataavailable=e=>chunks.push(e.data);
+  recorder.onstop=()=>{
+    const blob=new Blob(chunks,{type:"audio/webm"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url;
+    a.download="speech.webm";
+    a.click();
+  };
+
+  recorder.start();
+  const u=getUtterance();
+  speechSynthesis.speak(u);
+
+  u.onend=()=>{
+    recorder.stop();
+    ctx.close();
+  };
+}
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car InfoHub</title>
+    <script src="/_sdk/element_sdk.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+        }
+
+        .main-wrapper {
+            font-family: 'Orbitron', sans-serif;
+            background: linear-gradient(135deg, #000010 0%, #001020 25%, #000033 50%, #001020 75%, #000010 100%);
+            background-size: 400% 400%;
+            animation: backgroundShift 15s ease infinite;
+            min-height: 100%;
+            width: 100%;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        #carCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Loading Screen */
+        .loader-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #000005 0%, #000820 50%, #000005 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        .loader-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        /* Car Loader Animation */
+        .car-loader {
+            position: relative;
+            width: 200px;
+            height: 100px;
+            margin-bottom: 40px;
+        }
+
+        .car-body {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 40px;
+            background: linear-gradient(180deg, #00ffff 0%, #0088aa 100%);
+            border-radius: 10px 10px 5px 5px;
+            box-shadow: 0 0 30px #00ffff, 0 0 60px #00aaaa, inset 0 -10px 20px rgba(0,0,0,0.3);
+            animation: carBounce 0.5s ease-in-out infinite;
+        }
+
+        .car-body::before {
+            content: '';
+            position: absolute;
+            top: -25px;
+            left: 20px;
+            width: 70px;
+            height: 30px;
+            background: linear-gradient(180deg, #00dddd 0%, #007799 100%);
+            border-radius: 15px 15px 0 0;
+            box-shadow: inset 0 5px 15px rgba(255,255,255,0.3);
+        }
+
+        .car-body::after {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: 25px;
+            width: 60px;
+            height: 20px;
+            background: linear-gradient(180deg, rgba(0,255,255,0.4) 0%, rgba(0,100,150,0.6) 100%);
+            border-radius: 10px 10px 0 0;
+        }
+
+        /* Headlights */
+        .headlight-left, .headlight-right {
+            position: absolute;
+            bottom: 30px;
+            width: 15px;
+            height: 8px;
+            background: #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 0 20px #ffffff, 0 0 40px #ffff00, 0 0 60px #ffaa00;
+            animation: headlightFlicker 0.1s ease-in-out infinite;
+        }
+
+        .headlight-left {
+            left: 25px;
+        }
+
+        .headlight-right {
+            right: 25px;
+        }
+
+        /* Wheels */
+        .wheel {
+            position: absolute;
+            bottom: 10px;
+            width: 25px;
+            height: 25px;
+            background: linear-gradient(45deg, #333 25%, #666 50%, #333 75%);
+            border-radius: 50%;
+            border: 3px solid #888;
+            box-shadow: 0 0 10px rgba(0,255,255,0.5);
+            animation: wheelSpin 0.3s linear infinite;
+        }
+
+        .wheel::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 10px;
+            height: 10px;
+            background: #aaa;
+            border-radius: 50%;
+        }
+
+        .wheel-left {
+            left: 35px;
+        }
+
+        .wheel-right {
+            right: 35px;
+        }
+
+        /* Exhaust Smoke */
+        .exhaust {
+            position: absolute;
+            bottom: 25px;
+            left: 15px;
+            width: 8px;
+            height: 8px;
+            background: rgba(150, 150, 150, 0.6);
+            border-radius: 50%;
+            animation: exhaustSmoke 0.5s ease-out infinite;
+        }
+
+        .exhaust:nth-child(2) {
+            animation-delay: 0.15s;
+        }
+
+        .exhaust:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        /* Speed Lines */
+        .speed-line {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00ffff, transparent);
+            animation: speedLines 0.3s linear infinite;
+        }
+
+        .speed-line:nth-child(1) {
+            top: 30px;
+            left: -50px;
+            width: 40px;
+            animation-delay: 0s;
+        }
+
+        .speed-line:nth-child(2) {
+            top: 45px;
+            left: -30px;
+            width: 30px;
+            animation-delay: 0.1s;
+        }
+
+        .speed-line:nth-child(3) {
+            top: 60px;
+            left: -60px;
+            width: 50px;
+            animation-delay: 0.2s;
+        }
+
+        /* Road */
+        .road {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 250px;
+            height: 15px;
+            background: #222;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .road::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translateY(-50%);
+            width: 300%;
+            height: 3px;
+            background: repeating-linear-gradient(90deg, #ffff00 0px, #ffff00 20px, transparent 20px, transparent 40px);
+            animation: roadMove 0.5s linear infinite;
+        }
+
+        @keyframes carBounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(-3px); }
+        }
+
+        @keyframes wheelSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes headlightFlicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        @keyframes exhaustSmoke {
+            0% {
+                opacity: 0.8;
+                transform: translateX(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(-30px) scale(2);
+            }
+        }
+
+        @keyframes speedLines {
+            0% {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+        }
+
+        @keyframes roadMove {
+            from { transform: translateY(-50%) translateX(0); }
+            to { transform: translateY(-50%) translateX(-40px); }
+        }
+
+        /* Loading Text */
+        .loading-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5em;
+            color: #00ffff;
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            animation: loadingPulse 1s ease-in-out infinite;
+        }
+
+        .loading-text span {
+            display: inline-block;
+            animation: letterBounce 0.6s ease-in-out infinite;
+        }
+
+        .loading-text span:nth-child(1) { animation-delay: 0s; }
+        .loading-text span:nth-child(2) { animation-delay: 0.1s; }
+        .loading-text span:nth-child(3) { animation-delay: 0.2s; }
+        .loading-text span:nth-child(4) { animation-delay: 0.3s; }
+        .loading-text span:nth-child(5) { animation-delay: 0.4s; }
+        .loading-text span:nth-child(6) { animation-delay: 0.5s; }
+        .loading-text span:nth-child(7) { animation-delay: 0.6s; }
+
+        @keyframes loadingPulse {
+            0%, 100% { text-shadow: 0 0 10px #00ffff, 0 0 20px #00aaaa; }
+            50% { text-shadow: 0 0 20px #00ffff, 0 0 40px #00aaaa, 0 0 60px #008888; }
+        }
+
+        @keyframes letterBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 200px;
+            height: 4px;
+            background: rgba(0, 255, 255, 0.2);
+            border-radius: 2px;
+            margin-top: 30px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #00ffff, #00ff88, #00ffff);
+            border-radius: 2px;
+            animation: progressFill 3s ease-in-out forwards;
+            box-shadow: 0 0 10px #00ffff;
+        }
+
+        @keyframes progressFill {
+            0% { width: 0%; }
+            30% { width: 30%; }
+            60% { width: 60%; }
+            80% { width: 85%; }
+            100% { width: 100%; }
+        }
+
+        /* Main Content */
+        .content-wrapper {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100%;
+            padding: 40px 20px;
+        }
+
+        @keyframes backgroundShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Particle Canvas */
+        #particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* Glitch Title */
+        .glitch-title {
+            position: relative;
+            font-size: clamp(2rem, 8vw, 5rem);
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 8px;
+            color: #00ffff;
+            text-shadow: 0 0 10px #00ffff, 0 0 20px #00aaaa, 0 0 40px #008888;
+            animation: glitch 4s infinite linear alternate-reverse;
+            margin-bottom: 10px;
+        }
+
+        .glitch-title::before,
+        .glitch-title::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.8;
+        }
+
+        .glitch-title::before {
+            color: #ff0040;
+            animation: glitchLeft 3s infinite linear alternate-reverse;
+            clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%);
+            transform: translateX(-3px);
+        }
+
+        .glitch-title::after {
+            color: #00ff88;
+            animation: glitchRight 2s infinite linear alternate-reverse;
+            clip-path: polygon(0 55%, 100% 55%, 100% 100%, 0 100%);
+            transform: translateX(3px);
+        }
+
+        @keyframes glitch {
+            0%, 90%, 100% { transform: translate(0); }
+            91% { transform: translate(-2px, 1px); }
+            92% { transform: translate(2px, -1px); }
+            93% { transform: translate(-1px, 2px); }
+            94% { transform: translate(1px, -2px); }
+        }
+
+        @keyframes glitchLeft {
+            0%, 80%, 100% { clip-path: polygon(0 0, 100% 0, 100% 45%, 0 45%); transform: translateX(-3px); }
+            85% { clip-path: polygon(0 15%, 100% 15%, 100% 30%, 0 30%); transform: translateX(-5px); }
+            90% { clip-path: polygon(0 40%, 100% 40%, 100% 55%, 0 55%); transform: translateX(-2px); }
+        }
+
+        @keyframes glitchRight {
+            0%, 75%, 100% { clip-path: polygon(0 55%, 100% 55%, 100% 100%, 0 100%); transform: translateX(3px); }
+            80% { clip-path: polygon(0 60%, 100% 60%, 100% 80%, 0 80%); transform: translateX(5px); }
+            85% { clip-path: polygon(0 75%, 100% 75%, 100% 90%, 0 90%); transform: translateX(2px); }
+        }
+
+        /* Subtitle with Scanline Effect */
+        .subtitle {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            font-weight: 500;
+            color: #ffd700;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            animation: scanlineFade 5s ease-in-out infinite alternate;
+            margin-bottom: 40px;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        @keyframes scanlineFade {
+            0% { opacity: 0.7; transform: skewY(0.5deg); filter: brightness(0.9); }
+            50% { opacity: 1; transform: skewY(0deg); filter: brightness(1.2); }
+            100% { opacity: 0.7; transform: skewY(-0.5deg); filter: brightness(0.9); }
+        }
+
+        /* Neon Button */
+        .neon-button {
+            position: relative;
+            display: inline-block;
+            padding: 18px 50px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1rem, 2.5vw, 1.4rem);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #00ffff;
+            background: transparent;
+            border: 2px solid #00ffff;
+            border-radius: 5px;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.3), inset 0 0 15px rgba(0, 255, 255, 0.1);
+            z-index: 11;
+            position: relative;
+        }
+
+        .neon-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.4), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .neon-button:hover::before {
+            left: 100%;
+        }
+
+        .neon-button:hover {
+            background: rgba(0, 255, 255, 0.15);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.6), 0 0 60px rgba(0, 255, 255, 0.4), inset 0 0 30px rgba(0, 255, 255, 0.2);
+            transform: translateY(-3px);
+            text-shadow: 0 0 10px #00ffff;
+        }
+
+        .neon-button:active {
+            transform: translateY(0);
+        }
+
+        /* Ripple Effect */
+        .ripple {
+            position: fixed;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(0, 255, 255, 0.6) 0%, rgba(0, 255, 255, 0) 70%);
+            pointer-events: none;
+            z-index: 9999;
+            animation: rippleExpand 0.8s ease-out;
+        }
+
+        @keyframes rippleExpand {
+            from {
+                width: 0;
+                height: 0;
+                opacity: 1;
+            }
+            to {
+                width: 400px;
+                height: 400px;
+                opacity: 0;
+            }
+        }
+
+        /* Glitch Transition */
+        .glitch-transition {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent 0%, rgba(0, 255, 255, 0.3) 50%, transparent 100%);
+            z-index: 9998;
+            pointer-events: none;
+            opacity: 0;
+            animation: glitchScan 0.6s ease-in-out;
+        }
+
+        @keyframes glitchScan {
+            0% { opacity: 0; transform: translateY(-100%); }
+            50% { opacity: 1; }
+            100% { opacity: 0; transform: translateY(100%); }
+        }
+
+        /* Screen Shatter Effect */
+        .shatter-piece {
+            position: fixed;
+            background: linear-gradient(135deg, #00ffff, #00aaaa);
+            pointer-events: none;
+            z-index: 9997;
+            border: 1px solid rgba(0, 255, 255, 0.5);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        /* Particles Explosion */
+        .explosion-particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9996;
+            border-radius: 50%;
+            animation: particleExplode 1s ease-out forwards;
+        }
+
+        @keyframes particleExplode {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(var(--tx), var(--ty)) scale(0);
+            }
+        }
+
+        /* Energy Wave */
+        .energy-wave {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9995;
+        }
+
+        .wave-line {
+            position: absolute;
+            background: linear-gradient(90deg, transparent, #00ffff, transparent);
+            height: 2px;
+            width: 100%;
+            opacity: 0;
+            animation: waveFlow 0.8s ease-in-out;
+        }
+
+        @keyframes waveFlow {
+            0% {
+                opacity: 0;
+                transform: translateY(-50vh) skewY(2deg);
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(50vh) skewY(2deg);
+            }
+        }
+
+        /* Laser Beam */
+        .laser-beam {
+            position: fixed;
+            background: linear-gradient(90deg, transparent, #ff00ff, #00ffff, transparent);
+            height: 3px;
+            opacity: 0;
+            z-index: 9994;
+            animation: laserShoot 0.6s ease-out forwards;
+            box-shadow: 0 0 20px #00ffff, 0 0 40px #ff00ff;
+        }
+
+        @keyframes laserShoot {
+            0% {
+                opacity: 1;
+                width: 0;
+                filter: brightness(2);
+            }
+            50% {
+                opacity: 1;
+                filter: brightness(1.5);
+            }
+            100% {
+                opacity: 0;
+                width: 100%;
+                filter: brightness(0.5);
+            }
+        }
+
+        /* Vortex Effect */
+        .vortex-ring {
+            position: fixed;
+            border: 2px solid #00ffff;
+            border-radius: 50%;
+            opacity: 0;
+            z-index: 9993;
+            animation: vortexSpin 0.8s ease-out forwards;
+            box-shadow: 0 0 20px #00ffff, inset 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        @keyframes vortexSpin {
+            0% {
+                width: 20px;
+                height: 20px;
+                opacity: 1;
+                transform: translate(-50%, -50%) rotate(0deg) scale(1);
+            }
+            100% {
+                width: 400px;
+                height: 400px;
+                opacity: 0;
+                transform: translate(-50%, -50%) rotate(360deg) scale(1);
+            }
+        }
+
+        /* Chromatic Aberration */
+        .chromatic-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9992;
+            opacity: 0;
+            animation: chromaticFade 0.7s ease-out;
+        }
+
+        @keyframes chromaticFade {
+            0% {
+                opacity: 1;
+                filter: brightness(1.2);
+            }
+            100% {
+                opacity: 0;
+                filter: brightness(1);
+            }
+        }
+
+        /* Distortion Wave */
+        .distortion-wave {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9991;
+            opacity: 0;
+            animation: distortionFlow 0.8s ease-out;
+            background: radial-gradient(circle, rgba(0, 255, 255, 0.3) 0%, transparent 70%);
+            filter: blur(20px);
+        }
+
+        @keyframes distortionFlow {
+            0% {
+                opacity: 1;
+                transform: scale(0);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(2);
+            }
+        }
+
+        /* Flash Bang */
+        .flash-bang {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            pointer-events: none;
+            z-index: 9990;
+            opacity: 0;
+            animation: flashBangPulse 0.4s ease-out;
+        }
+
+        @keyframes flashBangPulse {
+            0% {
+                opacity: 0.8;
+                filter: brightness(2);
+            }
+            100% {
+                opacity: 0;
+                filter: brightness(1);
+            }
+        }
+
+        /* Spiral Vortex */
+        .spiral-line {
+            position: fixed;
+            background: linear-gradient(90deg, #ff00ff, #00ffff, #ff00ff);
+            opacity: 0;
+            z-index: 9989;
+            animation: spiralOut 0.9s ease-out forwards;
+        }
+
+        @keyframes spiralOut {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) rotate(0deg) translateX(10px);
+            }
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) rotate(720deg) translateX(200px);
+            }
+        }
+
+        /* Lightning */
+        .lightning {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9988;
+            opacity: 0;
+            animation: lightningStrike 0.3s ease-out;
+        }
+
+        @keyframes lightningStrike {
+            0%, 100% {
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+
+        /* Plasma Surge */
+        .plasma-surge {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9987;
+            background: radial-gradient(ellipse at center, rgba(255, 0, 255, 0.4), transparent);
+            opacity: 0;
+            animation: plasmaPulse 0.7s ease-out;
+            filter: blur(30px);
+        }
+
+        @keyframes plasmaPulse {
+            0% {
+                opacity: 1;
+                filter: blur(0px);
+            }
+            100% {
+                opacity: 0;
+                filter: blur(50px);
+            }
+        }
+
+        /* Matrix Rain */
+        .matrix-rain {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9986;
+            opacity: 0;
+            animation: matrixFall 0.8s ease-out;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 20px;
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+        }
+
+        @keyframes matrixFall {
+            0% {
+                opacity: 1;
+                transform: translateY(-100%) rotateX(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(100%) rotateX(90deg);
+            }
+        }
+
+        /* Ring Pulse */
+        .ring-pulse {
+            position: fixed;
+            pointer-events: none;
+            z-index: 9985;
+            border: 2px solid #ffd700;
+            border-radius: 50%;
+            opacity: 0;
+            animation: ringExpand 0.8s ease-out;
+        }
+
+        @keyframes ringExpand {
+            0% {
+                width: 0;
+                height: 0;
+                opacity: 1;
+                box-shadow: 0 0 20px #ffd700;
+            }
+            100% {
+                width: 600px;
+                height: 600px;
+                opacity: 0;
+                box-shadow: 0 0 80px rgba(255, 215, 0, 0.1);
+            }
+        }
+
+        /* Stats Container */
+        .stats-container {
+            display: flex;
+            gap: 30px;
+            margin-top: 50px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .stat-box {
+            background: rgba(0, 20, 40, 0.6);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 20px 30px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            animation: statFadeIn 0.8s ease forwards;
+            opacity: 0;
+            transform: translateY(20px);
+            z-index: 11;
+            position: relative;
+        }
+
+        .stat-box:nth-child(1) { animation-delay: 0.2s; }
+        .stat-box:nth-child(2) { animation-delay: 0.4s; }
+        .stat-box:nth-child(3) { animation-delay: 0.6s; }
+
+        @keyframes statFadeIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .stat-box:hover {
+            border-color: #00ffff;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+            transform: translateY(-5px);
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #00ffff;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        .stat-label {
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.9rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 5px;
+        }
+
+        /* Car Icon Container */
+        .car-icon-container {
+            margin: 30px 0;
+            position: relative;
+            z-index: 11;
+        }
+
+        .car-icon {
+            width: 150px;
+            height: auto;
+            filter: drop-shadow(0 0 20px rgba(0, 255, 255, 0.5));
+            animation: carFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes carFloat {
+            0%, 100% { transform: translateY(0) rotateY(0deg); }
+            25% { transform: translateY(-10px) rotateY(5deg); }
+            75% { transform: translateY(-10px) rotateY(-5deg); }
+        }
+
+        .car-glow {
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 20px;
+            background: radial-gradient(ellipse, rgba(0, 255, 255, 0.3), transparent);
+            animation: glowPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { opacity: 0.5; transform: translateX(-50%) scale(1); }
+            50% { opacity: 0.8; transform: translateX(-50%) scale(1.2); }
+        }
+
+        @media (max-width: 768px) {
+            .stats-container {
+                gap: 15px;
+            }
+            
+            .stat-box {
+                padding: 15px 20px;
+            }
+            
+            .stat-value {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body class="h-full w-full">
+    <!-- Loader Screen -->
+    <div class="loader-screen" id="loader">
+        <div class="car-loader">
+            <div class="speed-line"></div>
+            <div class="speed-line"></div>
+            <div class="speed-line"></div>
+            <div class="car-body">
+                <div class="headlight-left"></div>
+                <div class="headlight-right"></div>
+            </div>
+            <div class="wheel wheel-left"></div>
+            <div class="wheel wheel-right"></div>
+            <div class="exhaust"></div>
+            <div class="exhaust"></div>
+            <div class="exhaust"></div>
+            <div class="road"></div>
+        </div>
+        <div class="loading-text">
+            <span>L</span><span>O</span><span>A</span><span>D</span><span>I</span><span>N</span><span>G</span>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar"></div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-wrapper">
+        <canvas id="carCanvas"></canvas>
+        <canvas id="particles"></canvas>
+
+        <div class="content-wrapper">
+            <h1 class="glitch-title" id="mainTitle" data-text="CAR INFOHUB">CAR INFOHUB</h1>
+            
+            <p class="subtitle" id="subtitleText">Your Ultimate Automotive Intelligence Center</p>
+            
+            <div class="car-icon-container">
+                <svg class="car-icon" viewBox="0 0 100 50" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M15 35 L20 25 L35 20 L65 20 L80 25 L85 35 L85 40 L15 40 Z" fill="url(#carGrad)" stroke="#00ffff" stroke-width="1.5"/>
+                    <path d="M30 20 L35 12 L65 12 L70 20" fill="none" stroke="#00aaaa" stroke-width="1.5"/>
+                    <rect x="37" y="14" width="26" height="8" rx="2" fill="rgba(0,200,255,0.3)" stroke="#00ffff" stroke-width="0.5"/>
+                    <circle cx="28" cy="42" r="7" fill="#333" stroke="#666" stroke-width="2"/>
+                    <circle cx="28" cy="42" r="3" fill="#888"/>
+                    <circle cx="72" cy="42" r="7" fill="#333" stroke="#666" stroke-width="2"/>
+                    <circle cx="72" cy="42" r="3" fill="#888"/>
+                    <ellipse cx="18" cy="32" rx="4" ry="2" fill="#fff" opacity="0.9">
+                        <animate attributeName="opacity" values="0.9;0.5;0.9" dur="0.5s" repeatCount="indefinite"/>
+                    </ellipse>
+                    <ellipse cx="82" cy="32" rx="4" ry="2" fill="#ff4444" opacity="0.8">
+                        <animate attributeName="opacity" values="0.8;0.4;0.8" dur="0.8s" repeatCount="indefinite"/>
+                    </ellipse>
+                    <defs>
+                        <linearGradient id="carGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" style="stop-color:#00ffff;stop-opacity:1"/>
+                            <stop offset="100%" style="stop-color:#006688;stop-opacity:1"/>
+                        </linearGradient>
+                    </defs>
+                </svg>
+                <div class="car-glow"></div>
+            </div>
+            
+            <button class="neon-button" id="actionButton">
+                EXPLORE NOW
+            </button>
+            
+            <div class="stats-container">
+                <div class="stat-box">
+                    <div class="stat-value">500+</div>
+                    <div class="stat-label">Car Models</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value">24/7</div>
+                    <div class="stat-label">Data Access</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value">100%</div>
+                    <div class="stat-label">Accuracy</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const defaultConfig = {
+            main_title: 'CAR INFOHUB',
+            subtitle_text: 'Your Ultimate Automotive Intelligence Center',
+            button_text: 'EXPLORE NOW',
+            background_color: '#000020',
+            primary_color: '#00ffff',
+            accent_color: '#ffd700',
+            text_color: '#e0ffff',
+            button_color: '#00ffff'
+        };
+
+        let config = { ...defaultConfig };
+
+        // Car Silhouette Background Animation
+        const carCanvas = document.getElementById('carCanvas');
+        const carCtx = carCanvas.getContext('2d');
+        let carAnimationId;
+
+        function resizeCarCanvas() {
+            carCanvas.width = window.innerWidth;
+            carCanvas.height = window.innerHeight;
+        }
+
+        class CarSilhouette {
+            constructor() {
+                this.x = Math.random() * carCanvas.width;
+                this.y = Math.random() * (carCanvas.height * 0.6) + carCanvas.height * 0.2;
+                this.speed = Math.random() * 0.5 + 0.1;
+                this.size = Math.random() * 0.6 + 0.4;
+                this.opacity = Math.random() * 0.2 + 0.05;
+                this.layer = Math.floor(Math.random() * 3);
+            }
+
+            update() {
+                this.x += this.speed;
+                if (this.x > carCanvas.width + 100) {
+                    this.x = -100;
+                    this.y = Math.random() * (carCanvas.height * 0.6) + carCanvas.height * 0.2;
+                }
+            }
+
+            draw() {
+                carCtx.save();
+                carCtx.globalAlpha = this.opacity;
+                carCtx.translate(this.x, this.y);
+                carCtx.scale(this.size, this.size);
+
+                // Car body silhouette
+                carCtx.fillStyle = this.layer === 0 ? 'rgba(0, 255, 255, 0.8)' : 
+                                   this.layer === 1 ? 'rgba(0, 180, 200, 0.6)' : 'rgba(0, 100, 150, 0.4)';
+                
+                // Main body
+                carCtx.beginPath();
+                carCtx.moveTo(10, 30);
+                carCtx.lineTo(20, 15);
+                carCtx.lineTo(50, 10);
+                carCtx.lineTo(80, 15);
+                carCtx.lineTo(90, 30);
+                carCtx.lineTo(85, 40);
+                carCtx.lineTo(15, 40);
+                carCtx.closePath();
+                carCtx.fill();
+
+                // Windshield glow
+                carCtx.fillStyle = this.layer === 0 ? 'rgba(0, 255, 255, 0.6)' : 
+                                   this.layer === 1 ? 'rgba(0, 200, 255, 0.4)' : 'rgba(0, 150, 200, 0.2)';
+                carCtx.beginPath();
+                carCtx.ellipse(40, 18, 20, 8, 0, 0, Math.PI * 2);
+                carCtx.fill();
+
+                // Headlights
+                carCtx.fillStyle = this.layer === 0 ? 'rgba(255, 255, 100, 0.7)' : 'rgba(200, 200, 50, 0.5)';
+                carCtx.beginPath();
+                carCtx.arc(15, 32, 3, 0, Math.PI * 2);
+                carCtx.fill();
+
+                carCtx.beginPath();
+                carCtx.arc(85, 32, 3, 0, Math.PI * 2);
+                carCtx.fill();
+
+                // Taillights
+                carCtx.fillStyle = this.layer === 0 ? 'rgba(255, 50, 50, 0.7)' : 'rgba(200, 30, 30, 0.5)';
+                carCtx.beginPath();
+                carCtx.arc(15, 37, 2, 0, Math.PI * 2);
+                carCtx.fill();
+
+                carCtx.beginPath();
+                carCtx.arc(85, 37, 2, 0, Math.PI * 2);
+                carCtx.fill();
+
+                carCtx.restore();
+            }
+        }
+
+        let cars = [];
+
+        function initCars() {
+            cars = [];
+            for (let i = 0; i < 12; i++) {
+                cars.push(new CarSilhouette());
+            }
+        }
+
+        function animateCars() {
+            carCtx.clearRect(0, 0, carCanvas.width, carCanvas.height);
+            
+            // Sort by layer for proper depth
+            cars.sort((a, b) => a.layer - b.layer);
+            
+            cars.forEach(car => {
+                car.update();
+                car.draw();
+            });
+
+            carAnimationId = requestAnimationFrame(animateCars);
+        }
+
+        resizeCarCanvas();
+        initCars();
+        animateCars();
+
+        // Particle system
+        const canvas = document.getElementById('particles');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationId;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function createParticle() {
+            return {
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                size: Math.random() * 2 + 0.5,
+                speedX: (Math.random() - 0.5) * 0.5,
+                speedY: (Math.random() - 0.5) * 0.5,
+                opacity: Math.random() * 0.5 + 0.2,
+                color: Math.random() > 0.7 ? config.accent_color : config.primary_color
+            };
+        }
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < 80; i++) {
+                particles.push(createParticle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            particles.forEach((p, index) => {
+                p.x += p.speedX;
+                p.y += p.speedY;
+                
+                if (p.x < 0 || p.x > canvas.width) p.speedX *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.speedY *= -1;
+                
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.opacity;
+                ctx.fill();
+                
+                particles.forEach((p2, index2) => {
+                    if (index !== index2) {
+                        const dx = p.x - p2.x;
+                        const dy = p.y - p2.y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if (distance < 100) {
+                            ctx.beginPath();
+                            ctx.moveTo(p.x, p.y);
+                            ctx.lineTo(p2.x, p2.y);
+                            ctx.strokeStyle = config.primary_color;
+                            ctx.globalAlpha = 0.1 * (1 - distance / 100);
+                            ctx.stroke();
+                        }
+                    }
+                });
+            });
+            
+            ctx.globalAlpha = 1;
+            animationId = requestAnimationFrame(animateParticles);
+        }
+
+        resizeCanvas();
+        initParticles();
+        animateParticles();
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            resizeCarCanvas();
+            initParticles();
+            initCars();
+        });
+
+        setTimeout(() => {
+            const loader = document.getElementById('loader');
+            loader.classList.add('hidden');
+        }, 3500);
+
+        const button = document.getElementById('actionButton');
+        button.addEventListener('click', (e) => {
+            handlePageTransition(e);
+        });
+
+        function handlePageTransition(event) {
+            const btn = event.target;
+            const rect = btn.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+
+            createRipple(centerX, centerY);
+            createExplosion(centerX, centerY);
+            createGlitchTransition();
+            createEnergyWaves();
+            createShatterEffect();
+            createLaserBeams(centerX, centerY);
+            createVortex(centerX, centerY);
+            createChromaticAberration();
+            createDistortionWave(centerX, centerY);
+            createFlashBang();
+            createSpiralVortex(centerX, centerY);
+            createLightning(centerX, centerY);
+            createPlasmaSurge();
+            createMatrixRain();
+            createRingPulse(centerX, centerY);
+
+            btn.style.transform = 'scale(0.8)';
+            btn.style.opacity = '0';
+
+            setTimeout(() => {
+                window.open('in(2).html', '_self');
+            }, 1200);
+        }
+
+        function createRipple(x, y) {
+            const ripple = document.createElement('div');
+            ripple.className = 'ripple';
+            ripple.style.left = (x - 200) + 'px';
+            ripple.style.top = (y - 200) + 'px';
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 800);
+        }
+
+        function createExplosion(x, y) {
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'explosion-particle';
+                
+                const size = Math.random() * 8 + 3;
+                const angle = (Math.PI * 2 * i) / 30;
+                const velocity = Math.random() * 400 + 200;
+                const tx = Math.cos(angle) * velocity;
+                const ty = Math.sin(angle) * velocity;
+
+                particle.style.left = x + 'px';
+                particle.style.top = y + 'px';
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.background = Math.random() > 0.5 ? '#00ffff' : '#ffd700';
+                particle.style.setProperty('--tx', tx + 'px');
+                particle.style.setProperty('--ty', ty + 'px');
+                particle.style.boxShadow = `0 0 ${size * 2}px ${particle.style.background}`;
+
+                document.body.appendChild(particle);
+                setTimeout(() => particle.remove(), 1000);
+            }
+        }
+
+        function createGlitchTransition() {
+            const glitch = document.createElement('div');
+            glitch.className = 'glitch-transition';
+            document.body.appendChild(glitch);
+            setTimeout(() => glitch.remove(), 600);
+        }
+
+        function createEnergyWaves() {
+            const waveContainer = document.createElement('div');
+            waveContainer.className = 'energy-wave';
+
+            for (let i = 0; i < 5; i++) {
+                const wave = document.createElement('div');
+                wave.className = 'wave-line';
+                wave.style.top = (20 * i) + '%';
+                wave.style.animationDelay = (i * 0.12) + 's';
+                waveContainer.appendChild(wave);
+            }
+
+            document.body.appendChild(waveContainer);
+            setTimeout(() => waveContainer.remove(), 1000);
+        }
+
+        function createShatterEffect() {
+            const gridSize = 6;
+            const pieceWidth = window.innerWidth / gridSize;
+            const pieceHeight = window.innerHeight / gridSize;
+
+            for (let row = 0; row < gridSize; row++) {
+                for (let col = 0; col < gridSize; col++) {
+                    const piece = document.createElement('div');
+                    piece.className = 'shatter-piece';
+                    
+                    piece.style.left = (col * pieceWidth) + 'px';
+                    piece.style.top = (row * pieceHeight) + 'px';
+                    piece.style.width = pieceWidth + 'px';
+                    piece.style.height = pieceHeight + 'px';
+                    
+                    const delay = (row + col) * 0.03;
+                    const duration = 0.6 + Math.random() * 0.4;
+                    
+                    piece.style.animation = `shatterFly ${duration}s ease-out ${delay}s forwards`;
+                    document.body.appendChild(piece);
+
+                    setTimeout(() => piece.remove(), (delay + duration) * 1000);
+                }
+            }
+
+            if (!document.getElementById('shatter-styles')) {
+                const style = document.createElement('style');
+                style.id = 'shatter-styles';
+                style.textContent = `
+                    @keyframes shatterFly {
+                        0% {
+                            opacity: 1;
+                            transform: translate(0, 0) rotate(0deg) scale(1);
+                        }
+                        100% {
+                            opacity: 0;
+                            transform: translate(calc(var(--tx, 0) * 100px), calc(var(--ty, 0) * 100px)) rotate(720deg) scale(0);
+                        }
+                    }
+                `;
+                document.head.appendChild(style);
+
+                document.querySelectorAll('.shatter-piece').forEach(piece => {
+                    piece.style.setProperty('--tx', (Math.random() - 0.5) * 2);
+                    piece.style.setProperty('--ty', (Math.random() - 0.5) * 2);
+                });
+            }
+        }
+
+        function createLaserBeams(x, y) {
+            for (let i = 0; i < 8; i++) {
+                const laser = document.createElement('div');
+                laser.className = 'laser-beam';
+                
+                const angle = (Math.PI * 2 * i) / 8;
+                const length = 800;
+
+                laser.style.left = x + 'px';
+                laser.style.top = y + 'px';
+                laser.style.width = length + 'px';
+                laser.style.transform = `rotate(${angle}rad)`;
+                laser.style.transformOrigin = '0 0';
+                laser.style.animationDelay = (i * 0.05) + 's';
+
+                document.body.appendChild(laser);
+                setTimeout(() => laser.remove(), 600);
+            }
+        }
+
+        function createVortex(x, y) {
+            for (let i = 0; i < 3; i++) {
+                const ring = document.createElement('div');
+                ring.className = 'vortex-ring';
+                
+                ring.style.left = x + 'px';
+                ring.style.top = y + 'px';
+                ring.style.animationDelay = (i * 0.15) + 's';
+
+                document.body.appendChild(ring);
+                setTimeout(() => ring.remove(), 800 + i * 150);
+            }
+        }
+
+        function createChromaticAberration() {
+            const chromatic = document.createElement('div');
+            chromatic.className = 'chromatic-layer';
+            document.body.appendChild(chromatic);
+            setTimeout(() => chromatic.remove(), 700);
+        }
+
+        function createDistortionWave(x, y) {
+            const distortion = document.createElement('div');
+            distortion.className = 'distortion-wave';
+            distortion.style.left = x + 'px';
+            distortion.style.top = y + 'px';
+            document.body.appendChild(distortion);
+            setTimeout(() => distortion.remove(), 800);
+        }
+
+        function createFlashBang() {
+            const flash = document.createElement('div');
+            flash.className = 'flash-bang';
+            document.body.appendChild(flash);
+            setTimeout(() => flash.remove(), 400);
+        }
+
+        function createSpiralVortex(x, y) {
+            for (let i = 0; i < 12; i++) {
+                const line = document.createElement('div');
+                line.className = 'spiral-line';
+                
+                line.style.left = x + 'px';
+                line.style.top = y + 'px';
+                line.style.width = '2px';
+                line.style.height = '100px';
+                line.style.animationDelay = (i * 0.07) + 's';
+
+                document.body.appendChild(line);
+                setTimeout(() => line.remove(), 900);
+            }
+        }
+
+        function createLightning(x, y) {
+            for (let i = 0; i < 5; i++) {
+                const bolt = document.createElement('div');
+                bolt.className = 'lightning';
+                
+                const startX = Math.random() * window.innerWidth;
+                const startY = Math.random() * window.innerHeight;
+
+                bolt.style.left = startX + 'px';
+                bolt.style.top = startY + 'px';
+                bolt.style.width = '3px';
+                bolt.style.height = '200px';
+                bolt.style.background = 'linear-gradient(180deg, #ffffff, #00ffff)';
+                bolt.style.boxShadow = '0 0 20px #00ffff';
+                bolt.style.animationDelay = (i * 0.05) + 's';
+
+                document.body.appendChild(bolt);
+                setTimeout(() => bolt.remove(), 300);
+            }
+        }
+
+        function createPlasmaSurge() {
+            const plasma = document.createElement('div');
+            plasma.className = 'plasma-surge';
+            document.body.appendChild(plasma);
+            setTimeout(() => plasma.remove(), 700);
+        }
+
+        function createMatrixRain() {
+            for (let i = 0; i < 15; i++) {
+                const matrix = document.createElement('div');
+                matrix.className = 'matrix-rain';
+                
+                matrix.textContent = Math.random() > 0.5 ? '1' : '0';
+                matrix.style.left = (Math.random() * 100) + '%';
+                matrix.style.top = '-50px';
+                matrix.style.animationDelay = (i * 0.05) + 's';
+
+                document.body.appendChild(matrix);
+                setTimeout(() => matrix.remove(), 800);
+            }
+        }
+
+        function createRingPulse(x, y) {
+            for (let i = 0; i < 3; i++) {
+                const ring = document.createElement('div');
+                ring.className = 'ring-pulse';
+                
+                ring.style.left = (x - 300) + 'px';
+                ring.style.top = (y - 300) + 'px';
+                ring.style.animationDelay = (i * 0.1) + 's';
+
+                document.body.appendChild(ring);
+                setTimeout(() => ring.remove(), 800 + i * 100);
+            }
+        }
+
+        async function onConfigChange(newConfig) {
+            const title = document.getElementById('mainTitle');
+            const subtitle = document.getElementById('subtitleText');
+            const actionBtn = document.getElementById('actionButton');
+            
+            title.textContent = newConfig.main_title || defaultConfig.main_title;
+            title.setAttribute('data-text', newConfig.main_title || defaultConfig.main_title);
+            subtitle.textContent = newConfig.subtitle_text || defaultConfig.subtitle_text;
+            actionBtn.textContent = newConfig.button_text || defaultConfig.button_text;
+            
+            const primaryColor = newConfig.primary_color || defaultConfig.primary_color;
+            const accentColor = newConfig.accent_color || defaultConfig.accent_color;
+            const textColor = newConfig.text_color || defaultConfig.text_color;
+            
+            title.style.color = primaryColor;
+            title.style.textShadow = `0 0 10px ${primaryColor}, 0 0 20px ${primaryColor}`;
+            subtitle.style.color = accentColor;
+            actionBtn.style.borderColor = primaryColor;
+            actionBtn.style.color = primaryColor;
+            
+            particles.forEach(p => {
+                p.color = Math.random() > 0.7 ? accentColor : primaryColor;
+            });
+        }
+
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [
+                    {
+                        get: () => config.primary_color || defaultConfig.primary_color,
+                        set: (value) => {
+                            config.primary_color = value;
+                            if (window.elementSdk) window.elementSdk.setConfig({ primary_color: value });
+                        }
+                    },
+                    {
+                        get: () => config.accent_color || defaultConfig.accent_color,
+                        set: (value) => {
+                            config.accent_color = value;
+                            if (window.elementSdk) window.elementSdk.setConfig({ accent_color: value });
+                        }
+                    },
+                    {
+                        get: () => config.text_color || defaultConfig.text_color,
+                        set: (value) => {
+                            config.text_color = value;
+                            if (window.elementSdk) window.elementSdk.setConfig({ text_color: value });
+                        }
+                    }
+                ],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ['main_title', config.main_title || defaultConfig.main_title],
+                ['subtitle_text', config.subtitle_text || defaultConfig.subtitle_text],
+                ['button_text', config.button_text || defaultConfig.button_text]
+            ]);
+        }
+
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange,
+                mapToCapabilities,
+                mapToEditPanelValues
+            });
+        }
+    </script>
+</body>
+</html>

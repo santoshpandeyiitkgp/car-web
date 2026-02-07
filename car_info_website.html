@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+<style>
+body {
+  margin:0;
+  font-family:'Poppins', sans-serif;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#000;
+  color:white;
+  overflow:hidden;
+}
+canvas#particles {
+  position:absolute;
+  top:0; left:0;
+  width:100%;
+  height:100%;
+  z-index:0;
+}
+.box {
+  position:relative;
+  z-index:1;
+  background:rgba(0,0,0,0.8);
+  padding:30px;
+  border-radius:15px;
+  text-align:center;
+  width:350px;
+  box-shadow:0 0 20px #ff9900, 0 0 40px #ff3333;
+  animation: floatIn 1s ease forwards;
+}
+input {
+  width:90%;
+  padding:10px;
+  margin:10px 0;
+  border-radius:5px;
+  border:none;
+}
+button {
+  width:95%;
+  padding:10px;
+  margin-top:10px;
+  border:none;
+  border-radius:8px;
+  background:linear-gradient(45deg,#ff3333,#ff9900);
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+  transition:0.3s;
+}
+button:hover { background:linear-gradient(45deg,#ff6600,#ffdd00); color:black; transform:scale(1.05);}
+a {
+  color:#0af; display:block; margin-top:10px; text-decoration:none;
+}
+a:hover { text-decoration:underline; }
+
+@keyframes floatIn { from {opacity:0; transform:translateY(-30px);} to {opacity:1; transform:translateY(0);} }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<div id="signupBox" class="box">
+  <h2>Sign Up 🚗</h2>
+  <input type="text" id="signupUsername" placeholder="Username"><br>
+  <input type="password" id="signupPassword" placeholder="Password"><br>
+  <button onclick="signup()">Sign Up</button>
+  <a href="#" onclick="showSignin()">Already have an account? Sign In</a>
+</div>
+
+<div id="signinBox" class="box" style="display:none;">
+  <h2>Sign In 🏎️</h2>
+  <input type="text" id="signinUsername" placeholder="Username"><br>
+  <input type="password" id="signinPassword" placeholder="Password"><br>
+  <button onclick="signin()">Sign In</button>
+  <a href="#" onclick="showSignup()">Don't have an account? Sign Up</a>
+</div>
+
+<div id="welcomeBox" class="box" style="display:none;">
+  <h2>Welcome <span id="userDisplay"></span>! 🎉</h2>
+  <button onclick="logout()">Logout 🚪</button>
+  
+  <a href ="Owners.html">Go to Owner's Page</a>
+</div>
+
+<!-- Sounds -->
+<audio id="signupSound" src="https://www.fesliyanstudios.com/play-mp3/387" preload="auto"></audio>
+<audio id="signinSound" src="https://www.fesliyanstudios.com/play-mp3/399" preload="auto"></audio>
+<audio id="logoutSound" src="https://www.fesliyanstudios.com/play-mp3/6777" preload="auto"></audio>
+
+<script>
+// --- Connect to Flask backend ---
+const API_BASE = "https://your-render-backend.onrender.com"; // replace with your Render link
+
+async function signup() {
+  const u = document.getElementById('signupUsername').value;
+  const p = document.getElementById('signupPassword').value;
+
+  if (!u || !p) { alert("Fill both fields!"); return; }
+
+  const res = await fetch(`${API_BASE}/signup`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username: u, password: p })
+  });
+
+  const data = await res.json();
+  alert(data.message);
+  if (data.success) showSignin();
+}
+
+async function signin() {
+  const u = document.getElementById('signinUsername').value;
+  const p = document.getElementById('signinPassword').value;
+
+  const res = await fetch(`${API_BASE}/signin`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username: u, password: p })
+  });
+
+  const data = await res.json();
+
+  if (data.success) {
+    document.getElementById('signinBox').style.display = 'none';
+    document.getElementById('signupBox').style.display = 'none';
+    document.getElementById('welcomeBox').style.display = 'block';
+    document.getElementById('userDisplay').innerText = u;
+    document.getElementById('signinSound').play();
+    localStorage.setItem('user', u);
+  } else {
+    alert('Invalid credentials');
+  }
+}
+
+
+function signup(){
+  const u=document.getElementById('signupUsername').value;
+  const p=document.getElementById('signupPassword').value;
+  if(!u||!p){ alert('Fill both fields!'); return; }
+  let users=getUsers();
+  if(users.some(x=>x.username===u)){ alert('Username taken'); return; }
+  users.push({username:u,password:p});
+  saveUsers(users);
+  document.getElementById('signupSound').play();
+  alert('Sign up successful!');
+  showSignin();
+}
+
+function signin(){
+  const u=document.getElementById('signinUsername').value;
+  const p=document.getElementById('signinPassword').value;
+  let users=getUsers();
+  const user=users.find(x=>x.username===u && x.password===p);
+  if(user){
+    document.getElementById('signinBox').style.display='none';
+    document.getElementById('signupBox').style.display='none';
+    document.getElementById('welcomeBox').style.display='block';
+    document.getElementById('userDisplay').innerText=u;
+    document.getElementById('signinSound').play();
+  } else { alert('Invalid credentials'); }
+}
+
+function logout(){
+  document.getElementById('welcomeBox').style.display='none';
+  showSignin();
+  document.getElementById('logoutSound').play();
+}
+
+function showSignin(){ document.getElementById('signupBox').style.display='none'; document.getElementById('signinBox').style.display='block'; }
+function showSignup(){ document.getElementById('signupBox').style.display='block'; document.getElementById('signinBox').style.display='none'; }
+
+function downloadData(){
+  const users=getUsers();
+  const data=users.map(u=>`Username:${u.username}\nPassword:${u.password}`).join('\n\n');
+  const blob=new Blob([data],{type:'text/plain'});
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(blob);
+  link.download='usersData.txt';
+  link.click();
+}
+
+// Particle effect
+const canvas=document.getElementById('particles');
+const ctx=canvas.getContext('2d');
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let particlesArray=[];
+const colors=['#ffdd00','#ff3333','#ffffff'];
+
+function Particle(){
+  this.x=Math.random()*canvas.width;
+  this.y=Math.random()*canvas.height;
+  this.size=Math.random()*3+1;
+  this.speedX=(Math.random()-0.5)*1.5;
+  this.speedY=(Math.random()-0.5)*1.5;
+  this.color=colors[Math.floor(Math.random()*colors.length)];
+}
+Particle.prototype.update=function(){
+  this.x+=this.speedX;
+  this.y+=this.speedY;
+  if(this.x<0||this.x>canvas.width)this.speedX=-this.speedX;
+  if(this.y<0||this.y>canvas.height)this.speedY=-this.speedY;
+}
+Particle.prototype.draw=function(){
+  ctx.fillStyle=this.color;
+  ctx.beginPath();
+  ctx.arc(this.x,this.y,this.size,0,Math.PI*2);
+  ctx.fill();
+}
+function initParticles(){ particlesArray=[]; for(let i=0;i<100;i++){ particlesArray.push(new Particle()); } }
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particlesArray.forEach(p=>{p.update(); p.draw();});
+  requestAnimationFrame(animate);
+}
+window.addEventListener('resize',()=>{
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+  initParticles();
+});
+initParticles();
+animate();
+
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0d0d10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* --- 3D ROAD & SCENERY --- */
+        .road-view-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            perspective: 500px;
+            z-index: 1;
+            transition: filter 0.3s ease;
+        }
+
+        .road-surface {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 70%;
+            background-color: #333;
+            transform-origin: bottom;
+            transform: rotateX(75deg);
+            transition: background-color 0.5s ease;
+        }
+
+        .road-lines {
+            width: 100%;
+            height: 100%;
+            background-image: repeating-linear-gradient(
+                to top,
+                rgba(255, 255, 255, 0.8) 0,
+                rgba(255, 255, 255, 0.8) 5%,
+                transparent 5%,
+                transparent 40%
+            );
+            background-size: 100% 150px;
+            background-position-y: 0;
+            box-shadow: 0 5px 20px rgba(10, 50, 10, 0.5);
+            /* KEY CHANGE: Transition for road lines animation */
+            transition: background-position-y 0.016s linear; 
+        }
+
+        .wet-road .road-surface {
+            background-color: #1c1c1c;
+            box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .wet-road .road-view-container {
+            filter: brightness(0.6);
+        }
+
+        .headlights-on .road-surface {
+            background: linear-gradient(to top, #666 0%, #333 30%, #1a1a1a 100%);
+        }
+
+        .headlights-on.wet-road .road-surface {
+            background: linear-gradient(to top, #888 0%, #444 30%, #222 100%);
+            box-shadow: 0 0 40px rgba(255, 255, 200, 0.4);
+        }
+
+        /* --- SCENERY --- */
+        .scenery-container {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100vh;
+            transform-style: preserve-3d;
+            transform: rotateX(75deg);
+            pointer-events: none;
+        }
+
+        .scenery-element {
+            position: absolute;
+            bottom: 0;
+            transform-origin: bottom center;
+            opacity: 0.5;
+            transition: opacity 0.1s;
+        }
+
+        .tree {
+            background-color: #228B22;
+            border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+            border-top: 5px solid #006400;
+        }
+
+        .building {
+            background-color: #555;
+            border-bottom: 5px solid #777;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .signal {
+            background-color: #999;
+            border-radius: 4px;
+        }
+
+        /* --- RAIN LAYER --- */
+        .rain-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 5;
+            overflow: hidden;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        .raindrop {
+            position: absolute;
+            width: 1px;
+            height: 20px;
+            background: rgba(173, 216, 230, 0.8);
+            opacity: 0.8;
+        }
+
+        /* --- WIPER --- */
+        .wiper-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9;
+        }
+
+        .wiper-arm {
+            position: absolute;
+            bottom: 30vh;
+            transform-origin: 50% 100%;
+            width: 50vw;
+            max-width: 400px;
+            height: 5px;
+            background-color: rgba(100, 100, 100, 0.8);
+            border-radius: 5px;
+            left: 50%;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .wiper-arm#wiperArmLeft { transform: translateX(-50%) rotate(-45deg); }
+        .wiper-arm#wiperArmRight { transform: translateX(-50%) rotate(45deg); }
+
+        @keyframes wipe-left { 0%, 100% { transform: translateX(-50%) rotate(-45deg); } 50% { transform: translateX(-50%) rotate(10deg); } }
+        @keyframes wipe-right { 0%, 100% { transform: translateX(-50%) rotate(45deg); } 50% { transform: translateX(-50%) rotate(-10deg); } }
+
+        .wiper-arm.active-left { opacity: 1; animation: wipe-left 1.5s ease-in-out infinite; }
+        .wiper-arm.active-right { opacity: 1; animation: wipe-right 1.5s ease-in-out infinite; }
+
+        /* --- GAUGE STYLING --- */
+        .gauge-container {
+            width: 300px;
+            height: 150px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gauge-background {
+            width: 300px;
+            height: 300px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 50% 100%, #1a1a20, #000000 70%);
+            border: 5px solid #333;
+            position: absolute;
+            top: 0;
+            left: 0;
+            clip-path: polygon(0% 0%, 100% 0%, 100% 50%, 0% 50%);
+            transform: translateY(-50%);
+        }
+
+        .gauge-face {
+            width: 260px;
+            height: 260px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #2c2c36, #16161b);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .needle {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 6px;
+            height: 140px;
+            background-color: #ef4444;
+            transform-origin: bottom center;
+            transform: translateX(-50%) rotate(-135deg);
+            transition: transform 0.1s linear;
+            z-index: 20;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+        }
+
+        .needle::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-bottom: 20px solid #ef4444;
+        }
+
+        .pivot {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 25px;
+            height: 25px;
+            background-color: #fefefe;
+            border: 5px solid #555;
+            border-radius: 50%;
+            z-index: 30;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.8) inset;
+        }
+
+        .markings {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+
+        .mark {
+            position: absolute;
+            color: #ccc;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .digital-display {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #38bdf8;
+            font-family: monospace;
+        }
+
+        .console-text {
+            text-shadow: 0 0 5px rgba(0, 255, 0, 0.4);
+        }
+
+        .warning-active {
+            background-color: #f59e0b !important;
+            opacity: 1 !important;
+            animation: flash-warning 0.5s step-start infinite;
+            box-shadow: 0 0 10px #f59e0b;
+        }
+
+        @keyframes flash-warning {
+            50% { opacity: 0.2; }
+        }
+
+        /* --- COCKPIT --- */
+        .cockpit {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            padding-top: 2rem;
+            z-index: 10;
+            position: relative;
+            transition: transform 0.1s ease-out, filter 0.1s linear;
+        }
+
+/* UNIVERSAL CONTROL BUTTONS — pure CSS */
+
+.control-button {
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    font-weight: 700;
+    color: white;
+    cursor: pointer;
+    border: none;
+    transition: all 150ms ease;
+    text-shadow: 0 0 5px rgba(0,0,0,0.5);
+}
+
+.control-button:hover { transform: scale(1.05); }
+.control-button:active { transform: scale(0.95); }
+
+/* ACCELERATION — NITRO GREEN */
+.accel-btn {
+    background-color: #16a34a; /* green-600 */
+    box-shadow: 0 0 20px rgba(16,185,129,0.7);
+}
+.accel-btn:hover { background-color: #22c55e; box-shadow: 0 0 30px rgba(16,185,129,0.9); }
+.accel-btn:active { background-color: #15803d; }
+
+/* BRAKE — DANGER RED */
+.brake-btn {
+    background-color: #ef4444; /* red-600 */
+    box-shadow: 0 0 20px rgba(239,68,68,0.7);
+}
+.brake-btn:hover { background-color: #f87171; box-shadow: 0 0 30px rgba(239,68,68,0.9); }
+.brake-btn:active { background-color: #b91c1c; }
+
+/* SHIFT — ELECTRIC BLUE */
+.shift-btn {
+    background-color: #3b82f6; /* blue-600 */
+    font-size: 0.875rem; /* text-sm */
+    box-shadow: 0 0 18px rgba(59,130,246,0.7);
+}
+.shift-btn:hover { background-color: #60a5fa; box-shadow: 0 0 28px rgba(59,130,246,1); }
+.shift-btn:active { background-color: #1e40af; }
+
+/* STOP — WARNING YELLOW */
+.stop-btn {
+    background-color: #eab308; /* yellow-600 */
+    font-size: 0.875rem;
+    box-shadow: 0 0 20px rgba(234,179,8,0.7);
+}
+.stop-btn:hover { background-color: #f59e0b; box-shadow: 0 0 30px rgba(234,179,8,1); }
+.stop-btn:active { background-color: #b45309; }
+
+/* ACCESSORY — HOLOGRAM CAPSULE */
+.accessory-btn {
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border: 2px solid rgba(255,255,255,0.2);
+    box-shadow: 0 0 12px rgba(255,255,255,0.12);
+    transition: all 300ms ease;
+    backdrop-filter: blur(6px);
+}
+.accessory-btn:hover { transform: scale(1.1); }
+.accessory-btn:active { transform: scale(0.95); }
+
+/* LIGHTS */
+.lights-off {
+    background-color: #374151; color: #d1d5db; border: 1px solid #6b7280;
+}
+.lights-off:hover { background-color: #4b5563; box-shadow: 0 0 20px rgba(156,163,175,0.4); }
+
+.lights-on {
+    background-color: #f59e0b; color: #fff9db; border: 1px solid #fbbf24;
+}
+.lights-on:hover { background-color: #d97706; box-shadow: 0 0 25px rgba(250,204,21,0.9); }
+
+/* WIPERS */
+.wiper-off {
+    background-color: #075985; color: #7dd3fc; border: 1px solid #0ea5e9;
+}
+.wiper-off:hover { background-color: #0369a1; box-shadow: 0 0 20px rgba(125,211,252,0.5); }
+
+.wiper-on {
+    background-color: #38bdf8; color: #0f172a; border: 1px solid #3b82f6;
+}
+.wiper-on:hover { background-color: #0ea5e9; box-shadow: 0 0 25px rgba(56,189,248,1); }
+
+/* HORN */
+.horn-btn {
+    background-color: #f97316; color: #fff; border: 1px solid #fb923c;
+}
+.horn-btn:hover { background-color: #fb923c; box-shadow: 0 0 25px rgba(251,146,60,1); }
+
+/* RAIN MODE */
+.rain-off {
+    background-color: #374151; color: #cbd5e1; border: 1px solid #6b7280;
+}
+.rain-off:hover { background-color: #4b5563; box-shadow: 0 0 20px rgba(148,163,184,0.5); }
+
+.rain-on {
+    background-color: #2563eb; color: #fff; border: 1px solid #60a5fa;
+}
+.rain-on:hover { background-color: #1d4ed8; box-shadow: 0 0 25px rgba(59,130,246,1); }
+
+/* ENGINE START BUTTON */
+#engineStartBtn {
+    background-color: #8b5cf6; /* violet-500 */
+    box-shadow: 0 0 20px rgba(139, 92, 246, 0.7);
+    margin-bottom: 1rem;
+}
+#engineStartBtn:hover {
+    background-color: #a78bfa; /* violet-400 */
+    box-shadow: 0 0 30px rgba(139, 92, 246, 1);
+}
+#engineStartBtn:active {
+    background-color: #6d28d9; /* violet-700 */
+}
+
+
+        .steering-wheel-container {
+            width: 200px;
+            height: 200px;
+            border: 10px solid #27272a;
+            border-radius: 50%;
+            background: #18181b;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5), inset 0 0 5px rgba(255, 255, 255, 0.2);
+            position: relative;
+            margin-top: 20px;
+            transition: transform 0.1s linear;
+        }
+
+        .wheel-hub {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background: #374151;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            color: white;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .mobile-controls {
+            position: fixed;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 10px;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .mobile-steering-btn {
+            pointer-events: auto;
+            background-color: rgba(0, 0, 0, 0.5);
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+    </style>
+</head>
+<body class="night-mode">
+
+    <div class="road-view-container" id="roadViewContainer">
+        <div class="scenery-container" id="sceneryContainer"></div>
+        <div class="road-surface" id="roadSurface">
+            <div class="road-lines" id="roadLines"></div>
+        </div>
+    </div>
+
+    <div class="rain-layer" id="rainLayer"></div>
+
+    <div class="wiper-container" id="wiperContainer">
+        <div class="wiper-arm" id="wiperArmLeft"></div>
+        <div class="wiper-arm" id="wiperArmRight"></div>
+    </div>
+
+    <h1 class="text-3xl font-extrabold text-cyan-400 mb-2 text-center uppercase tracking-widest" style="text-shadow: 0 0 10px #00ffff;">
+        ULTIMATE DRIVING DASHBOARD
+    </h1>
+
+    <div class="text-white text-md mb-4 flex space-x-2 items-center">
+        <span class="font-bold text-gray-300">Driver:</span>
+        <span id="driver-name" class="text-lg font-extrabold text-purple-400">Maximus</span>
+        <span id="driver-condition" class="text-sm italic text-green-400">(Focused)</span>
+    </div>
+
+    <div class="cockpit" id="cockpit">
+        <button id="engineStartBtn" class="control-button accel-btn">
+            <span id="engineStatus">Engine: OFF</span>
+        </button>
+        <div class="flex space-x-4 mb-4">
+            <button id="lightsBtn" class="accessory-btn lights-off">
+                <span id="lightsStatus">Lights OFF</span>
+            </button>
+            <button id="wipersBtn" class="accessory-btn wiper-off">
+                Wipers OFF
+            </button>
+            <button id="rainBtn" class="accessory-btn rain-off">
+                Rain OFF
+            </button>
+            <button id="hornBtn" class="accessory-btn horn-btn">
+                Horn
+            </button>
+        </div>
+
+        <div class="dashboard bg-[#111] p-6 rounded-3xl shadow-2xl border-b-4 border-red-600 w-full max-w-5xl mx-auto flex justify-between items-end transition-all duration-300">
+            <div class="flex flex-col items-center">
+                <div id="speedometer" class="gauge-container">
+                    <div class="gauge-background"></div>
+                    <div class="gauge-face"></div>
+                    <div class="markings" id="speed-markings"></div>
+                    <div id="speed-needle" class="needle"></div>
+                    <div class="pivot"></div>
+                </div>
+                <p class="text-white mt-2 text-3xl font-extrabold console-text text-red-500" id="digital-speed">0</p>
+                <p class="text-gray-400 text-sm">MPH</p>
+            </div>
+
+            <div class="flex flex-col items-center justify-center h-48 w-48 bg-[#0a0a0d] rounded-xl p-4 shadow-inner border border-gray-700">
+                <div class="text-6xl font-black text-green-500 console-text mb-4" id="gear-display">P</div>
+                <div class="flex justify-between w-full text-xs text-gray-400">
+                    <div class="flex flex-col items-center">
+                        <span class="text-red-500 font-bold">TEMP</span>
+                        <div class="w-12 h-1 bg-blue-500 rounded-full mt-1">
+                            <div id="temp-bar" class="h-full bg-red-500 rounded-full w-1/4"></div>
+                        </div>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <span class="text-yellow-500 font-bold">FUEL</span>
+                        <div class="w-12 h-1 bg-red-500 rounded-full mt-1">
+                            <div id="fuel-bar" class="h-full bg-green-500 rounded-full w-3/4"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4 flex space-x-3">
+                    <div id="check-engine-light" class="w-4 h-4 rounded-full bg-gray-700 opacity-50" title="Check Engine"></div>
+                    <div id="warning-light" class="w-4 h-4 rounded-full bg-gray-700 opacity-50" title="System Warning"></div>
+                    <div id="high-beam-light" class="w-4 h-4 rounded-full bg-gray-700 opacity-50" title="High Beam"></div>
+                    <div id="oil-light" class="w-4 h-4 rounded-full bg-gray-700 opacity-50" title="Oil Pressure"></div>
+                </div>
+            </div>
+
+            <div class="flex flex-col items-center">
+                <div id="tachometer" class="gauge-container">
+                    <div class="gauge-background"></div>
+                    <div class="gauge-face"></div>
+                    <div class="markings" id="rpm-markings"></div>
+                    <div id="rpm-needle" class="needle"></div>
+                    <div class="pivot"></div>
+                </div>
+                <p class="text-white mt-2 text-xl font-extrabold console-text text-green-500" id="digital-rpm">0</p>
+                <p class="text-gray-400 text-sm">x1000 RPM</p>
+            </div>
+        </div>
+
+        <div class="steering-wheel-container" id="steeringWheel">
+            <div class="wheel-hub" id="wheelHub">
+                <span class="text-xs">HORN</span>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap justify-center mt-4 space-x-4">
+            <button id="shiftUpBtn" class="control-button shift-btn">Shift Up (Q)</button>
+            <button id="accelerateBtn" class="control-button accel-btn">Accelerate (W/↑)</button>
+            <button id="decelerateBtn" class="control-button brake-btn">Brake (S/↓)</button>
+            <button id="shiftDownBtn" class="control-button shift-btn">Shift Down (E)</button>
+            <button id="stopBtn" class="control-button stop-btn mt-2">Emergency Stop</button>
+            <button id="driverControlBtn" class="control-button stop-btn mt-2 bg-purple-600 hover:bg-purple-700">Change Driver</button>
+        </div>
+
+        <div class="mt-8 p-4 bg-gray-800 rounded-lg shadow-xl max-w-lg w-full">
+            <h2 class="text-xl font-bold text-cyan-300 mb-2">Keyboard Controls</h2>
+            <div class="grid grid-cols-2 gap-2 text-sm text-gray-200">
+                <div class="font-semibold">Action</div>
+                <div class="font-semibold">Keys</div>
+                <div>Engine Start/Stop</div>
+                <div class="font-mono text-yellow-300">Space</div>
+                <div>Accelerate</div>
+                <div class="font-mono text-yellow-300">W / ↑</div>
+                <div>Brake</div>
+                <div class="font-mono text-yellow-300">S / ↓</div>
+                <div>Steer</div>
+                <div class="font-mono text-yellow-300">A/D / ←/→</div>
+                <div>Headlights</div>
+                <div class="font-mono text-yellow-300">L</div>
+                <div>Wipers</div>
+                <div class="font-mono text-yellow-300">P</div>
+                <div>Rain Toggle</div>
+                <div class="font-mono text-yellow-300">R</div>
+                <div>Horn</div>
+                <div class="font-mono text-yellow-300">H / Hub Click</div>
+                <div>Shift Up/Down</div>
+                <div class="font-mono text-yellow-300">Q / E</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="messageBox" class="fixed top-5 left-1/2 transform -translate-x-1/2 bg-yellow-900 text-yellow-200 p-3 rounded shadow-lg hidden transition duration-300 z-50"></div>
+
+    <div class="mobile-controls">
+        <div class="flex space-x-4">
+            <button id="steerLeftMobile" class="mobile-steering-btn">⬅</button>
+            <button id="steerRightMobile" class="mobile-steering-btn">➡</button>
+        </div>
+        <div class="flex flex-col space-y-2">
+            <button id="accelerateMobile" class="mobile-steering-btn accel-btn">⬆</button>
+            <button id="brakeMobile" class="mobile-steering-btn brake-btn">⬇</button>
+        </div>
+    </div>
+
+    <audio id="startupSound" src="startup.mp3" preload="auto"></audio>
+    <audio id="shiftSound" src="shift.mp3" preload="auto"></audio>
+
+    <script>
+        // --- Configuration ---
+        const MAX_SPEED = 200;
+        const MAX_RPM = 8000;
+        const IDLE_RPM = 750;
+        const MAX_DEGREE = 270;
+        const START_DEGREE = -135;
+        const MAX_STEERING_ANGLE = 45;
+        const ROAD_BASE_ROTATION_X = 75;
+        const SceneryCount = 200;
+        const RAIN_DROP_COUNT = 100;
+        const PHYSICS_RATE = 60; // Updates per second
+
+        // --- Gear Configuration ---
+        // Max Speed in MPH for each gear. RPM is calculated based on this.
+        const GEAR_MAX_SPEED = {
+            'P': 0, 'R': 30, 'N': 0, 'D': MAX_SPEED, '1': 40, '2': 70, '3': 100, '4': 140, '5': MAX_SPEED
+        };
+        const GEAR_ORDER = ['P', 'R', 'N', '1', '2', '3', '4', '5'];
+        const AUTOMATIC_GEARS = ['1', '2', '3', '4', '5'];
+        const REDLINE_RPM = 6800; // RPM threshold for automatic upshift
+
+        // --- Physics Constants --- (Adjust these for feel)
+        const ACCEL_RATE = 25; // MPH/s when accelerating
+        const BRAKE_RATE = 60; // MPH/s when braking
+        const FRICTION_RATE = 5; // Natural speed decay (MPH/s)
+        const RPM_SCALER = (MAX_RPM - IDLE_RPM) / GEAR_MAX_SPEED[GEAR_ORDER.slice(-1)[0]]; // Rough calculation to scale speed to RPM
+
+        // --- DOM Elements ---
+        const speedNeedle = document.getElementById('speed-needle');
+        const rpmNeedle = document.getElementById('rpm-needle');
+        const digitalSpeed = document.getElementById('digital-speed');
+        const digitalRpm = document.getElementById('digital-rpm');
+        const gearDisplay = document.getElementById('gear-display');
+        const wheelHub = document.getElementById('wheelHub');
+        const steeringWheel = document.getElementById('steeringWheel');
+        const roadSurface = document.getElementById('roadSurface');
+        const roadLines = document.getElementById('roadLines');
+        const sceneryContainer = document.getElementById('sceneryContainer');
+        const cockpit = document.getElementById('cockpit');
+        const messageBox = document.getElementById('messageBox');
+        const roadViewContainer = document.getElementById('roadViewContainer');
+        const lightsBtn = document.getElementById('lightsBtn');
+        const lightsStatus = document.getElementById('lightsStatus');
+        const wipersBtn = document.getElementById('wipersBtn');
+        const wiperArmLeft = document.getElementById('wiperArmLeft');
+        const wiperArmRight = document.getElementById('wiperArmRight');
+        const rainBtn = document.getElementById('rainBtn');
+        const rainLayer = document.getElementById('rainLayer');
+        const hornBtn = document.getElementById('hornBtn');
+        const gaugeMarksSp = document.getElementById('speed-markings');
+        const gaugeMarksRpm = document.getElementById('rpm-markings');
+        const warningLight = document.getElementById('warning-light');
+        const fuelBar = document.getElementById('fuel-bar');
+        const tempBar = document.getElementById('temp-bar');
+        const driverNameEl = document.getElementById('driver-name');
+        const driverConditionEl = document.getElementById('driver-condition');
+        const engineStartBtn = document.getElementById('engineStartBtn');
+        const engineStatusSpan = document.getElementById('engineStatus');
+        const startupSound = document.getElementById('startupSound');
+        const shiftSound = document.getElementById('shiftSound');
+        const highBeamLight = document.getElementById('high-beam-light');
+
+        // --- State Variables ---
+        let currentSpeed = 0;
+        let currentRPM = 0;
+        let currentGear = 'P';
+        let isAccelerating = false;
+        let isBraking = false;
+        let engineSynth = null;
+        let isEngineRunning = false;
+        let steeringAngle = 0;
+        let isSteeringLeft = false;
+        let isSteeringRight = false;
+        let roadOffset = 0;
+        let sceneryElements = [];
+        let headlightsOn = false; // Initial state set to OFF
+        let highBeamsOn = false;
+        let wipersActive = false;
+        let isRaining = false;
+        let raindrops = [];
+        let currentFuel = 75;
+        let currentTemp = 25;
+        let isWarningActive = false;
+        let physicsTimer = null;
+        let lastPhysicsTime = performance.now(); // For delta time calculation
+        let hornSynth = null;
+
+        // --- Driver Profiles ---
+        const DRIVER_PROFILES = [
+            { name: 'Maximus', condition: 'Focused', mood: 'green' },
+            { name: 'Racer X', condition: 'Aggressive', mood: 'red' },
+            { name: 'Daisy', condition: 'Cautious', mood: 'blue' }
+        ];
+        let currentDriverIndex = 0;
+
+        // --- Utility Functions ---
+        function showMessage(message) {
+            messageBox.textContent = message;
+            messageBox.classList.remove('hidden');
+            setTimeout(() => { messageBox.classList.add('hidden'); }, 3000);
+        }
+
+        const mapValue = (value, inMin, inMax, outMin, outMax) => {
+            const clamped = Math.min(Math.max(value, inMin), inMax);
+            return (clamped - inMin) * (outMax - outMin) / (inMax - inMin) + outMin;
+        };
+
+        const clamp = (num, min, max) => Math.max(min, Math.min(num, max));
+
+        // --- Tone.js Engine Sound ---
+        function initEngineSynth() {
+            if (!Tone.context.transport.isStarted) Tone.start();
+            // Engine sound: Pulse oscillator modulated by a low-frequency LFO for a rumble effect
+            const filter = new Tone.Filter(200, "lowpass").toDestination();
+            engineSynth = new Tone.OmniOscillator('C3', 'pulse').connect(filter);
+            engineSynth.detune.value = 0;
+            engineSynth.start();
+            engineSynth.volume.value = -30;
+        }
+
+        function initHornSynth() {
+            if (!Tone.context.transport.isStarted) Tone.start();
+            // Horn sound: two oscillators slightly detuned
+            const osc1 = new Tone.Oscillator(440, "sine").toDestination();
+            const osc2 = new Tone.Oscillator(490, "sine").toDestination();
+            osc1.volume.value = -15;
+            osc2.volume.value = -15;
+            osc1.start();
+            osc2.start();
+            hornSynth = { osc1, osc2 };
+        }
+
+        function playHorn() {
+            if (!hornSynth) initHornSynth();
+            Tone.context.resume();
+            hornSynth.osc1.volume.rampTo(-5, 0.1);
+            hornSynth.osc2.volume.rampTo(-5, 0.1);
+            // Decay
+            setTimeout(() => {
+                hornSynth.osc1.volume.rampTo(-15, 0.5);
+                hornSynth.osc2.volume.rampTo(-15, 0.5);
+            }, 500);
+            showMessage("HONK! 📣");
+        }
+
+        function updateEngineSound() {
+            if (!engineSynth || !isEngineRunning) return;
+
+            // Map RPM to frequency (higher RPM = higher frequency)
+            const minFreq = 50; // Hz
+            const maxFreq = 500; // Hz
+            const freq = mapValue(currentRPM, 0, MAX_RPM, minFreq, maxFreq);
+            engineSynth.frequency.value = freq;
+
+            // Map RPM to volume (idle is quieter, high RPM is louder)
+            const minVol = -30;
+            const maxVol = -10;
+            const vol = mapValue(currentRPM, IDLE_RPM, MAX_RPM, minVol, maxVol);
+            engineSynth.volume.value = vol;
+
+            // Set Pulse Width for a more 'engine' sound (higher RPM = narrower pulse)
+            const minWidth = 0.5;
+            const maxWidth = 0.1;
+            const width = mapValue(currentRPM, IDLE_RPM, MAX_RPM, minWidth, maxWidth);
+            engineSynth.width.value = clamp(width, maxWidth, minWidth);
+        }
+
+        // --- Engine Control ---
+        function startEngine() {
+            if (isEngineRunning) return;
+            isEngineRunning = true;
+            showMessage("Engine Started! Gear to 'D' to drive.");
+            engineStatusSpan.textContent = "Engine: ON";
+            engineStartBtn.classList.remove('accel-btn');
+            engineStartBtn.style.backgroundColor = '#10b981'; // Green for ON
+
+            // Start Tone.js
+            if (!engineSynth) initEngineSynth();
+            Tone.context.resume(); // Ensure audio context is running
+
+            // Play startup sound and then immediately start idle RPM
+            startupSound.play().catch(error => console.log("Audio playback failed:", error));
+            currentRPM = IDLE_RPM;
+            updateEngineSound();
+
+            // Start the physics loop
+            if (!physicsTimer) startPhysicsLoop();
+        }
+
+        function stopEngine() {
+            if (!isEngineRunning) return;
+            isEngineRunning = false;
+            showMessage("Engine Shut Down.");
+            engineStatusSpan.textContent = "Engine: OFF";
+            engineStartBtn.style.backgroundColor = '#8b5cf6'; // Violet for OFF
+            currentSpeed = 0;
+            currentRPM = 0;
+            currentGear = 'P';
+            isAccelerating = false;
+            isBraking = false;
+            if (engineSynth) engineSynth.set({ frequency: 0, volume: -100 }); // Silence the engine sound
+        }
+
+        function toggleEngine() {
+            if (isEngineRunning) {
+                stopEngine();
+            } else {
+                startEngine();
+            }
+        }
+
+        // --- Gear Shift ---
+        function shiftGear(direction) {
+            if (!isEngineRunning) {
+                showMessage("Engine is OFF. Start the engine first.");
+                return;
+            }
+
+            const currentIndex = GEAR_ORDER.indexOf(currentGear);
+            let newIndex = currentIndex;
+
+            if (direction === 'up' && currentIndex < GEAR_ORDER.length - 1) {
+                newIndex = currentIndex + 1;
+            } else if (direction === 'down' && currentIndex > 0) {
+                newIndex = currentIndex - 1;
+            } else {
+                return; // Already at max/min
+            }
+
+            const newGear = GEAR_ORDER[newIndex];
+
+            // Safety checks for changing R, P, N
+            if ((currentGear === 'R' && newGear !== 'N' && newGear !== 'D') && Math.abs(currentSpeed) > 5) {
+                 showMessage("Must stop to shift out of Reverse!");
+                 return;
+            }
+            if ((currentGear === 'P' || newGear === 'P') && Math.abs(currentSpeed) > 1) {
+                 showMessage("Must stop to engage Park!");
+                 return;
+            }
+            if ((currentGear === 'D' || currentGear.match(/[1-5]/)) && (newGear === 'R' || newGear === 'P') && Math.abs(currentSpeed) > 1) {
+                 showMessage("Must stop or slow down to switch to Park or Reverse!");
+                 return;
+            }
+
+            currentGear = newGear;
+            shiftSound.currentTime = 0;
+            shiftSound.play().catch(e => {}); // Play shift sound (requires shift.mp3)
+            // Ensure RPM is realistic when shifting to P/N/R
+            if (currentGear === 'P' || currentGear === 'N' || currentGear === 'R') {
+                currentRPM = IDLE_RPM;
+            }
+            showMessage(`Shifted to ${currentGear}`);
+        }
+
+        // --- Accessory Functions ---
+        function toggleLights() {
+            headlightsOn = !headlightsOn;
+            highBeamsOn = false; // Turn off high beams when toggling main lights
+
+            document.body.classList.toggle('headlights-on', headlightsOn);
+            highBeamLight.classList.remove('warning-active'); // Turn off high beam indicator
+
+            if (headlightsOn) {
+                lightsStatus.textContent = "Lights ON";
+                lightsBtn.classList.remove('lights-off');
+                lightsBtn.classList.add('lights-on');
+            } else {
+                lightsStatus.textContent = "Lights OFF";
+                lightsBtn.classList.remove('lights-on');
+                lightsBtn.classList.add('lights-off');
+            }
+            showMessage(`Headlights ${headlightsOn ? 'ON' : 'OFF'}`);
+        }
+
+        function toggleHighBeams() {
+            if (!headlightsOn) {
+                showMessage("Turn main lights ON first to use High Beams.");
+                return;
+            }
+            highBeamsOn = !highBeamsOn;
+            document.body.classList.toggle('high-beams-on', highBeamsOn);
+            highBeamLight.classList.toggle('warning-active', highBeamsOn);
+            showMessage(`High Beams ${highBeamsOn ? 'ON' : 'OFF'}`);
+        }
+
+        function toggleWipers() {
+            wipersActive = !wipersActive;
+            if (wipersActive) {
+                wiperArmLeft.classList.add('active-left');
+                wiperArmRight.classList.add('active-right');
+                wipersBtn.textContent = "Wipers ON";
+                wipersBtn.classList.remove('wiper-off');
+                wipersBtn.classList.add('wiper-on');
+            } else {
+                wiperArmLeft.classList.remove('active-left');
+                wiperArmRight.classList.remove('active-right');
+                wipersBtn.textContent = "Wipers OFF";
+                wipersBtn.classList.remove('wiper-on');
+                wipersBtn.classList.add('wiper-off');
+            }
+            showMessage(`Wipers ${wipersActive ? 'Active' : 'Stopped'}`);
+        }
+
+        function toggleRain() {
+            isRaining = !isRaining;
+            document.body.classList.toggle('wet-road', isRaining);
+            rainLayer.style.opacity = isRaining ? 0.6 : 0;
+            
+            if (isRaining) {
+                rainBtn.textContent = "Rain ON";
+                rainBtn.classList.remove('rain-off');
+                rainBtn.classList.add('rain-on');
+                generateRaindrops();
+            } else {
+                rainBtn.textContent = "Rain OFF";
+                rainBtn.classList.remove('rain-on');
+                rainBtn.classList.add('rain-off');
+                // Clear raindrops on state change
+                raindrops.forEach(drop => drop.remove());
+                raindrops = [];
+            }
+            showMessage(`Rainfall ${isRaining ? 'Started' : 'Stopped'}`);
+        }
+
+        // --- Core Physics Loop (Uses requestAnimationFrame for visuals, runs physics steps internally) ---
+        function startPhysicsLoop() {
+            const step = 1000 / PHYSICS_RATE; // Time in ms per physics tick
+            let lastPhysicsUpdate = performance.now();
+
+            function gameLoop(timestamp) {
+                const elapsed = timestamp - lastPhysicsTime;
+                lastPhysicsTime = timestamp;
+
+                // Physics updates should be independent of visual frame rate
+                let timeToUpdate = timestamp - lastPhysicsUpdate;
+                while (timeToUpdate >= step) {
+                    updatePhysics(step / 1000); // Pass delta time in seconds
+                    lastPhysicsUpdate += step;
+                    timeToUpdate -= step;
+                }
+                
+                // Visual updates
+                updateDashboardDisplay();
+                updateRoadView();
+                if (isRaining) updateRaindrops();
+                
+                physicsTimer = requestAnimationFrame(gameLoop);
+
+                if (!isEngineRunning && currentSpeed === 0) {
+                    // Stop animation loop if engine is off and car is stationary
+                    cancelAnimationFrame(physicsTimer);
+                    physicsTimer = null;
+                }
+            }
+            physicsTimer = requestAnimationFrame(gameLoop);
+        }
+
+        function updatePhysics(deltaTime) {
+            // --- Speed and RPM Calculation ---
+            let acceleration = 0;
+            let currentMaxSpeed = GEAR_MAX_SPEED[currentGear];
+            let currentMinSpeed = 0;
+
+            if (currentGear === 'R') {
+                currentMaxSpeed = -GEAR_MAX_SPEED['R']; // Reverse limit is negative
+                currentMinSpeed = currentMaxSpeed;
+            }
+
+            if (isEngineRunning && (currentGear === 'D' || AUTOMATIC_GEARS.includes(currentGear) || currentGear === 'R')) {
+                if (isAccelerating) {
+                    acceleration = ACCEL_RATE * deltaTime;
+                } else if (isBraking) {
+                    // Braking always works, but is more effective than friction
+                    acceleration = -BRAKE_RATE * deltaTime;
+                } else {
+                    // Coasting/Friction
+                    acceleration = -Math.sign(currentSpeed) * FRICTION_RATE * deltaTime;
+                    if (Math.abs(currentSpeed) < FRICTION_RATE * deltaTime) {
+                        acceleration = -currentSpeed; // Stop exactly at zero
+                    }
+                }
+            } else {
+                // In P or N or engine off, only friction applies
+                acceleration = -Math.sign(currentSpeed) * FRICTION_RATE * deltaTime;
+                if (Math.abs(currentSpeed) < FRICTION_RATE * deltaTime) {
+                    acceleration = -currentSpeed;
+                }
+            }
+
+            currentSpeed = clamp(currentSpeed + acceleration, currentMinSpeed, currentMaxSpeed);
+            
+            // RPM calculation based on speed and current gear's max speed
+            if (isEngineRunning) {
+                if (currentGear === 'P' || currentGear === 'N') {
+                    currentRPM = IDLE_RPM;
+                } else if (currentGear === 'R') {
+                    currentRPM = mapValue(Math.abs(currentSpeed), 0, GEAR_MAX_SPEED['R'], IDLE_RPM, MAX_RPM * 0.5); // Reverse is half max RPM
+                } else {
+                    // Drive gears: RPM scales based on the current gear's max speed limit
+                    const gearIndex = AUTOMATIC_GEARS.indexOf(currentGear) + 1;
+                    const maxSpeedInGear = GEAR_MAX_SPEED[currentGear];
+                    const prevMaxSpeed = gearIndex > 1 ? GEAR_MAX_SPEED[AUTOMATIC_GEARS[gearIndex - 2]] : 0;
+                    
+                    // Scale RPM from IDLE at min speed to MAX_RPM at max speed for the current gear range
+                    currentRPM = mapValue(currentSpeed, prevMaxSpeed, maxSpeedInGear, IDLE_RPM, MAX_RPM);
+
+                    // Automatic Upshift Logic (simple auto transmission)
+                    if (isAccelerating && currentGear !== GEAR_ORDER.slice(-1)[0] && currentRPM >= REDLINE_RPM) {
+                        const nextGearIndex = AUTOMATIC_GEARS.indexOf(currentGear) + 1;
+                        if (nextGearIndex < AUTOMATIC_GEARS.length) {
+                            currentGear = AUTOMATIC_GEARS[nextGearIndex];
+                            shiftSound.currentTime = 0;
+                            shiftSound.play().catch(e => {});
+                            showMessage(`Auto-Shift to ${currentGear}`);
+                        }
+                    }
+                }
+            } else {
+                currentRPM = 0;
+            }
+
+            currentRPM = clamp(currentRPM, 0, MAX_RPM);
+
+
+            // --- Fuel & Temp Update ---
+            currentFuel = clamp(currentFuel - (Math.abs(currentSpeed) * deltaTime * 0.005), 0, 100);
+            currentTemp = clamp(currentTemp + (currentRPM > 4000 ? 0.5 * deltaTime : -0.1 * deltaTime), 15, 100);
+
+            // --- Warning Light Logic ---
+            isWarningActive = currentFuel <= 10 || currentTemp >= 90;
+        }
+
+        // --- Visuals Update ---
+        function updateDashboardDisplay() {
+            // Speedometer: Range from -135deg (0 MPH) to +135deg (MAX_SPEED) -> Total 270 deg
+            const speedDegree = mapValue(Math.abs(currentSpeed), 0, MAX_SPEED, START_DEGREE, START_DEGREE + MAX_DEGREE);
+            speedNeedle.style.transform = `translateX(-50%) rotate(${speedDegree}deg)`;
+            digitalSpeed.textContent = Math.round(Math.abs(currentSpeed)).toString().padStart(3, '0');
+
+            // Tachometer: Range from -135deg (0 RPM) to +135deg (MAX_RPM)
+            const rpmDegree = mapValue(currentRPM, 0, MAX_RPM, START_DEGREE, START_DEGREE + MAX_DEGREE);
+            rpmNeedle.style.transform = `translateX(-50%) rotate(${rpmDegree}deg)`;
+            digitalRpm.textContent = (currentRPM / 1000).toFixed(1);
+
+            // Gear Display
+            gearDisplay.textContent = currentGear;
+            gearDisplay.className = `text-6xl font-black console-text mb-4 ${currentGear === 'R' ? 'text-red-500' : currentGear === 'P' ? 'text-yellow-500' : 'text-green-500'}`;
+
+            // Warning Lights
+            warningLight.classList.toggle('warning-active', isWarningActive);
+
+            // Fuel & Temp Bars
+            fuelBar.style.width = `${currentFuel}%`;
+            fuelBar.className = `h-full rounded-full ${currentFuel < 25 ? 'bg-red-500' : 'bg-green-500'}`;
+
+            tempBar.style.width = `${currentTemp}%`;
+            tempBar.className = `h-full rounded-full ${currentTemp > 80 ? 'bg-red-500' : 'bg-green-500'}`;
+            
+            // Road animation
+            updateRoadView();
+
+            // Engine Sound Update
+            updateEngineSound();
+        }
+
+        function updateRoadView() {
+            // Road speed and steering simulation
+            const speedFactor = currentSpeed / MAX_SPEED;
+            const STEER_FACTOR = steeringAngle / MAX_STEERING_ANGLE;
+            
+            // 1. Road Animation (Simulate movement towards the camera)
+            roadOffset += Math.abs(currentSpeed) * 0.05; // Adjust multiplier for visual speed
+            roadLines.style.backgroundPositionY = `${roadOffset}px`;
+            
+            // 2. Road Bending (Simulate steering perspective)
+            roadSurface.style.transform = `rotateX(${ROAD_BASE_ROTATION_X}deg) rotateZ(${STEER_FACTOR * 15}deg)`;
+            
+            // 3. Cockpit tilt (Simulate G-force/lean)
+            cockpit.style.transform = `rotateZ(${STEER_FACTOR * -1}deg)`;
+
+            // 4. Steering Wheel Rotation
+            steeringWheel.style.transform = `rotate(${steeringAngle * 5}deg)`;
+
+            // 5. Scenery Movement/Drift
+            const sceneryShift = STEER_FACTOR * -200; // Scenery drifts opposite to steering
+            const horizonRotate = STEER_FACTOR * 10;
+            sceneryContainer.style.transform = `rotateX(${ROAD_BASE_ROTATION_X}deg) translateX(${sceneryShift}px) rotateZ(${horizonRotate}deg)`;
+
+            // Loop road offset to prevent huge numbers
+            if (roadOffset > 150) roadOffset = 0; 
+        }
+
+        // --- Scenery Generation ---
+        function createScenery() {
+            const types = ['tree', 'building', 'signal'];
+            for (let i = 0; i < SceneryCount; i++) {
+                const type = types[Math.floor(Math.random() * types.length)];
+                const el = document.createElement('div');
+                el.classList.add('scenery-element', type);
+                
+                // Random position and size
+                const x = (Math.random() * 2000 - 1000); // -1000 to +1000px horizontally
+                const z = (Math.random() * 3000 + 500); // 500 to 3500px away
+                const size = Math.random() * 50 + 50;
+                
+                el.style.width = `${type === 'signal' ? 20 : size}px`;
+                el.style.height = `${size * (type === 'building' ? 4 : 2)}px`;
+                el.style.left = `calc(50% + ${x}px)`;
+                el.style.bottom = `${type === 'signal' ? 20 : 0}px`; // Signals are slightly raised
+                el.style.transform = `translateZ(-${z}px)`;
+                
+                sceneryContainer.appendChild(el);
+                sceneryElements.push({ el, initialZ: z });
+            }
+        }
+        
+        // --- Rain Effects ---
+        function generateRaindrops() {
+            if (raindrops.length > 0) return; // Only generate once
+
+            for (let i = 0; i < RAIN_DROP_COUNT; i++) {
+                const drop = document.createElement('div');
+                drop.classList.add('raindrop');
+                // Random position and animation delay
+                drop.style.left = `${Math.random() * 100}vw`;
+                drop.style.top = `-${Math.random() * 100}vh`; // Start off-screen
+                drop.style.animationDelay = `${Math.random() * 2}s`;
+                drop.style.animationDuration = `${Math.random() * 0.5 + 0.5}s`;
+                rainLayer.appendChild(drop);
+                raindrops.push(drop);
+            }
+        }
+
+        function updateRaindrops() {
+            // Animate raindrops vertically using JS for a subtle effect
+            const fallSpeed = 50; // pixels per frame update
+
+            raindrops.forEach(drop => {
+                let currentTop = parseFloat(drop.style.top.replace('vh', ''));
+                currentTop += fallSpeed * (1000 / 60) * 0.001; // Adjust speed by a factor
+
+                if (currentTop > 100) {
+                    currentTop = -10; // Reset above screen
+                }
+                drop.style.top = `${currentTop}vh`;
+            });
+        }
+        
+        // --- Driver Control ---
+        function switchDriver() {
+            currentDriverIndex = (currentDriverIndex + 1) % DRIVER_PROFILES.length;
+            const driver = DRIVER_PROFILES[currentDriverIndex];
+            driverNameEl.textContent = driver.name;
+            driverConditionEl.textContent = `(${driver.condition})`;
+            driverConditionEl.className = `text-sm italic text-${driver.mood}-400`;
+            showMessage(`Driver Switched to ${driver.name} (${driver.condition})`);
+        }
+
+        // --- Event Listeners ---
+        function setupEventListeners() {
+            // Engine Control
+            engineStartBtn.addEventListener('click', toggleEngine);
+            document.getElementById('stopBtn').addEventListener('click', stopEngine);
+
+            // Gear Shift
+            document.getElementById('shiftUpBtn').addEventListener('click', () => shiftGear('up'));
+            document.getElementById('shiftDownBtn').addEventListener('click', () => shiftGear('down'));
+
+            // Accessory Controls
+            lightsBtn.addEventListener('click', toggleLights);
+            wipersBtn.addEventListener('click', toggleWipers);
+            rainBtn.addEventListener('click', toggleRain);
+            hornBtn.addEventListener('click', playHorn);
+            wheelHub.addEventListener('click', playHorn);
+
+            // Driver Control
+            document.getElementById('driverControlBtn').addEventListener('click', switchDriver);
+
+            // Keyboard Handling
+            document.addEventListener('keydown', (e) => {
+                const key = e.key.toUpperCase();
+                switch (key) {
+                    case 'W': case 'ARROWUP': isAccelerating = true; e.preventDefault(); break;
+                    case 'S': case 'ARROWDOWN': isBraking = true; e.preventDefault(); break;
+                    case 'A': case 'ARROWLEFT': isSteeringLeft = true; e.preventDefault(); break;
+                    case 'D': case 'ARROWRIGHT': isSteeringRight = true; e.preventDefault(); break;
+                    case 'Q': shiftGear('up'); break;
+                    case 'E': shiftGear('down'); break;
+                    case ' ': toggleEngine(); break;
+                    case 'L': toggleLights(); break;
+                    case 'P': toggleWipers(); break;
+                    case 'R': toggleRain(); break;
+                    case 'H': playHorn(); break;
+                    case 'F': toggleHighBeams(); break;
+                }
+            });
+
+            document.addEventListener('keyup', (e) => {
+                const key = e.key.toUpperCase();
+                switch (key) {
+                    case 'W': case 'ARROWUP': isAccelerating = false; break;
+                    case 'S': case 'ARROWDOWN': isBraking = false; break;
+                    case 'A': case 'ARROWLEFT': isSteeringLeft = false; break;
+                    case 'D': case 'ARROWRIGHT': isSteeringRight = false; break;
+                }
+            });
+
+            // Mobile Controls (Touch/Mouse Down)
+            document.getElementById('accelerateMobile').addEventListener('touchstart', (e) => { e.preventDefault(); isAccelerating = true; });
+            document.getElementById('accelerateMobile').addEventListener('touchend', () => { isAccelerating = false; });
+            document.getElementById('accelerateMobile').addEventListener('mousedown', () => { isAccelerating = true; });
+            document.getElementById('accelerateMobile').addEventListener('mouseup', () => { isAccelerating = false; });
+            document.getElementById('accelerateMobile').addEventListener('mouseout', () => { isAccelerating = false; }); // Safety clear
+
+            document.getElementById('brakeMobile').addEventListener('touchstart', (e) => { e.preventDefault(); isBraking = true; });
+            document.getElementById('brakeMobile').addEventListener('touchend', () => { isBraking = false; });
+            document.getElementById('brakeMobile').addEventListener('mousedown', () => { isBraking = true; });
+            document.getElementById('brakeMobile').addEventListener('mouseup', () => { isBraking = false; });
+            document.getElementById('brakeMobile').addEventListener('mouseout', () => { isBraking = false; });
+
+            document.getElementById('steerLeftMobile').addEventListener('touchstart', (e) => { e.preventDefault(); isSteeringLeft = true; });
+            document.getElementById('steerLeftMobile').addEventListener('touchend', () => { isSteeringLeft = false; });
+            document.getElementById('steerLeftMobile').addEventListener('mousedown', () => { isSteeringLeft = true; });
+            document.getElementById('steerLeftMobile').addEventListener('mouseup', () => { isSteeringLeft = false; });
+            document.getElementById('steerLeftMobile').addEventListener('mouseout', () => { isSteeringLeft = false; });
+
+            document.getElementById('steerRightMobile').addEventListener('touchstart', (e) => { e.preventDefault(); isSteeringRight = true; });
+            document.getElementById('steerRightMobile').addEventListener('touchend', () => { isSteeringRight = false; });
+            document.getElementById('steerRightMobile').addEventListener('mousedown', () => { isSteeringRight = true; });
+            document.getElementById('steerRightMobile').addEventListener('mouseup', () => { isSteeringRight = false; });
+            document.getElementById('steerRightMobile').addEventListener('mouseout', () => { isSteeringRight = false; });
+
+            // Continuous steering update for desktop
+            setInterval(() => {
+                const STEER_DECAY = 4; // degrees/second
+                const STEER_INPUT_RATE = 100; // degrees/second
+                const STEER_RATE_TICK = STEER_DECAY / PHYSICS_RATE; // decay per tick
+                const STEER_INPUT_TICK = STEER_INPUT_RATE / PHYSICS_RATE; // input per tick
+
+                // Decay
+                if (!isSteeringLeft && !isSteeringRight) {
+                    if (Math.abs(steeringAngle) < STEER_RATE_TICK) {
+                        steeringAngle = 0;
+                    } else if (steeringAngle > 0) {
+                        steeringAngle -= STEER_RATE_TICK;
+                    } else if (steeringAngle < 0) {
+                        steeringAngle += STEER_RATE_TICK;
+                    }
+                }
+
+                // Input
+                if (isSteeringLeft) steeringAngle -= STEER_INPUT_TICK;
+                if (isSteeringRight) steeringAngle += STEER_INPUT_TICK;
+
+                steeringAngle = clamp(steeringAngle, -MAX_STEERING_ANGLE, MAX_STEERING_ANGLE);
+
+            }, 1000 / PHYSICS_RATE); // Match the physics update rate for steering logic
+        }
+
+        // --- Gauge Markings Setup ---
+        function createGaugeMarkings(element, maxVal, step, unit) {
+            for (let i = 0; i <= maxVal; i += step) {
+                const mark = document.createElement('div');
+                mark.classList.add('mark');
+                const angle = mapValue(i, 0, maxVal, START_DEGREE, START_DEGREE + MAX_DEGREE);
+                
+                // Position calculation (polar to cartesian)
+                const radius = 120;
+                const radians = angle * (Math.PI / 180);
+                const x = radius * Math.sin(radians) * -1;
+                const y = radius * Math.cos(radians);
+
+                mark.style.transform = `translate(-50%, -50%) rotate(${angle}deg) translate(0, -115px)`;
+                mark.innerHTML = `<span>${i}</span>`;
+                mark.style.left = '50%';
+                mark.style.bottom = '0';
+                mark.style.transformOrigin = 'bottom center';
+                
+                // Rotate the label back to horizontal
+                mark.firstChild.style.transform = `rotate(${-angle}deg)`;
+                mark.firstChild.style.position = 'absolute';
+                mark.firstChild.style.fontSize = '12px';
+                mark.firstChild.style.textShadow = '0 0 5px rgba(0, 0, 0, 0.7)';
+
+                element.appendChild(mark);
+            }
+        }
+
+
+        // --- Initialization ---
+        function init() {
+            createGaugeMarkings(gaugeMarksSp, MAX_SPEED, 20, 'MPH');
+            createGaugeMarkings(gaugeMarksRpm, MAX_RPM / 1000, 1, 'RPM');
+            createScenery();
+            setupEventListeners();
+            toggleLights(); // Start with lights OFF as per the change
+
+            // Start the physics loop immediately to handle the friction/decay if speed > 0
+            // but the loop will cancel itself if engine is off and speed is 0.
+            startPhysicsLoop();
+        }
+
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

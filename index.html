@@ -1,0 +1,1294 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Car Info Hub | Excellence in Motion</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&amp;family=Rajdhani:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+        body {
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --primary: #ff2d55;
+            --secondary: #0a0a0f;
+            --surface: #12121a;
+            --text: #ffffff;
+            --accent: #00d4ff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body { 
+            height: 100%; 
+            width: 100%;
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        body { 
+            background-color: var(--secondary); 
+            color: var(--text); 
+            overflow-x: hidden; 
+        }
+
+        .app-wrapper {
+            min-height: 100%;
+            width: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated Background */
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(255,45,85,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,45,85,0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        /* Intro Screen Styles */
+        #intro-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--secondary);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 101;
+            transition: opacity 0.8s ease-out, visibility 0.8s;
+        }
+
+        #intro-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* Intro Background Effects */
+        .intro-bg {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+        }
+
+        .intro-scan-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            animation: scanSweep 4s linear infinite;
+        }
+
+        @keyframes scanSweep {
+            0% { top: 0%; }
+            100% { top: 100%; }
+        }
+
+        .intro-grid-pulse {
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(0,212,255,0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,212,255,0.1) 1px, transparent 1px);
+            background-size: 40px 40px;
+            animation: gridPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes gridPulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.8; }
+        }
+
+        .intro-particles {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+        }
+
+        .intro-particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: particleFloat 8s ease-in infinite;
+        }
+
+        @keyframes particleFloat {
+            0% { 
+                transform: translate(0, 100vh) scale(1);
+                opacity: 0;
+            }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { 
+                transform: translate(var(--tx), -100vh) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* Intro Logo Animation */
+        .intro-logo-container {
+            position: relative;
+            margin-bottom: 50px;
+            z-index: 10;
+            animation: logoReveal 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes logoReveal {
+            0% { 
+                opacity: 0;
+                transform: scale(0.3) rotate(-180deg);
+            }
+            100% { 
+                opacity: 1;
+                transform: scale(1) rotate(0);
+            }
+        }
+
+        .intro-logo {
+            width: 150px;
+            height: 150px;
+            position: relative;
+        }
+
+        .intro-logo svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 0 40px var(--primary));
+        }
+
+        .intro-logo::after {
+            content: '';
+            position: absolute;
+            inset: -20px;
+            border: 3px solid var(--primary);
+            border-radius: 50%;
+            animation: logoRing 1.5s ease-out forwards;
+        }
+
+        @keyframes logoRing {
+            0% { 
+                transform: scale(0.5);
+                opacity: 1;
+            }
+            100% { 
+                transform: scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* Intro Text Animation */
+        .intro-text {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .intro-brand {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            letter-spacing: 8px;
+            margin: 0;
+            animation: brandReveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+            opacity: 0;
+        }
+
+        @keyframes brandReveal {
+            0% {
+                opacity: 0;
+                transform: translateY(50px);
+                letter-spacing: 20px;
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+                letter-spacing: 8px;
+            }
+        }
+
+        .intro-brand span {
+            background: linear-gradient(135deg, var(--primary), #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 40px rgba(255,45,85,0.5);
+            display: inline-block;
+        }
+
+        .intro-tagline {
+            font-size: 1.1rem;
+            color: var(--accent);
+            letter-spacing: 3px;
+            margin-top: 20px;
+            animation: taglineReveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.6s forwards;
+            opacity: 0;
+        }
+
+        @keyframes taglineReveal {
+            0% {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Intro Progress Bar */
+        .intro-progress {
+            position: relative;
+            width: 300px;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 40px;
+            z-index: 10;
+            animation: progressReveal 0.8s ease-out 0.9s forwards;
+            opacity: 0;
+        }
+
+        @keyframes progressReveal {
+            0% {
+                opacity: 0;
+                transform: scaleX(0);
+            }
+            100% {
+                opacity: 1;
+                transform: scaleX(1);
+            }
+        }
+
+        .intro-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            animation: introProg 3.5s ease-in-out forwards;
+        }
+
+        @keyframes introProg {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        .intro-loading-text {
+            font-size: 0.8rem;
+            letter-spacing: 4px;
+            margin-top: 15px;
+            color: rgba(255,255,255,0.4);
+            animation: pulseText 1s ease-in-out infinite 1.2s;
+            z-index: 10;
+            position: relative;
+        }
+
+        @keyframes pulseText {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+
+        /* Loader Styles */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: var(--secondary);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            transition: opacity 0.8s ease-out, visibility 0.8s;
+        }
+
+        #loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-car {
+            position: relative;
+            width: 180px;
+            height: 60px;
+        }
+
+        .car-body {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            height: 25px;
+            background: linear-gradient(90deg, var(--primary), #ff6b6b);
+            border-radius: 10px 30px 5px 5px;
+            animation: carBounce 0.5s ease-in-out infinite;
+        }
+
+        .car-body::before {
+            content: '';
+            position: absolute;
+            top: -15px;
+            left: 30px;
+            width: 80px;
+            height: 20px;
+            background: linear-gradient(90deg, var(--primary), #ff6b6b);
+            border-radius: 20px 20px 0 0;
+        }
+
+        .car-body::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 40px;
+            width: 25px;
+            height: 12px;
+            background: var(--accent);
+            border-radius: 5px;
+            opacity: 0.8;
+        }
+
+        .wheel {
+            position: absolute;
+            bottom: 10px;
+            width: 24px;
+            height: 24px;
+            background: #1a1a2e;
+            border: 4px solid #333;
+            border-radius: 50%;
+            animation: wheelSpin 0.3s linear infinite;
+        }
+
+        .wheel::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 8px;
+            height: 8px;
+            background: #666;
+            border-radius: 50%;
+        }
+
+        .wheel-front { left: 25px; }
+        .wheel-back { right: 25px; }
+
+        .exhaust {
+            position: absolute;
+            bottom: 22px;
+            left: -10px;
+            display: flex;
+            gap: 3px;
+        }
+
+        .smoke {
+            width: 8px;
+            height: 8px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 50%;
+            animation: smoke 0.5s ease-out infinite;
+        }
+
+        .smoke:nth-child(2) { animation-delay: 0.1s; }
+        .smoke:nth-child(3) { animation-delay: 0.2s; }
+
+        @keyframes carBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-3px); }
+        }
+
+        @keyframes wheelSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes smoke {
+            0% { opacity: 0.6; transform: translateX(0) scale(1); }
+            100% { opacity: 0; transform: translateX(-20px) scale(2); }
+        }
+
+        .loader-text {
+            margin-top: 40px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            letter-spacing: 8px;
+            color: var(--primary);
+            animation: textPulse 1s ease-in-out infinite;
+        }
+
+        @keyframes textPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .loader-progress {
+            margin-top: 20px;
+            width: 200px;
+            height: 3px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .loader-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            animation: progressFill 2s ease-out forwards;
+        }
+
+        @keyframes progressFill {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+
+        /* Main Content */
+        #main-content {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            z-index: 1;
+        }
+
+        #main-content.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Header/Hero Section */
+        .hero {
+            min-height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 800px;
+            height: 800px;
+            background: radial-gradient(circle, rgba(255,45,85,0.15) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        /* Floating Particles */
+        .particles {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--primary);
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: float 15s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { 
+                transform: translateY(100%) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 0.6; }
+            90% { opacity: 0.6; }
+            100% { 
+                transform: translateY(-100%) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Logo Animation */
+        .logo-container {
+            margin-bottom: 20px;
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .logo-icon {
+            width: 80px;
+            height: 80px;
+            position: relative;
+        }
+
+        .logo-icon svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 0 20px var(--primary));
+        }
+
+        /* Title Styles */
+        .main-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2.5rem, 12vw, 7rem);
+            font-weight: 900;
+            line-height: 1;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, var(--text) 0%, rgba(255,255,255,0.8) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+            animation: titleGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes titleGlow {
+            from { filter: drop-shadow(0 0 10px rgba(255,45,85,0.3)); }
+            to { filter: drop-shadow(0 0 30px rgba(255,45,85,0.6)); }
+        }
+
+        .title-accent {
+            display: block;
+            color: var(--primary);
+            -webkit-text-fill-color: var(--primary);
+            text-shadow: 0 0 40px rgba(255,45,85,0.8);
+        }
+
+        .tagline {
+            font-size: clamp(1rem, 3vw, 1.4rem);
+            color: var(--accent);
+            margin: 30px 0;
+            max-width: 600px;
+            line-height: 1.6;
+            letter-spacing: 1px;
+            opacity: 0.9;
+        }
+
+        /* Speed Lines */
+        .speed-lines {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            height: 200px;
+            overflow: hidden;
+            pointer-events: none;
+            opacity: 0.1;
+        }
+
+        .speed-line {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            animation: speedLine 2s linear infinite;
+        }
+
+        @keyframes speedLine {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(100vw); }
+        }
+
+        /* CTA Button */
+        .cta-btn {
+            position: relative;
+            padding: 18px 50px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: white;
+            background: linear-gradient(135deg, var(--primary) 0%, #ff6b6b 100%);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 10px 40px rgba(255,45,85,0.4);
+        }
+
+        .cta-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.2) 50%, transparent 100%);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+
+        .cta-btn:hover {
+            transform: scale(1.08) translateY(-3px);
+            box-shadow: 0 20px 60px rgba(255,45,85,0.6);
+        }
+
+        .cta-btn:hover::before {
+            transform: translateX(100%);
+        }
+
+        .cta-btn:active {
+            transform: scale(1.02);
+        }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: flex;
+            gap: 40px;
+            margin-top: 60px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 15px;
+            border: 1px solid rgba(255,255,255,0.05);
+            min-width: 120px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-item:hover {
+            background: rgba(255,45,85,0.1);
+            border-color: rgba(255,45,85,0.3);
+            transform: translateY(-5px);
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 900;
+            color: var(--primary);
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.6);
+            margin-top: 8px;
+        }
+
+        /* Bottom Indicators */
+        .scroll-indicator {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateX(-50%) translateY(0); }
+            50% { transform: translateX(-50%) translateY(10px); }
+        }
+
+        .scroll-text {
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.4);
+        }
+
+        .scroll-arrow {
+            width: 20px;
+            height: 20px;
+            border-right: 2px solid var(--primary);
+            border-bottom: 2px solid var(--primary);
+            transform: rotate(45deg);
+            opacity: 0.6;
+        }
+
+        /* Feature Cards Section */
+        .features-section {
+            padding: 80px 20px;
+            background: linear-gradient(180deg, transparent 0%, rgba(255,45,85,0.05) 50%, transparent 100%);
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            text-align: center;
+            margin-bottom: 50px;
+            color: var(--text);
+        }
+
+        .section-title span {
+            color: var(--primary);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-card {
+            background: var(--surface);
+            border-radius: 20px;
+            padding: 40px 30px;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            transform: scaleX(0);
+            transition: transform 0.4s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(255,45,85,0.3);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary), #ff6b6b);
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+        }
+
+        .feature-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--text);
+        }
+
+        .feature-desc {
+            color: rgba(255,255,255,0.6);
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        /* Footer */
+        .footer {
+            padding: 40px 20px;
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .footer-text {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.4);
+            letter-spacing: 2px;
+        }
+
+        .footer-text span {
+            color: var(--primary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .stats-bar {
+                gap: 20px;
+            }
+            
+            .stat-item {
+                min-width: 100px;
+                padding: 15px;
+            }
+            
+            .stat-value {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* Owner Intro Styles */
+        @keyframes photoReveal {
+            0% {
+                opacity: 0;
+                transform: scale(0.5) rotate(-180deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(0);
+            }
+        }
+        
+        @keyframes nameReveal {
+            0% {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes glowPulse {
+            0%, 100% {
+                filter: drop-shadow(0 0 20px rgba(255,45,85,0.4));
+            }
+            50% {
+                filter: drop-shadow(0 0 40px rgba(255,45,85,0.8));
+            }
+        }
+
+        .owner-photo-container {
+            position: relative;
+            margin-bottom: 40px;
+        }
+
+        .owner-photo {
+            width: 250px;
+            height: 250px;
+            border-radius: 20px;
+            object-fit: cover;
+            border: 4px solid #ff2d55;
+            animation: photoReveal 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            box-shadow: 0 20px 60px rgba(255,45,85,0.3);
+        }
+
+        .owner-photo-ring {
+            position: absolute;
+            inset: -15px;
+            border: 3px solid #ff2d55;
+            border-radius: 25px;
+            animation: glowPulse 2s ease-in-out infinite;
+        }
+
+        .owner-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            background: linear-gradient(135deg, #ffffff 0%, rgba(255,255,255,0.8) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 40px rgba(255,45,85,0.5);
+            animation: nameReveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.3s forwards;
+            opacity: 0;
+            margin: 0;
+        }
+
+        .owner-title {
+            font-size: 1rem;
+            letter-spacing: 3px;
+            color: #00d4ff;
+            margin-top: 15px;
+            animation: nameReveal 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.6s forwards;
+            opacity: 0;
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div class="app-wrapper"><!-- Animated Background Grid -->
+   <div class="bg-grid"></div><!-- Intro Screen -->
+   <div id="intro-screen">
+    <div class="intro-bg">
+     <div class="intro-scan-line"></div>
+     <div class="intro-grid-pulse"></div>
+     <div class="intro-particles" id="intro-particles"></div>
+    </div>
+    <div class="intro-logo-container">
+     <div class="intro-logo">
+      <svg viewbox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="45" stroke="url(#grad1)" stroke-width="3" fill="none" /> <path d="M25 55 L40 45 L60 45 L75 55 L75 60 L70 65 L30 65 L25 60 Z" fill="url(#grad1)" /> <circle cx="35" cy="65" r="8" fill="#1a1a2e" stroke="#333" stroke-width="3" /> <circle cx="65" cy="65" r="8" fill="#1a1a2e" stroke="#333" stroke-width="3" /> <rect x="42" y="48" width="16" height="8" rx="2" fill="#00d4ff" opacity="0.8" /> <defs>
+        <lineargradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+         <stop offset="0%" style="stop-color:#ff2d55" />
+         <stop offset="100%" style="stop-color:#ff6b6b" />
+        </lineargradient>
+       </defs>
+      </svg>
+     </div>
+    </div>
+    <div class="intro-text">
+     <h1 class="intro-brand">CAR INFO <span> HUB</span></h1>
+     <p class="intro-tagline">PREMIUM AUTOMOTIVE INTELLIGENCE</p>
+    </div>
+    <div class="intro-progress">
+     <div class="intro-progress-bar"></div>
+    </div>
+    <div class="intro-loading-text">
+     INITIALIZING DATABASE
+    </div>
+   </div><!-- Loader -->
+   <div id="loader">
+    <div class="loader-car">
+     <div class="car-body"></div>
+     <div class="wheel wheel-front"></div>
+     <div class="wheel wheel-back"></div>
+     <div class="exhaust">
+      <div class="smoke"></div>
+      <div class="smoke"></div>
+      <div class="smoke"></div>
+     </div>
+    </div>
+    <div class="loader-text">
+     IGNITING ENGINES
+    </div>
+    <div class="loader-progress">
+     <div class="loader-progress-bar"></div>
+    </div>
+   </div><!-- Main Content -->
+   <div id="main-content"><!-- Hero Section -->
+    <header class="hero"><!-- Floating Particles -->
+     <div class="particles">
+      <div class="particle" style="left: 10%; animation-delay: 0s;"></div>
+      <div class="particle" style="left: 20%; animation-delay: 2s;"></div>
+      <div class="particle" style="left: 35%; animation-delay: 4s;"></div>
+      <div class="particle" style="left: 50%; animation-delay: 1s;"></div>
+      <div class="particle" style="left: 65%; animation-delay: 3s;"></div>
+      <div class="particle" style="left: 80%; animation-delay: 5s;"></div>
+      <div class="particle" style="left: 90%; animation-delay: 2.5s;"></div>
+     </div><!-- Speed Lines -->
+     <div class="speed-lines">
+      <div class="speed-line" style="top: 20%; width: 200px; animation-delay: 0s;"></div>
+      <div class="speed-line" style="top: 40%; width: 300px; animation-delay: 0.5s;"></div>
+      <div class="speed-line" style="top: 60%; width: 250px; animation-delay: 1s;"></div>
+      <div class="speed-line" style="top: 80%; width: 180px; animation-delay: 1.5s;"></div>
+     </div><!-- Logo -->
+     <div class="logo-container">
+      <div class="logo-icon">
+       <svg viewbox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="45" stroke="url(#grad1)" stroke-width="3" fill="none" /> <path d="M25 55 L40 45 L60 45 L75 55 L75 60 L70 65 L30 65 L25 60 Z" fill="url(#grad1)" /> <circle cx="35" cy="65" r="8" fill="#1a1a2e" stroke="#333" stroke-width="3" /> <circle cx="65" cy="65" r="8" fill="#1a1a2e" stroke="#333" stroke-width="3" /> <rect x="42" y="48" width="16" height="8" rx="2" fill="#00d4ff" opacity="0.8" /> <defs>
+         <lineargradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#ff2d55" />
+          <stop offset="100%" style="stop-color:#ff6b6b" />
+         </lineargradient>
+        </defs>
+       </svg>
+      </div>
+     </div><!-- Title -->
+     <h1 class="main-title"><span id="title-main">CAR INFO</span> <span class="title-accent" id="title-accent">HUB</span></h1><!-- Tagline -->
+     <p class="tagline" id="tagline">The ultimate encyclopedia for automotive enthusiasts. Discover specs, history, and raw power at your fingertips.</p><!-- CTA Button --> <button class="cta-btn" id="cta-button" onclick="enterGarage()"> <span id="button-text">ENTER THE GARAGE</span> </button> <!-- Stats -->
+     <div class="stats-bar">
+      <div class="stat-item">
+       <div class="stat-value" id="stat-cars">
+        500+
+       </div>
+       <div class="stat-label">
+        Car Models
+       </div>
+      </div>
+      <div class="stat-item">
+       <div class="stat-value" id="stat-brands">
+        50+
+       </div>
+       <div class="stat-label">
+        Brands
+       </div>
+      </div>
+      <div class="stat-item">
+       <div class="stat-value" id="stat-specs">
+        10K+
+       </div>
+       <div class="stat-label">
+        Specifications
+       </div>
+      </div>
+     </div><!-- Scroll Indicator -->
+     <div class="scroll-indicator"><span class="scroll-text">Scroll to explore</span>
+      <div class="scroll-arrow"></div>
+     </div>
+    </header><!-- Features Section -->
+    <section class="features-section">
+     <h2 class="section-title">Why Choose <span>Car Info Hub</span></h2>
+     <div class="features-grid">
+      <div class="feature-card">
+       <div class="feature-icon">
+        🏎️
+       </div>
+       <h3 class="feature-title">Detailed Specs</h3>
+       <p class="feature-desc">Comprehensive technical specifications including horsepower, torque, acceleration, and top speed for every model.</p>
+      </div>
+      <div class="feature-card">
+       <div class="feature-icon">
+        📊
+       </div>
+       <h3 class="feature-title">Compare Models</h3>
+       <p class="feature-desc">Side-by-side comparison tools to help you find the perfect vehicle that matches your needs and desires.</p>
+      </div>
+      <div class="feature-card">
+       <div class="feature-icon">
+        🏆
+       </div>
+       <h3 class="feature-title">Racing Heritage</h3>
+       <p class="feature-desc">Explore the motorsport history and championship victories that define legendary automotive brands.</p>
+      </div>
+      <div class="feature-card">
+       <div class="feature-icon">
+        ⚡
+       </div>
+       <h3 class="feature-title">EV Revolution</h3>
+       <p class="feature-desc">Stay updated with the latest electric vehicles, battery technology, and sustainable mobility solutions.</p>
+      </div>
+     </div>
+    </section><!-- Footer -->
+    <footer class="footer">
+     <p class="footer-text">© 2025 <span>Car Info Hub</span> — Excellence in Motion</p>
+    </footer>
+   </div>
+  </div>
+  <script>
+        const defaultConfig = {
+            main_title: 'CAR INFO',
+            title_accent: 'HUB',
+            tagline: 'The ultimate encyclopedia for automotive enthusiasts. Discover specs, history, and raw power at your fingertips.',
+            button_text: 'ENTER THE GARAGE',
+            background_color: '#0a0a0f',
+            surface_color: '#12121a',
+            text_color: '#ffffff',
+            primary_color: '#ff2d55',
+            accent_color: '#00d4ff'
+        };
+
+        let config = { ...defaultConfig };
+
+        async function onConfigChange(newConfig) {
+            config = { ...config, ...newConfig };
+            
+            // Update text content
+            document.getElementById('title-main').textContent = config.main_title || defaultConfig.main_title;
+            document.getElementById('title-accent').textContent = config.title_accent || defaultConfig.title_accent;
+            document.getElementById('tagline').textContent = config.tagline || defaultConfig.tagline;
+            document.getElementById('button-text').textContent = config.button_text || defaultConfig.button_text;
+            
+            // Update colors
+            const bgColor = config.background_color || defaultConfig.background_color;
+            const surfaceColor = config.surface_color || defaultConfig.surface_color;
+            const textColor = config.text_color || defaultConfig.text_color;
+            const primaryColor = config.primary_color || defaultConfig.primary_color;
+            const accentColor = config.accent_color || defaultConfig.accent_color;
+            
+            document.documentElement.style.setProperty('--primary', primaryColor);
+            document.documentElement.style.setProperty('--secondary', bgColor);
+            document.documentElement.style.setProperty('--surface', surfaceColor);
+            document.documentElement.style.setProperty('--text', textColor);
+            document.documentElement.style.setProperty('--accent', accentColor);
+            
+            document.body.style.backgroundColor = bgColor;
+        }
+
+        function mapToCapabilities(cfg) {
+            return {
+                recolorables: [
+                    {
+                        get: () => cfg.background_color || defaultConfig.background_color,
+                        set: (value) => {
+                            cfg.background_color = value;
+                            window.elementSdk.setConfig({ background_color: value });
+                        }
+                    },
+                    {
+                        get: () => cfg.surface_color || defaultConfig.surface_color,
+                        set: (value) => {
+                            cfg.surface_color = value;
+                            window.elementSdk.setConfig({ surface_color: value });
+                        }
+                    },
+                    {
+                        get: () => cfg.text_color || defaultConfig.text_color,
+                        set: (value) => {
+                            cfg.text_color = value;
+                            window.elementSdk.setConfig({ text_color: value });
+                        }
+                    },
+                    {
+                        get: () => cfg.primary_color || defaultConfig.primary_color,
+                        set: (value) => {
+                            cfg.primary_color = value;
+                            window.elementSdk.setConfig({ primary_color: value });
+                        }
+                    },
+                    {
+                        get: () => cfg.accent_color || defaultConfig.accent_color,
+                        set: (value) => {
+                            cfg.accent_color = value;
+                            window.elementSdk.setConfig({ accent_color: value });
+                        }
+                    }
+                ],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+
+        function mapToEditPanelValues(cfg) {
+            return new Map([
+                ['main_title', cfg.main_title || defaultConfig.main_title],
+                ['title_accent', cfg.title_accent || defaultConfig.title_accent],
+                ['tagline', cfg.tagline || defaultConfig.tagline],
+                ['button_text', cfg.button_text || defaultConfig.button_text]
+            ]);
+        }
+
+        // Initialize SDK
+        if (window.elementSdk) {
+            window.elementSdk.init({
+                defaultConfig,
+                onConfigChange,
+                mapToCapabilities,
+                mapToEditPanelValues
+            });
+        }
+
+        // Create intro particles
+        function createIntroParticles() {
+            const container = document.getElementById('intro-particles');
+            const particleCount = 30;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'intro-particle';
+                const x = Math.random() * 100;
+                const delay = Math.random() * 4;
+                const duration = 4 + Math.random() * 4;
+                const tx = (Math.random() - 0.5) * 200;
+                
+                particle.style.left = x + '%';
+                particle.style.bottom = '-10px';
+                particle.style.setProperty('--tx', tx + 'px');
+                particle.style.animationDelay = delay + 's';
+                particle.style.animationDuration = duration + 's';
+                
+                container.appendChild(particle);
+            }
+        }
+
+        // Intro sequence
+        createIntroParticles();
+
+        const introScreen = document.getElementById('intro-screen');
+        const loader = document.getElementById('loader');
+        const mainContent = document.getElementById('main-content');
+
+        // Timeline for intro
+        setTimeout(() => {
+            introScreen.classList.add('hidden');
+            setTimeout(() => {
+                loader.classList.add('hidden');
+                setTimeout(() => {
+                    mainContent.classList.add('visible');
+                }, 300);
+            }, 2500);
+        }, 3800);
+
+        // Counter Animation for Stats
+        function animateCounter(element, target, suffix = '') {
+            let current = 0;
+            const increment = target / 50;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    current = target;
+                    clearInterval(timer);
+                }
+                element.textContent = Math.floor(current) + suffix;
+            }, 40);
+        }
+
+        // Start counter animations when content becomes visible
+        setTimeout(() => {
+            animateCounter(document.getElementById('stat-cars'), 500, '+');
+            animateCounter(document.getElementById('stat-brands'), 50, '+');
+            animateCounter(document.getElementById('stat-specs'), 10, 'K+');
+        }, 6500);
+
+        // Enter Garage Action
+        function enterGarage() {
+            const btn = document.getElementById('cta-button');
+            btn.innerHTML = '<span>🚗 LOADING...</span>';
+            btn.style.pointerEvents = 'none';
+            
+            setTimeout(() => {
+                btn.innerHTML = '<span>✓ WELCOME!</span>';
+                btn.style.background = 'linear-gradient(135deg, #00d4ff 0%, #00ff88 100%)';
+                
+                setTimeout(() => {
+                    showOwnerIntro();
+                }, 2000);
+            }, 1500);
+        }
+
+        // Show Owner Intro
+        function showOwnerIntro() {
+            const ownerIntro = document.createElement('div');
+            ownerIntro.id = 'owner-intro';
+            ownerIntro.style.cssText = `
+                position: fixed;
+                inset: 0;
+                background: linear-gradient(135deg, #0a0a0f 0%, #12121a 100%);
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                z-index: 999;
+                opacity: 1;
+                transition: opacity 0.8s ease-out;
+            `;
+
+            ownerIntro.innerHTML = `
+                <div class="owner-photo-container">
+                    <div class="owner-photo-ring"></div>
+                    <img src="Ishaan.jpg" alt="Owner" class="owner-photo" loading="lazy" onerror="console.error('Image failed to load:', this.src); this.style.background='#ff2d55'; this.alt='Owner Photo';"/>
+                </div>
+                <h2 class="owner-name">Ishaan Pandey</h2>
+                <p class="owner-title">FOUNDER & CEO</p>
+            `;
+
+            document.body.appendChild(ownerIntro);
+
+            setTimeout(() => {
+                ownerIntro.style.opacity = '0';
+                ownerIntro.style.pointerEvents = 'none';
+                setTimeout(() => {
+                    window.location.href = 'main.html';
+                }, 800);
+            }, 3500);
+        }
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c80895eb163c1ab',t:'MTc3MDEwNzExNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

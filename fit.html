@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+<meta http-equiv="Permissions-Policy" content="accelerometer=*, gyroscope=*">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Poppins", sans-serif;
+    }
+
+    body {
+        background: radial-gradient(circle at top, #121212, #000);
+        color: #fff;
+        padding: 20px;
+        overflow-x: hidden;
+    }
+
+    h1 {
+        text-align: center;
+        font-weight: 800;
+        font-size: 2.5rem;
+        margin-bottom: 20px;
+        text-shadow: 0 0 20px cyan;
+    }
+
+    .dashboard {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 20px;
+    }
+
+    .card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(12px);
+        border-radius: 20px;
+        padding: 20px;
+        text-align: center;
+        box-shadow: 0 0 25px rgba(0, 255, 255, 0.3);
+        transition: 0.3s;
+    }
+    .card:hover {
+        transform: scale(1.04);
+        box-shadow: 0 0 40px rgba(0, 255, 255, 0.6);
+    }
+
+    .meter-circle {
+        width: 130px;
+        height: 130px;
+        border-radius: 50%;
+        margin: auto;
+        border: 6px solid rgba(255,255,255,0.2);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .meter-fill {
+        width: 100%;
+        height: 100%;
+        position: absolute;
+        bottom: 0;
+        background: linear-gradient(to top, #00faff, #00ffd0);
+        transition: height 0.5s ease;
+        opacity: 0.8;
+    }
+
+    .meter-value {
+        position: relative;
+        font-size: 1.7rem;
+        font-weight: 700;
+        z-index: 2;
+        text-shadow: 0 0 15px #00faff;
+    }
+
+    .step-count {
+        font-size: 3rem;
+        font-weight: 700;
+        text-shadow: 0 0 20px #00ffea;
+        margin-top: 15px;
+    }
+
+    button {
+        background: linear-gradient(90deg, #00f2ff, #00ffd5);
+        border: none;
+        padding: 12px 26px;
+        margin-top: 15px;
+        border-radius: 10px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 0 15px #00ffd0;
+        transition: 0.3s;
+    }
+    button:hover {
+        transform: scale(1.07);
+        box-shadow: 0 0 25px #00ffe1;
+    }
+
+    .sports h2 {
+        margin-bottom: 10px;
+        text-shadow: 0 0 15px #00ffe5;
+    }
+
+    .sport-item {
+        background: rgba(255,255,255,0.08);
+        padding: 10px;
+        border-radius: 12px;
+        margin: 8px 0;
+        font-weight: 600;
+        box-shadow: 0 0 12px rgba(0,255,255,0.2);
+    }
+</style>
+</head>
+<body>
+
+<h1>🔥 MAX-FX Activity & Health Dashboard 🔥</h1>
+
+<div class="dashboard">
+
+    <!-- Steps -->
+    <div class="card">
+        <h2>Steps</h2>
+        <div class="step-count" id="steps">0</div>
+        <button onclick="addSteps()">Boost Steps</button>
+    </div>
+
+    <!-- Oxygen -->
+    <div class="card">
+        <h2>Oxygen Level</h2>
+        <div class="meter-circle">
+            <div class="meter-fill" id="oxygenFill"></div>
+            <div class="meter-value" id="oxygenValue">96%</div>
+        </div>
+    </div>
+
+    <!-- Stress -->
+    <div class="card">
+        <h2>Stress Meter</h2>
+        <div class="meter-circle">
+            <div class="meter-fill" id="stressFill"></div>
+            <div class="meter-value" id="stressValue">22%</div>
+        </div>
+    </div>
+
+    <!-- Sports -->
+    <div class="card sports">
+        <h2>Sports Activity</h2>
+        <div id="sportsList">
+            <div class="sport-item">🏃 Running: 0 min</div>
+            <div class="sport-item">🚴 Cycling: 0 min</div>
+            <div class="sport-item">🏋️ Gym: 0 min</div>
+            <div class="sport-item">🏊 Swimming: 0 min</div>
+        </div>
+        <button onclick="boostSports()">Boost Sports</button>
+    </div>
+
+</div>
+
+<script>
+
+// ----------------------------
+// SENSOR MODE — MAX FX
+// ----------------------------
+
+// STEP COUNTER (Android native sensor)
+let steps = 0;
+
+if ("LinearAccelerationSensor" in window || "Accelerometer" in window) {
+    try {
+        const accel = new Accelerometer({frequency: 60});
+        let lastPeak = 0;
+
+        accel.addEventListener("reading", () => {
+            let v = Math.abs(accel.x) + Math.abs(accel.y) + Math.abs(accel.z);
+
+            // detect step threshold
+            if (v > 18) {
+                let now = Date.now();
+                if (now - lastPeak > 450) { 
+                    steps++;
+                    document.getElementById("steps").innerText = steps;
+                    lastPeak = now;
+                }
+            }
+        });
+
+        accel.start();
+    } catch (e) {
+        console.log("Accelerometer not allowed");
+    }
+}
+
+// Manual button (for browsers without sensor)
+function addSteps() {
+    steps += Math.floor(Math.random() * 500 + 100);
+    document.getElementById("steps").innerText = steps;
+}
+
+
+
+// ----------------------------
+// SHAKE DETECTION = STEP BOOST
+// ----------------------------
+let shakeLast = 0;
+
+if ("Accelerometer" in window) {
+    try {
+        const shakeSensor = new Accelerometer({frequency: 60});
+        shakeSensor.addEventListener("reading", () => {
+            let force = Math.abs(shakeSensor.x) + Math.abs(shakeSensor.y) + Math.abs(shakeSensor.z);
+
+            if (force > 28) {
+                let now = Date.now();
+                if (now - shakeLast > 900) {
+                    steps += 15;
+                    document.getElementById("steps").innerText = steps;
+                    shakeLast = now;
+                }
+            }
+        });
+        shakeSensor.start();
+    } catch (e) {
+        console.log("Shake sensor blocked");
+    }
+}
+
+
+
+// ----------------------------
+// OXYGEN LEVEL — pulse animation
+// ----------------------------
+function updateOxygen() {
+    let val = Math.floor(96 + Math.random() * 3);
+
+    document.getElementById("oxygenValue").innerText = val + "%";
+    document.getElementById("oxygenFill").style.height = val + "%";
+
+    // glow pulse
+    document.getElementById("oxygenFill").style.boxShadow =
+        "0 0 " + (val - 90) * 2 + "px #00faff";
+}
+
+
+
+// ----------------------------
+// STRESS LEVEL — gyroscope noise
+// ----------------------------
+if ("Gyroscope" in window) {
+    try {
+        const gyro = new Gyroscope({frequency: 60});
+        gyro.addEventListener("reading", () => {
+            let stressRaw = Math.abs(gyro.x) + Math.abs(gyro.y) + Math.abs(gyro.z);
+
+            let mapped = Math.min(100, Math.floor(stressRaw * 15));
+            mapped = Math.max(5, mapped);
+
+            document.getElementById("stressValue").innerText = mapped + "%";
+            document.getElementById("stressFill").style.height = mapped + "%";
+        });
+        gyro.start();
+    } catch (e) {
+        console.log("Gyro not allowed");
+        randomStress();
+    }
+} else {
+    randomStress();
+}
+
+function randomStress() {
+    setInterval(() => {
+        let val = Math.floor(Math.random() * 50 + 10);
+        document.getElementById("stressValue").innerText = val + "%";
+        document.getElementById("stressFill").style.height = val + "%";
+    }, 2000);
+}
+
+
+
+// ----------------------------
+// SPORTS TIMER (same as before)
+// ----------------------------
+let sportsTime = [0,0,0,0];
+function boostSports() {
+    for(let i=0;i<4;i++){
+        sportsTime[i] += Math.floor(Math.random() * 20 + 5);
+    }
+
+    let sportsNames = ["🏃 Running", "🚴 Cycling", "🏋️ Gym", "🏊 Swimming"];
+    let html = "";
+    for(let i=0;i<4;i++){
+        html += `<div class="sport-item">${sportsNames[i]}: ${sportsTime[i]} min</div>`;
+    }
+    document.getElementById("sportsList").innerHTML = html;
+}
+
+// auto updates
+setInterval(updateOxygen, 2000);
+
+</script>
+
+
+</body>
+</html>
+

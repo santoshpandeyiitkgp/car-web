@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --neon: #00f7ff;
+  --pink: #ff2fdc;
+  --bg: #05070f;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #0a1a2f, #02030a 60%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Poppins', sans-serif;
+  overflow: hidden;
+  color: white;
+}
+
+/* floating glow orbs */
+body::before, body::after {
+  content: "";
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  border-radius: 50%;
+  filter: blur(120px);
+  opacity: 0.6;
+  animation: float 10s infinite alternate ease-in-out;
+}
+body::before {
+  background: var(--neon);
+  top: -100px;
+  left: -100px;
+}
+body::after {
+  background: var(--pink);
+  bottom: -120px;
+  right: -120px;
+}
+
+@keyframes float {
+  from { transform: translateY(0px); }
+  to { transform: translateY(60px); }
+}
+
+/* glass container */
+.container {
+  position: relative;
+  width: 92%;
+  max-width: 520px;
+  padding: 2.5rem;
+  border-radius: 22px;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.15);
+  box-shadow:
+    0 0 40px rgba(0,247,255,0.2),
+    inset 0 0 30px rgba(255,255,255,0.05);
+  text-align: center;
+  animation: pop 0.8s ease;
+}
+
+@keyframes pop {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+h2 {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  letter-spacing: 2px;
+  margin-bottom: 1.5rem;
+  background: linear-gradient(90deg, var(--neon), var(--pink));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 25px rgba(0,247,255,0.6);
+}
+
+input {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 14px;
+  border: none;
+  outline: none;
+  font-size: 0.95rem;
+  background: rgba(0,0,0,0.4);
+  color: white;
+  box-shadow: inset 0 0 12px rgba(0,247,255,0.2);
+  transition: 0.3s;
+}
+input:focus {
+  box-shadow: 0 0 18px rgba(0,247,255,0.6);
+}
+
+button {
+  margin-top: 1.2rem;
+  padding: 14px 32px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+  letter-spacing: 1px;
+  background: linear-gradient(135deg, var(--neon), var(--pink));
+  color: black;
+  box-shadow:
+    0 0 25px rgba(0,247,255,0.6),
+    0 0 40px rgba(255,47,220,0.4);
+  transition: all 0.3s ease;
+}
+button:hover {
+  transform: scale(1.08);
+  box-shadow:
+    0 0 40px rgba(0,247,255,0.9),
+    0 0 60px rgba(255,47,220,0.7);
+}
+
+#result-container {
+  margin-top: 2rem;
+  min-height: 320px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.loading {
+  font-family: 'Orbitron', sans-serif;
+  letter-spacing: 2px;
+  animation: pulse 1.2s infinite;
+  display: none;
+  color: var(--neon);
+}
+
+@keyframes pulse {
+  0% { opacity: 0.3; }
+  50% { opacity: 1; text-shadow: 0 0 20px var(--neon); }
+  100% { opacity: 0.3; }
+}
+
+img {
+  max-width: 100%;
+  border-radius: 18px;
+  display: none;
+  box-shadow:
+    0 0 30px rgba(0,247,255,0.6),
+    0 0 60px rgba(255,47,220,0.4);
+  animation: reveal 0.8s ease;
+}
+
+@keyframes reveal {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>AI IMAGE LAB</h2>
+
+  <input id="promptInput" placeholder="Describe your imagination..." />
+
+  <button onclick="generateImage()">GENERATE ⚡</button>
+
+  <div id="result-container">
+    <div class="loading" id="loadingText">GENERATING...</div>
+    <img id="outputImage" alt="AI Result">
+  </div>
+</div>
+
+<script>
+function generateImage() {
+  const prompt = document.getElementById("promptInput").value.trim();
+  const img = document.getElementById("outputImage");
+  const loading = document.getElementById("loadingText");
+
+  if (!prompt) {
+    alert("Bro type something first 💀");
+    return;
+  }
+
+  loading.style.display = "block";
+  img.style.display = "none";
+
+  const encoded = encodeURIComponent(prompt);
+  const seed = Math.floor(Math.random() * 999999);
+
+  const url = `https://pollinations.ai/p/${encoded}?width=1024&height=1024&seed=${seed}`;
+
+  img.src = url;
+
+  img.onload = () => {
+    loading.style.display = "none";
+    img.style.display = "block";
+  };
+}
+</script>
+
+</body>
+</html>
+

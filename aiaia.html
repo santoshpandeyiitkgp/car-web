@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:radial-gradient(circle at top,#0a0f2c,#000);
+  font-family:Orbitron;
+  color:#fff;
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.app{
+  width:95%;
+  max-width:900px;
+  height:90vh;
+  background:rgba(255,255,255,.08);
+  backdrop-filter:blur(25px);
+  border-radius:22px;
+  box-shadow:0 0 50px cyan;
+  display:flex;
+  flex-direction:column;
+}
+header{
+  padding:16px;
+  text-align:center;
+  font-size:22px;
+  font-weight:900;
+  color:cyan;
+  text-shadow:0 0 15px cyan;
+}
+.chat{
+  flex:1;
+  padding:20px;
+  overflow-y:auto;
+}
+.msg{
+  padding:14px 18px;
+  border-radius:16px;
+  margin-bottom:14px;
+  max-width:80%;
+  animation:fade .3s;
+}
+.user{
+  background:linear-gradient(135deg,#00c6ff,#0072ff);
+  color:#000;
+  margin-left:auto;
+}
+.ai{
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.2);
+}
+.controls{
+  display:flex;
+  gap:10px;
+  padding:14px;
+}
+input{
+  flex:1;
+  padding:12px;
+  border-radius:12px;
+  border:none;
+  background:rgba(255,255,255,.15);
+  color:white;
+}
+button{
+  padding:12px 16px;
+  border-radius:12px;
+  border:none;
+  background:cyan;
+  font-weight:800;
+  cursor:pointer;
+}
+@keyframes fade{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+  <header>⚡ CARORA AI (DATABASE MODE)</header>
+
+  <div class="chat" id="chat"></div>
+
+  <div class="controls">
+    <input id="input" placeholder="Type something...">
+    <button onclick="send()">➤</button>
+  </div>
+</div>
+
+<script>
+/* 🔥 FIREBASE CONFIG (PASTE YOURS) */
+ const firebaseConfig = {
+    apiKey: "AIzaSyA-9AB30hUYMYa1jl3FJcSTC3nGfUvKM30",
+    authDomain: "car-info-hubstar.firebaseapp.com",
+    databaseURL: "https://car-info-hubstar-default-rtdb.firebaseio.com",
+    projectId: "car-info-hubstar",
+    storageBucket: "car-info-hubstar.firebasestorage.app",
+    messagingSenderId: "648117598711",
+    appId: "1:648117598711:web:58c407311ef170815616f2",
+    measurementId: "G-43VZT27907"
+  };
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+const chatRef = db.ref("carora/messages");
+
+/* UI */
+const chat = document.getElementById("chat");
+const input = document.getElementById("input");
+
+/* SEND MESSAGE */
+function send(){
+  const text = input.value.trim();
+  if(!text) return;
+
+  chatRef.push({
+    role:"user",
+    text,
+    time:Date.now()
+  });
+
+  fakeAI(text);
+  input.value="";
+}
+
+/* FAKE AI (replace later if you want) */
+function fakeAI(q){
+  setTimeout(()=>{
+    chatRef.push({
+      role:"ai",
+      text:"⚡ Carora AI logged this in database → "+q,
+      time:Date.now()
+    });
+  },800);
+}
+
+/* LOAD FROM DATABASE */
+chatRef.limitToLast(100).on("child_added",snap=>{
+  const m = snap.val();
+  const div=document.createElement("div");
+  div.className="msg "+m.role;
+  div.textContent=m.text;
+  chat.appendChild(div);
+  chat.scrollTop=chat.scrollHeight;
+});
+</script>
+</body>
+</html>
+

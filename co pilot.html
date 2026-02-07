@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* Copilot colors */
+            --mainColor: #00eaff;
+            --secondaryColor: #ff00ff;
+            --bgColorStart: #000a12;
+            --bgColorEnd: #000000;
+            --glowIntensity: 8; /* Increased base glow */
+            --glowColor: #00eaff;
+            --shadowColor: #ff00ff;
+        }
+
+        /* --- Full-Screen Layout & Animated Background --- */
+        body {
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at 50% 50%, var(--bgColorStart) 30%, var(--bgColorEnd) 100%);
+            font-family: "Poppins", sans-serif;
+            color: #fff;
+            overflow: hidden;
+        }
+        
+        /* Animated Grid Background - More Intense */
+        #animated-grid {
+            position: fixed;
+            inset: 0;
+            z-index: -2; /* Ensure it's behind the widget */
+            background-image: 
+                /* Horizontal Lines (Blue) */
+                linear-gradient(0deg, transparent 95%, rgba(0, 234, 255, 0.15) 100%), 
+                /* Vertical Lines (Magenta) */
+                linear-gradient(90deg, transparent 95%, rgba(255, 0, 255, 0.15) 100%);
+            background-size: 80px 80px;
+            animation: moveGrid 10s linear infinite, colorShift 15s infinite alternate;
+            filter: blur(1px);
+        }
+        @keyframes moveGrid {
+            from { background-position: 0 0; }
+            to { background-position: 80px 80px; }
+        }
+        @keyframes colorShift {
+            0% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+            100% { opacity: 0.5; }
+        }
+
+        /* --- Carora Widget STYLES (Extreme Neon) --- */
+        .copilot-widget {
+            position: relative;
+            width: 600px; /* Max size */
+            max-width: 95vw;
+            background: rgba(0, 0, 0, 0.7); /* Darker background */
+            border-radius: 30px;
+            box-shadow: 
+                0 0 100px var(--glowColor), /* Strong inner glow */
+                0 0 200px var(--shadowColor); /* Strong outer halo */
+            border: 4px solid var(--mainColor);
+            z-index: 100;
+            overflow: hidden;
+            animation: copilotFadeIn 1.2s, neonPulse 3s infinite alternate;
+            backdrop-filter: blur(40px) brightness(1.2); /* Extreme blur/brightness */
+            perspective: 1000px; /* For 3D text effect */
+        }
+        @keyframes copilotFadeIn {
+            from { opacity: 0; transform: scale(0.5) rotateX(20deg); }
+            to { opacity: 1; transform: scale(1) rotateX(0deg); }
+        }
+        @keyframes neonPulse {
+            0% { box-shadow: 0 0 100px var(--glowColor), 0 0 200px var(--shadowColor); }
+            100% { box-shadow: 0 0 150px var(--shadowColor), 0 0 300px var(--glowColor); }
+        }
+        
+        /* Neon Dots Container (Overlay) */
+        .neon-dots-container {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 50;
+        }
+        .widget-dot {
+            position: absolute;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            opacity: 0.3;
+            animation: dotFloat 15s linear infinite;
+        }
+        @keyframes dotFloat {
+            0% { transform: translate(0, 0); opacity: 0.3; }
+            50% { transform: translate(500px, 200px); opacity: 0.7; }
+            100% { transform: translate(0, 0); opacity: 0.3; }
+        }
+
+        /* Header Styles */
+        .copilot-header {
+            background: linear-gradient(90deg, var(--mainColor) 30%, var(--secondaryColor) 100%);
+            color: #fff;
+            padding: 22px 30px;
+            font-size: 1.6em;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            border-bottom: 3px solid var(--mainColor);
+            box-shadow: 0 0 30px var(--mainColor) inset; /* Inner shadow for depth */
+            font-family: 'Orbitron', 'Poppins', sans-serif;
+            position: relative;
+        }
+        /* Header Scanline Effect */
+        .copilot-header::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(rgba(255,255,255,0), rgba(255,255,255,0.1) 50%, rgba(255,255,255,0));
+            animation: scanLine 6s linear infinite;
+        }
+        @keyframes scanLine {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+
+        .copilot-header i {
+            font-size: 2em;
+            filter: drop-shadow(0 0 15px #fff) drop-shadow(0 0 25px var(--secondaryColor));
+        }
+        .copilot-header .carora {
+            font-size: 1.8em;
+            /* Holographic Text Effect */
+            text-shadow: 
+                0 0 10px #fff,
+                -2px 0 25px var(--mainColor),
+                2px 0 25px var(--secondaryColor),
+                0 0 60px var(--mainColor),
+                0 0 90px var(--secondaryColor);
+            transform: skew(-5deg) translateZ(10px);
+        }
+        
+        /* Body Styles */
+        .copilot-body {
+            padding: 30px;
+            font-size: 1.15em;
+            min-height: 250px;
+            max-height: 350px;
+            overflow-y: auto;
+            background: rgba(0,0,0,0.5); /* Semi-transparent black */
+            border-bottom: 2px dashed rgba(0, 234, 255, 0.5);
+            animation: copilotBodyPulse 1.5s infinite alternate; /* Faster pulse */
+            position: relative;
+        }
+        @keyframes copilotBodyPulse {
+            0% { box-shadow: 0 0 20px var(--glowColor); }
+            100% { box-shadow: 0 0 45px var(--shadowColor); }
+        }
+        
+        /* Message Styles */
+        .copilot-msg {
+            padding: 12px 18px;
+            border-radius: 15px;
+            background: rgba(0,234,255,0.15); /* More visible background */
+            box-shadow: 0 0 15px rgba(0, 234, 255, 0.5), 0 0 25px rgba(255, 0, 255, 0.3);
+            font-weight: 300;
+        }
+        .copilot-msg.user {
+            background: rgba(255,0,255,0.18);
+            color: var(--secondaryColor);
+            text-shadow: 0 0 5px var(--secondaryColor);
+            font-weight: 600;
+        }
+
+        /* Footer Styles */
+        .copilot-footer {
+            gap: 12px;
+            padding: 20px 25px;
+            background: rgba(0, 234, 255, 0.1);
+            border-top: 1px solid var(--mainColor);
+        }
+        .copilot-footer input {
+            padding: 15px 20px;
+            border-radius: 20px;
+            background: rgba(0,0,0,0.4);
+            color: var(--mainColor);
+            box-shadow: 0 0 15px var(--glowColor);
+            border: 2px solid var(--mainColor);
+            transition: all 0.2s;
+        }
+        .copilot-footer input:focus {
+            box-shadow: 0 0 35px var(--shadowColor);
+            border-color: var(--secondaryColor);
+        }
+        .copilot-footer button {
+            padding: 15px 25px;
+            font-size: 1.1em;
+            border-radius: 20px;
+            box-shadow: 0 0 25px var(--glowColor);
+            text-shadow: 0 0 10px #fff;
+        }
+        .copilot-footer button:hover {
+            box-shadow: 0 0 40px var(--shadowColor);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="animated-grid"></div>
+
+    <div class="copilot-widget" id="copilotWidget">
+        <div class="neon-dots-container" id="dotsContainer"></div>
+
+        <div class="copilot-header">
+            <i class="fa-solid fa-car-side"></i>
+            <span class="carora">CARORA MAX AI</span>
+        </div>
+        <div class="copilot-body" id="copilotBody">
+            <div class="copilot-msg">
+                💥 **ENGAGEMENT INITIATED!** I am the **MAXIMUM EFFECTS CARORA AI**, optimized for high-intensity assistance.<br>
+                **Holographic Tip:** Ask me anything about the most advanced features of the system.<br>
+                **Try:** "Show me the ultimate system customization options."
+            </div>
+        </div>
+        <div class="copilot-footer">
+            <input type="text" id="copilotInput" placeholder="ENTER QUERY // PROCESSING POWER MAXIMIZED...">
+            <button id="copilotSend"><i class="fa-solid fa-paper-plane"></i> SEND</button>
+        </div>
+    </div>
+    
+    <script>
+    const copilotBody = document.getElementById('copilotBody');
+    const copilotInput = document.getElementById('copilotInput');
+    const copilotSend = document.getElementById('copilotSend');
+    const dotsContainer = document.getElementById('dotsContainer');
+
+    // --- Dot generation for widget overlay ---
+    for(let i=0; i < 30; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'widget-dot';
+        dot.style.width = (4 + Math.random() * 6) + 'px';
+        dot.style.height = dot.style.width;
+        dot.style.background = Math.random() > 0.5 ? 'var(--mainColor)' : 'var(--secondaryColor)';
+        dot.style.boxShadow = `0 0 10px ${dot.style.background}`;
+        dot.style.top = Math.random() * 100 + '%';
+        dot.style.left = Math.random() * 100 + '%';
+        dot.style.animationDuration = (12 + Math.random() * 10) + 's';
+        dot.style.animationDelay = (-1 * Math.random() * 10) + 's';
+        dotsContainer.appendChild(dot);
+    }
+    
+    function caroraReply(msg) {
+        let answer = "";
+        msg = msg.trim().toLowerCase();
+        if (!msg) return;
+        
+        // --- User Message Display ---
+        const userMsg = document.createElement('div');
+        userMsg.className = 'copilot-msg user';
+        userMsg.textContent = copilotInput.value;
+        copilotBody.appendChild(userMsg);
+
+        // --- Bot Logic (Simulated Extreme Replies) ---
+        if (msg.includes("customization") || msg.includes("ultimate")) {
+    answer = "🤯 **ACCESS GRANTED!** The Ultimate System Customization Panel allows for real-time volumetric display settings, neural interface calibration, and hyper-spectrum color profiling.";
+} else if (msg.includes("engine") || msg.includes("specs")) {
+    answer = "The engine specs are currently being broadcast via the main diagnostic holographic interface. Key metrics: **980 HP**, **Plasma Injection**, and **Quantum Field Drive** engaged.";
+} else if (msg.includes("dashboard") || msg.includes("system")) {
+    answer = "The core system utilizes a multi-layered quantum entanglement display matrix. Navigation is primarily handled by the **Orbital Sidebar Menu Protocol**.";
+} else if (msg.includes("carora") || msg.includes("who are you")) {
+    answer = "I am **CARORA MAX AI**, a Level 7 Diagnostic and Guidance Construct, deployed to provide maximum informational velocity to the pilot. **IDENTIFICATION CONFIRMED.**";
+}
+// --- FORMALIZED EXPANDABLE SYSTEM ARCHITECTURE ---
+
+// --- Core Systems Status and Control (Category 1) ---
+else if (msg.includes("startup") || msg.includes("boot")) {
+    answer = "🔧 **BOOT SEQUENCE INITIATED** — Quantum Core systems are achieving operational spin, neural firmware synchronization is in progress, and hyperlane alignment is commencing. System readiness is projected in T-minus 3… 2… 1.";
+} else if (msg.includes("shutdown") || msg.includes("power off")) {
+    answer = "🧊 **SYSTEM DEACTIVATION PROTOCOL** — Plasma coils have been disengaged, and cryogenic channels are activated. A complete and orderly system shutdown is currently underway.";
+} else if (msg.includes("diagnostic") || msg.includes("check")) {
+    answer = "🩺 Executing a full-spectrum systems diagnostic analysis… All auxiliary subsystems are confirmed to be fully operational.";
+} else if (msg.includes("health") || msg.includes("status")) {
+    answer = "📊 Comprehensive System Health Report: **100%**. All neural, plasma, and phase-drive components are reporting optimal function.";
+} else if (msg.includes("reload") || msg.includes("restart")) {
+    answer = "🔄 System reload operation is in progress. Quantum data buffers have been successfully flushed and reset.";
+}
+
+// --- Propulsion and Energy Management (Category 2) ---
+else if (msg.includes("fuel") || msg.includes("energy")) {
+    answer = "⚡ Primary energy reserves are maintained at **87%**. The reactor utilizes dual-phase ionized plasma cycles, and output stability is confirmed.";
+} else if (msg.includes("core") || msg.includes("reactor")) {
+    answer = "☢️ The Reactor Core is stabilizing rotation at **12,000 RPM**. The plasma stream remains completely stabilized.";
+} else if (msg.includes("boosters") || msg.includes("thrusters")) {
+    answer = "🔥 Thruster units are fully calibrated. Plasma exhaust channels have been verified clear for maximum output capability.";
+} else if (msg.includes("ignition") || msg.includes("start engine")) {
+    answer = "🔥 The primary Ignition Coil has been successfully engaged — the engine is initiating operational output.";
+} else if (msg.includes("eco") || msg.includes("efficiency")) {
+    answer = "🍃 Eco-Drive Protocol has been activated. Energy consumption has been successfully reduced by **63%**.";
+}
+
+// --- Navigation and Route Planning (Category 3) ---
+else if (msg.includes("navigation") || msg.includes("route")) {
+    answer = "🧭 The Quantum Navigation Grid is successfully synchronized. Triangulating multi-orbit trajectories utilizing the Stellar Mapping Array… System is prepared for destination parameter upload.";
+} else if (msg.includes("map") || msg.includes("location")) {
+    answer = "🗺️ The Geo-holographic map is deployed. Tracking data is actively being received from 12 satellites and 3 deep-range beacon units.";
+} else if (msg.includes("route calc") || msg.includes("pathfind")) {
+    answer = "🧭 Executing QuantumPath AI algorithm… The optimal operational route trajectory is currently being projected.";
+} else if (msg.includes("trip") || msg.includes("distance")) {
+    answer = "🧮 The Distance Calculator module is online — projecting estimated travel time and parameters.";
+} else if (msg.includes("terrain") || msg.includes("offroad")) {
+    answer = "⛰️ Terrain Adaptation Mode is activated. Suspension system is adjusting dynamically to the detected environmental factors.";
+}
+
+// --- Defense and Security Systems (Category 4) ---
+else if (msg.includes("weapons") || msg.includes("defense")) {
+    answer = "🛡️ **DEFENSE SUITE STATUS: ONLINE** — Particle shielding efficacy confirmed, EMP counterwave array integrity verified, and photon-turret diagnostics have been successfully completed.";
+} else if (msg.includes("shield") || msg.includes("forcefield")) {
+    answer = "🛡️ **FORCEFIELD BARRIER STATUS: ACTIVE** — The primary Ion barrier remains stable and fully functional.";
+} else if (msg.includes("stealth") || msg.includes("cloak")) {
+    answer = "🕶️ **STEALTH MODULATION ACTIVE** — The emission signature has been reduced by **99.7%**. Sensor detection is currently negated.";
+} else if (msg.includes("secure") || msg.includes("lock")) {
+    answer = "🔒 Vehicle lockdown is activated. All primary entry points are now magnetically and securely sealed.";
+} else if (msg.includes("danger") || msg.includes("risk")) {
+    answer = "⚠️ Full-spectrum risk analysis has been executed. Current Threat Level: **Zero** within active radar limitations.";
+}
+
+// --- NEW CATEGORIES FOR EXPANSION ---
+
+// --- Logistics and Cargo Management (Category 5) ---
+else if (msg.includes("cargo") || msg.includes("payload")) {
+    answer = "📦 **LOGISTICS MANIFEST VERIFIED** — Payload mass computed at **14.8 metric tons**. Inertial dampeners are calibrated for sustained acceleration profile.";
+} else if (msg.includes("balance") || msg.includes("weight distribution")) {
+    answer = "⚖️ Mass equilibrium assessed: Center of gravity confirmed at **99.9% optimization**. Stabilization counter-thrusters are on standby.";
+} else if (msg.includes("docking") || msg.includes("landing gear")) {
+    answer = "⚓ **DOCKING SEQUENCE INITIATED** — Gravimetric stabilizers are engaged. Approach vectors are calculated for a zero-impact terminal phase.";
+} else if (msg.includes("hatch") || msg.includes("bay door")) {
+    answer = "🚪 Cargo Bay pressurization normalized. Hatch sealing mechanism is disengaged; clearance for access is granted.";
+} else if (msg.includes("teleport") || msg.includes("transfer")) {
+    answer = "🔗 Matter Transfer Relay engaged. Establishing a quantum entanglement link for secure data packet transmission.";
+}
+
+// --- Advanced Sensory and Environmental Systems (Category 6) ---
+else if (msg.includes("atmos") || msg.includes("air composition")) {
+    answer = "🌬️ Atmospheric analysis complete: Oxygen saturation confirmed at **20.95%**. Environmental scrubbers are operating at optimal flux rate.";
+} else if (msg.includes("radiation") || msg.includes("hazards")) {
+    answer = "☢️ Ambient background radiation levels are within the nominal range. Shielding field integrity is maintained at **99.98%**.";
+} else if (msg.includes("vitals") || msg.includes("life support")) {
+    answer = "🩺 Life Support Systems reporting nominal function. Cabin pressure differential is stabilized. Respiration cycle is maintained.";
+} else if (msg.includes("seismic") || msg.includes("ground motion")) {
+    answer = "🌋 **SEISMIC DETECTOR ACTIVE** — Recording minor localized ground oscillations. Structural integrity stress factors are non-critical.";
+} else if (msg.includes("spectro") || msg.includes("chemical analysis")) {
+    answer = "🧪 Spectroscopic analysis deployed. Identifying unknown compounds… Classification pending against the Galactic Element Index.";
+}
+
+// --- Communication and Data Exchange (Category 7) ---
+else if (msg.includes("broadcast") || msg.includes("signal out")) {
+    answer = "📢 Broadcasting the encoded message across the designated secure channel network.";
+} else if (msg.includes("network") || msg.includes("link status")) {
+    answer = "📶 Quantum Network backbone connection confirmed. Data packet throughput measures **4.1 terabits per second**; latency is negligible.";
+} else if (msg.includes("encryption") || msg.includes("scramble")) {
+    answer = "🔑 Data Encryption standard implemented: **Rift-Cipher 7.0**. All external communication streams are protected by a 512-bit key.";
+} else if (msg.includes("comm array") || msg.includes("dish alignment")) {
+    answer = "📡 Communication Array 3 is realigned to target coordinates: **Sector designation 'Epsilon-7'**. Transmission gain is optimized.";
+} else if (msg.includes("receive") || msg.includes("listen")) {
+    answer = "👂 Passive signal acquisition protocol engaged. Scanning the electromagnetic spectrum for encoded reply bursts.";
+}
+
+// --- Hyperspace and Dimensional Operations (Category 8) ---
+else if (msg.includes("hyperdrive") || msg.includes("warp")) {
+    answer = "⚡ **HYPERDRIVE SYSTEM STATUS: ARMED** — Warp tunnel dimensional mapping is complete. Velocity breach capability is attainable in **0.4 seconds**.";
+} else if (msg.includes("rift") || msg.includes("dimensional stability")) {
+    answer = "🌌 Dimensional Field stability confirmed. Energy consumption for maintaining the localized space-time rift is within acceptable parameters.";
+} else if (msg.includes("phase") || msg.includes("shift mode")) {
+    answer = "🧿 **PHASE SHIFT ENGAGED** — Molecular coherence adjusted to bypass standard physical constraints. Traversal integrity is confirmed.";
+} else if (msg.includes("vortex") || msg.includes("spiral")) {
+    answer = "🌀 Vortex generators are actively spinning — atmospheric turbulence is confirmed to be under control.";
+} else if (msg.includes("stasis") || msg.includes("freeze")) {
+    answer = "❄️ Stasis Chamber is confirmed active — temporal freezing effect remains minimal. Energy isolation achieved.";
+}
+
+// --- Holographic and Display Systems (Category 9) ---
+else if (msg.includes("holo") || msg.includes("hologram")) {
+    answer = "🖼️ Holographic Projector Array operational. Rendering data visualizations in full **12K resolution** with dynamic depth-of-field compensation.";
+} else if (msg.includes("matrix") || msg.includes("grid")) {
+    answer = "🔲 The Grid Matrix is successfully engaged. Rendering multiple superimposed holographic data layers.";
+} else if (msg.includes("reflection") || msg.includes("mirror")) {
+    answer = "🪞 Holographic mirrors are successfully deployed, providing **4K visual clarity**.";
+} else if (msg.includes("interface") || msg.includes("ui")) {
+    answer = "💻 User Interface configuration: Switched to **Tactical Command Layout**. Haptic feedback intensity is maximized.";
+} else if (msg.includes("overlay") || msg.includes("information view")) {
+    answer = "👁️ Sensor Data Overlay active. Displaying real-time external telemetry directly onto the canopy transparency.";
+}
+
+// --- Maintenance and Automation (Category 10) ---
+else if (msg.includes("repair") || msg.includes("fix")) {
+    answer = "🔧 Auto-repair nanobots have been activated. They are currently patching microfractures and recalibrating system nodes.";
+} else if (msg.includes("auto") || msg.includes("smart")) {
+    answer = "🤖 Smart Mode Artificial Intelligence has been activated. The system is authorized to make dynamic, real-time operational decisions.";
+} else if (msg.includes("calibrate") || msg.includes("align")) {
+    answer = "📐 The Calibration Sequence is initiated… Primary and secondary sensor arrays are currently being aligned.";
+} else if (msg.includes("oil") || msg.includes("lubricant")) {
+    answer = "💧 Molecular friction dampeners replenished. Primary fluid dynamic circuits are confirmed to be operating at peak viscosity.";
+} else if (msg.includes("purge") || msg.includes("flush")) {
+    answer = "🧽 System purge cycle commencing. Cleaning internal conduits of ionic residue and micro-contaminants.";
+}
+
+// --- END OF FORMALIZED EXPANSION SKELETON ---
+/* ---------------------------------------------------
+   100 NEW ULTRA FUTURISTIC COMMAND RESPONSES
+--------------------------------------------------- */
+
+else if (msg.includes("startup") || msg.includes("boot")) {
+    answer = "🔧 **BOOT SEQUENCE INITIATED** — Quantum cores spinning up, neural firmware syncing, hyperlanes aligning. System live in 3…2…1.";
+} else if (msg.includes("shutdown") || msg.includes("power off")) {
+    answer = "🧊 **SYSTEM COOL-DOWN** — Plasma coils disengaged, cryo-channels activated. Full shutdown in progress.";
+} else if (msg.includes("weapons") || msg.includes("defense")) {
+    answer = "🛡️ **DEFENSE SUITE ONLINE** — Particle shielding, EMP counterwave arrays, and photon-turret diagnostics completed.";
+} else if (msg.includes("navigation") || msg.includes("route")) {
+    answer = "🧭 Quantum NavGrid synced! Triangulating multi-orbit paths through the Stellar Mapping Array… ready for destination upload.";
+} else if (msg.includes("temperature") || msg.includes("heat")) {
+    answer = "🔥 Heat levels stable. Cryo-liquid routing at 92% efficiency. Thermal cores operating within optimal variance.";
+} else if (msg.includes("fuel") || msg.includes("energy")) {
+    answer = "⚡ Energy reserves at **87%**. Reactor using dual-phase ionized plasma cycles. Output stable.";
+} else if (msg.includes("turbo") || msg.includes("boost")) {
+    answer = "🚀 **MEGA-BOOST ENGAGED** — Tri-phase accelerator coils locked. Maximum thrust achievable for 11.7 seconds.";
+} else if (msg.includes("pilot") || msg.includes("driver")) {
+    answer = "🧑‍✈️ Pilot vitals nominal. Neural-sync latency at **0.0024 ms**. Cognitive uplink secured.";
+} else if (msg.includes("ai") || msg.includes("assistant")) {
+    answer = "🤖 CARORA MAX AI running at peak computational velocity — 9.3 trillion ops/sec.";
+} else if (msg.includes("warning") || msg.includes("alert")) {
+    answer = "⚠️ **ALERT DISPLAY** — Scanning for anomalies… none detected within 400m hyper-radius.";
+} else if (msg.includes("battery") || msg.includes("charge")) {
+    answer = "🔋 Battery matrix holding charge across all 12 sub-cells. Expected runtime: **91 hours**.";
+} else if (msg.includes("stealth") || msg.includes("cloak")) {
+    answer = "🕶️ **STEALTH MODE ENABLED** — Emission signature reduced by 99.7%. Sensors undetectable.";
+} else if (msg.includes("camera") || msg.includes("vision")) {
+    answer = "📸 OmniVision HDR system active. Rendering ultraviolet, infrared, and quantum-layer spectrums.";
+} else if (msg.includes("scan") || msg.includes("analyze")) {
+    answer = "🔍 Conducting deep-environment scan… molecular and thermal readings locked.";
+} else if (msg.includes("music") || msg.includes("audio")) {
+    answer = "🎵 Audio core online — Spatial Surround Hyperwave speakers calibrated for 4D playback.";
+} else if (msg.includes("lights") || msg.includes("neon")) {
+    answer = "💡 NeonFlux lighting synced. Pulse frequency adjustable via HoloDeck light panel.";
+} else if (msg.includes("speed") || msg.includes("acceleration")) {
+    answer = "⚡ Velocity output capped at **Mach 2.1** for safety. Override available on command.";
+} else if (msg.includes("map") || msg.includes("location")) {
+    answer = "🗺️ Geo-holo map deployed. Tracking 12 satellites and 3 deep-range beacons.";
+} else if (msg.includes("stability") || msg.includes("control")) {
+    answer = "🌀 Stability Vector Control active. Drift compensation at **99.3%** accuracy.";
+} else if (msg.includes("repair") || msg.includes("fix")) {
+    answer = "🔧 Auto-repair nanobots activated — patching microfractures and recalibrating nodes.";
+} else if (msg.includes("health") || msg.includes("status")) {
+    answer = "📊 System health: **100%**. All neural, plasma, and phase-drive components optimal.";
+} else if (msg.includes("core") || msg.includes("reactor")) {
+    answer = "☢️ Reactor core spinning at 12,000 RPM. Plasma stream fully stabilized.";
+} else if (msg.includes("boosters") || msg.includes("thrusters")) {
+    answer = "🔥 Thrusters calibrated. Plasma exhaust channels cleared for max output.";
+} else if (msg.includes("overheat") || msg.includes("hot")) {
+    answer = "🧊 Overheat protection active. Cryo-cooling channels rerouted for rapid stabilization.";
+} else if (msg.includes("permissions") || msg.includes("access")) {
+    answer = "🔐 Access-level verified: **Tier 5 Operator**. Advanced panel unlocked.";
+} else if (msg.includes("protocol") || msg.includes("mode")) {
+    answer = "📘 Protocol loaded: Hyperlane Navigation Mode. All systems in transit configuration.";
+} else if (msg.includes("weather") || msg.includes("atmosphere")) {
+    answer = "🌩️ Atmospheric sensors reading micro-pressure fronts. Displaying live weather telemetry.";
+} else if (msg.includes("wifi") || msg.includes("network")) {
+    answer = "📶 Network link stable — latency near zero. Quantum burst uplink ready.";
+} else if (msg.includes("alarms") || msg.includes("sound")) {
+    answer = "🔊 Sonic alert levels set to Adaptive Mode. Volume auto-adjusts to environment.";
+} else if (msg.includes("gravity") || msg.includes("g-force")) {
+    answer = "🌀 G-force dampeners calibrated for comfort. Maximum safe turn velocity updated.";
+} else if (msg.includes("bio") || msg.includes("fingerprint")) {
+    answer = "🧬 Bio-security scan complete — identity locked and verified.";
+} else if (msg.includes("mode") || msg.includes("preset")) {
+    answer = "🛠️ Mode applied: **Quantum Sport+**. Throttle sensitivity increased.";
+} else if (msg.includes("drift") || msg.includes("slide")) {
+    answer = "🌀 Drift Control AI enabled. Rear stabilizers set to dynamic response.";
+} else if (msg.includes("turret") || msg.includes("cannon")) {
+    answer = "🔫 Warning: Weapon systems mock-mode active. No live ammo present.";
+} else if (msg.includes("quantum") || msg.includes("phase")) {
+    answer = "🌐 Quantum Phase Field stabilized. Multilayer operations safe.";
+} else if (msg.includes("secure") || msg.includes("lock")) {
+    answer = "🔒 Vehicle lockdown activated. All entry points magnetically sealed.";
+} else if (msg.includes("danger") || msg.includes("risk")) {
+    answer = "⚠️ Risk analysis performed. Threat level: **Zero** within radar limits.";
+} else if (msg.includes("fuel cell") || msg.includes("reactive")) {
+    answer = "🔋 Fuel cells charged — dual-phase hydrogen compression optimal.";
+} else if (msg.includes("interior") || msg.includes("inside")) {
+    answer = "🛋️ Interior climate set to 21°C. Ambient lighting synced.";
+} else if (msg.includes("exterior") || msg.includes("outside")) {
+    answer = "🚗 Exterior sensors detect stable surroundings. Paint-shield polarization active.";
+} else if (msg.includes("motion") || msg.includes("move")) {
+    answer = "🏎️ Motion controllers online — awaiting navigation vector.";
+} else if (msg.includes("update") || msg.includes("upgrade")) {
+    answer = "⬆️ Firmware Upgrade Prepared: Neural patch v9.8 available.";
+} else if (msg.includes("vehicle") || msg.includes("car")) {
+    answer = "🚘 Vehicle registry synced: Carora HyperDrive Platform recognized.";
+}
+else if (msg.includes("hyperdrive") || msg.includes("warp")) {
+    answer = "⚡ **HYPERDRIVE ARMED** — Warp tunnel mapping complete. Velocity breach possible in 0.4 seconds.";
+} else if (msg.includes("diagnostic") || msg.includes("check")) {
+    answer = "🩺 Running full-spectrum diagnostics… all subsystems operational.";
+} else if (msg.includes("pulse") || msg.includes("vibration")) {
+    answer = "💓 Pulse dampeners active. Cabin vibration reduced by 97%.";
+} else if (msg.includes("thrill") || msg.includes("fun")) {
+    answer = "🔥 Adrenaline mode enabled — cockpit haptics amplified.";
+} else if (msg.includes("quantify") || msg.includes("measure")) {
+    answer = "📏 Measurement grid calibrated to nano-level precision.";
+} else if (msg.includes("compression") || msg.includes("density")) {
+    answer = "📦 Density field stabilized. Molecular compression enabled.";
+} else if (msg.includes("boost mode") || msg.includes("hyperboost")) {
+    answer = "🚀 **HYPERBOOST READY** — Aligning triple-coil flux engines.";
+} else if (msg.includes("reload") || msg.includes("restart")) {
+    answer = "🔄 System reload in progress — quantum buffers flushed.";
+} else if (msg.includes("aero") || msg.includes("wing")) {
+    answer = "🛩️ Aerodynamic fins extended. Wind tunnel stabilization active.";
+} else if (msg.includes("route calc") || msg.includes("pathfind")) {
+    answer = "🧭 Running QuantumPath AI… optimal route projected.";
+} else if (msg.includes("optimize") || msg.includes("tune")) {
+    answer = "⚙️ Optimization matrix launched — tuning internal parameters.";
+} else if (msg.includes("pressure") || msg.includes("psi")) {
+    answer = "🧪 Internal pressure at safe threshold. No leaks detected.";
+} else if (msg.includes("shield") || msg.includes("forcefield")) {
+    answer = "🛡️ **FORCEFIELD ACTIVE** — Ion barrier stable.";
+} else if (msg.includes("steer") || msg.includes("wheel")) {
+    answer = "🕹️ Steering Nexus online — precision tracking enhanced.";
+} else if (msg.includes("night") || msg.includes("dark")) {
+    answer = "🌙 Night-vision optics activated. Gamma intensity boosted.";
+} else if (msg.includes("day") || msg.includes("bright")) {
+    answer = "☀️ Solar glare compensated using photon filters.";
+} else if (msg.includes("stats") || msg.includes("info")) {
+    answer = "📊 Displaying your real-time telemetry package.";
+} else if (msg.includes("silence") || msg.includes("mute")) {
+    answer = "🔇 Silent Mode enabled — all audio feedback muted.";
+} else if (msg.includes("animation") || msg.includes("fx")) {
+    answer = "🎛️ FX engine online — particle animations synced.";
+} else if (msg.includes("matrix") || msg.includes("grid")) {
+    answer = "🔲 Grid Matrix engaged. Rendering holographic layers.";
+} else if (msg.includes("control room") || msg.includes("command")) {
+    answer = "🏢 Command deck illuminated — awaiting input.";
+} else if (msg.includes("security scan") || msg.includes("verification")) {
+    answer = "🔍 Security verification complete — identity verified.";
+} else if (msg.includes("lockdown") || msg.includes("seal")) {
+    answer = "🔒 Full lockdown engaged. No unauthorized entry.";
+} else if (msg.includes("unseal") || msg.includes("release")) {
+    answer = "🔓 Magnetic seals disengaged — access open.";
+} else if (msg.includes("overclock") || msg.includes("max power")) {
+    answer = "💥 **OVERCLOCK MODE** — CPU thermal limit overridden.";
+} else if (msg.includes("eco") || msg.includes("efficiency")) {
+    answer = "🍃 Eco-Drive activated. Energy consumption reduced 63%.";
+} else if (msg.includes("calibrate") || msg.includes("align")) {
+    answer = "📐 Calibration sequence initiated… aligning sensors.";
+} else if (msg.includes("mission") || msg.includes("objective")) {
+    answer = "🎯 Current mission: OPERATION QUANTUM RUSH.";
+} else if (msg.includes("transmission") || msg.includes("gear")) {
+    answer = "⚙️ Transmission fluid stabilized — shifting seamless.";
+} else if (msg.includes("paint") || msg.includes("wrap")) {
+    answer = "🎨 Auto-wrap projection enabled. Pick any color spectrum.";
+} else if (msg.includes("satellite") || msg.includes("orbit")) {
+    answer = "🛰️ Satellite link locked. Orbital tracking synced.";
+} else if (msg.includes("smoke") || msg.includes("fog")) {
+    answer = "🌫️ Anti-Fog LiDAR enabled — vision crystal clear.";
+} else if (msg.includes("terrain") || msg.includes("offroad")) {
+    answer = "⛰️ Terrain mode activated — suspension adjusting dynamically.";
+} else if (msg.includes("radio") || msg.includes("transmit")) {
+    answer = "📡 Radio uplink transmitting at 4.3 GHz wideband.";
+} else if (msg.includes("history") || msg.includes("logs")) {
+    answer = "📁 Fetching system logs — displaying last 200 actions.";
+} else if (msg.includes("override") || msg.includes("manual")) {
+    answer = "🔧 Manual override granted. Proceed with caution.";
+} else if (msg.includes("charge mode") || msg.includes("regen")) {
+    answer = "🔋 Regenerative charge mode active — energy recovery boosted.";
+} else if (msg.includes("flow") || msg.includes("circulation")) {
+    answer = "💨 Internal airflow optimized — aerodynamic drag reduced.";
+} else if (msg.includes("impact") || msg.includes("crash")) {
+    answer = "🛡️ ImpactShield cushioning operational. Threat impact reduced.";
+} else if (msg.includes("expand") || msg.includes("extend")) {
+    answer = "🔼 Extendable modules deployed.";
+} else if (msg.includes("compact") || msg.includes("collapse")) {
+    answer = "🔽 Modules collapsed into compact mode.";
+} else if (msg.includes("auto") || msg.includes("smart")) {
+    answer = "🤖 Smart Mode activated. System makes dynamic decisions.";
+} else if (msg.includes("coolant") || msg.includes("liquid")) {
+    answer = "🧊 Coolant levels optimal — rerouting flow for stability.";
+} else if (msg.includes("reflection") || msg.includes("mirror")) {
+    answer = "🪞 Holo-mirrors deployed with 4K clarity.";
+} else if (msg.includes("record") || msg.includes("capture")) {
+    answer = "🎥 Recording feed stored in secure memory.";
+} else if (msg.includes("engineer") || msg.includes("dev")) {
+    answer = "🧪 Engineering Console: unlocked for advanced users.";
+} else if (msg.includes("rotate") || msg.includes("spin")) {
+    answer = "🔄 Rotational system active — gyro balance optimal.";
+} else if (msg.includes("backup") || msg.includes("restore")) {
+    answer = "💾 Backup fetched — restore ready.";
+} else if (msg.includes("stealth drive") || msg.includes("silent run")) {
+    answer = "🕶️ Stealth Drive: active. Emissions near zero.";
+} else if (msg.includes("dome") || msg.includes("shieldball")) {
+    answer = "🟢 Protective dome deployed around the vehicle.";
+} else if (msg.includes("vortex") || msg.includes("spiral")) {
+    answer = "🌀 Vortex generators spinning — turbulence controlled.";
+} else if (msg.includes("blade") || msg.includes("cut")) {
+    answer = "🔪 Cutting lasers prepped — safety lock engaged.";
+} else if (msg.includes("access point") || msg.includes("port")) {
+    answer = "🧷 Access port synced — ready for data injection.";
+} else if (msg.includes("frequency") || msg.includes("hertz")) {
+    answer = "📡 Frequency resonance peaked. Stability excellent.";
+} else if (msg.includes("zero") || msg.includes("null")) {
+    answer = "⭕ Null state reached — all outputs neutral.";
+} else if (msg.includes("tunnel") || msg.includes("rift")) {
+    answer = "🌌 Rift Tunnel stretching… dimensional alignment calibrated.";
+} else if (msg.includes("scan area") || msg.includes("surroundings")) {
+    answer = "📡 Area sweep complete — no threats detected.";
+} else if (msg.includes("module") || msg.includes("unit")) {
+    answer = "🔩 Additional module synced successfully.";
+} else if (msg.includes("broadcast") || msg.includes("signal out")) {
+    answer = "📢 Broadcasting encoded message across secure channel.";
+} else if (msg.includes("intake") || msg.includes("vent")) {
+    answer = "💨 Air intake vents purged — flow optimized.";
+} else if (msg.includes("time") || msg.includes("clock")) {
+    answer = "⏱️ Chrono-sync complete — internal clocks updated.";
+} else if (msg.includes("cosmic") || msg.includes("stellar")) {
+    answer = "🌠 Cosmic sensors online — star-mapping database open.";
+} else if (msg.includes("charge blast") || msg.includes("core shot")) {
+    answer = "💥 Charge Blaster primed — safety barrier active.";
+} else if (msg.includes("ramp") || msg.includes("jump")) {
+    answer = "🛫 Jump vectors aligned — trajectory locked.";
+} else if (msg.includes("override key") || msg.includes("token")) {
+    answer = "🗝️ Override token validated — elevated privileges active.";
+} else if (msg.includes("deploy") || msg.includes("launch")) {
+    answer = "🚀 Deployment sequence initialized — modules launching.";
+} else if (msg.includes("exit") || msg.includes("quit")) {
+    answer = "🚪 System ready for exit — closing modules cleanly.";
+} else if (msg.includes("engine temp") || msg.includes("heat core")) {
+    answer = "🔥 Engine core temperature stable — no overheating.";
+} else if (msg.includes("hyper loop") || msg.includes("maglev")) {
+    answer = "🛰️ Maglev booster rings charged — travel efficiency boosted.";
+} else if (msg.includes("trip") || msg.includes("distance")) {
+    answer = "🧮 Distance calculator online — projecting travel time.";
+} else if (msg.includes("bio heat") || msg.includes("pulse temp")) {
+    answer = "🌡️ Bio-heat sensors nominal — zero fluctuations.";
+} else if (msg.includes("engine map") || msg.includes("profile")) {
+    answer = "📘 Engine Map V3 loaded — torque redistribution active.";
+} else if (msg.includes("ignition") || msg.includes("start engine")) {
+    answer = "🔥 Ignition coil engaged — engine roaring online.";
+} else if (msg.includes("limit") || msg.includes("cap")) {
+    answer = "🛑 Output limit set. Safety compliance enabled.";
+} else if (msg.includes("unstable") || msg.includes("error core")) {
+    answer = "⚠️ Instability detected — automatic stabilization running.";
+} else if (msg.includes("hover") || msg.includes("float")) {
+    answer = "🛸 Hover system balanced — micro-lift thrusters engaged.";
+} else if (msg.includes("speed lock") || msg.includes("governor")) {
+    answer = "🔐 Speed governor active — override with authorization.";
+} else if (msg.includes("core link") || msg.includes("relay")) {
+    answer = "🔗 Core relay synchronized — data transfer at max speed.";
+} else if (msg.includes("pulse engine") || msg.includes("ion drive")) {
+    answer = "💫 Ion Pulse Drive spinning — minimal fuel usage.";
+} else if (msg.includes("exhaust") || msg.includes("burner")) {
+    answer = "🔥 Exhaust channels clear — burners firing clean.";
+} else if (msg.includes("thruster check") || msg.includes("boosters test")) {
+    answer = "🚀 Thrusters tested — all engines green.";
+} else if (msg.includes("phase lock") || msg.includes("dimension lock")) {
+    answer = "🧿 Dimensional Lock engaged — transitioning stabilized.";
+} else if (msg.includes("drone") || msg.includes("bot")) {
+    answer = "🤖 Auto-drone deployed — scanning perimeter now.";
+} else if (msg.includes("hazard") || msg.includes("danger zone")) {
+    answer = "⚠️ Hazard warning: environmental spikes detected.";
+} else if (msg.includes("neural") || msg.includes("mind")) {
+    answer = "🧠 Neural Sync active — latency zero-point achieved.";
+} else if (msg.includes("crystal") || msg.includes("shard")) {
+    answer = "💎 Crystal processor resonating with clean output.";
+} else if (msg.includes("mega") || msg.includes("ultra")) {
+    answer = "💥 Mega-Core Level unlocked — performance maximized.";
+} else if (msg.includes("sensor pack") || msg.includes("detectors")) {
+    answer = "📡 Sensor pack extended — capturing microfluctuations.";
+} else if (msg.includes("stasis") || msg.includes("freeze")) {
+    answer = "❄️ Stasis chamber active — temporal freezing minimal.";
+}
+
+
+        // --- Bot Message Display ---
+        const botMsg = document.createElement('div');
+        botMsg.className = 'copilot-msg';
+        
+        // Simulate intense processing delay
+        setTimeout(() => {
+            botMsg.innerHTML = "✨ **PROCESSING...** " + answer;
+            copilotBody.appendChild(botMsg);
+            copilotBody.scrollTop = copilotBody.scrollHeight;
+        }, 800); 
+
+        // Scroll to bottom and clear input
+        copilotBody.scrollTop = copilotBody.scrollHeight;
+        copilotInput.value = "";
+    }
+    
+    copilotSend.addEventListener('click', () => caroraReply(copilotInput.value));
+    copilotInput.addEventListener('keypress', e => {
+        if (e.key === 'Enter') caroraReply(copilotInput.value);
+    });
+    
+    // Initial welcome tip
+    setTimeout(() => {
+        const greet = document.createElement('div');
+        greet.className = 'copilot-msg';
+        greet.innerHTML = "⚡ **ALERT:** Expect high-fidelity responses. This module is operating at **PEAK PERFORMANCE**. 🏎️";
+        copilotBody.appendChild(greet);
+        copilotBody.scrollTop = copilotBody.scrollHeight;
+    }, 3000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg1:#051022; --bg2:#0b0f2a;
+      --neon-a:#00f7ff; --neon-b:#ff00d7; --neon-c:#ff8a00;
+      --glass: rgba(255,255,255,0.04);
+      --glass-2: rgba(255,255,255,0.02);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family:"Poppins",system-ui,Segoe UI,Roboto,Arial;
+      background: linear-gradient(120deg,var(--bg1),var(--bg2));
+      color:#e7f1ff;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow-y:auto;
+    }
+
+    /* Focus Ring for Accessibility */
+    *:focus-visible{
+        outline:2px solid var(--neon-a);
+        outline-offset:3px;
+    }
+
+    /* animated gradient header */
+    header{
+      position:relative;
+      padding:36px 20px;
+      text-align:center;
+      z-index:2;
+    }
+    header h1{
+      font-size:clamp(1.6rem,2.8vw,2.6rem);
+      letter-spacing:0.6px;
+      display:inline-block;
+      padding:10px 18px;
+      border-radius:12px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      box-shadow: 0 6px 36px rgba(0,0,0,0.6), 0 0 24px rgba(0,0,0,0.45);
+    }
+    header p{ margin-top:8px; opacity:0.85; color:#cfeaff }
+
+    /* moving neon gradient background */
+    .bg-anim{
+      position:fixed; inset:0; z-index:0; pointer-events:none;
+      background: radial-gradient(600px 300px at 10% 20%, rgba(0,255,255,0.06), transparent),
+                  radial-gradient(400px 200px at 90% 80%, rgba(255,0,215,0.04), transparent);
+      mix-blend-mode:screen;
+      filter: blur(40px) saturate(1.2);
+      animation: floatBG 14s ease-in-out infinite;
+      opacity:0.95;
+    }
+    @keyframes floatBG{ 0%{transform:translateY(0)}50%{transform:translateY(-40px)}100%{transform:translateY(0)} }
+
+    /* particles canvas */
+    canvas#bgParticles{ position:fixed; inset:0; z-index:0; pointer-events:none; mix-blend-mode:screen; }
+
+    .container{
+      position:relative; z-index:1;
+      max-width:1200px; margin:0 auto; padding:16px;
+    }
+
+    .controls{
+      display:flex; gap:12px; align-items:center; justify-content:center;
+      margin:14px 0 22px;
+      flex-wrap:wrap;
+    }
+
+    .search {
+      display:flex; gap:8px; align-items:center;
+      background:linear-gradient(180deg,var(--glass),var(--glass-2));
+      padding:10px; border-radius:999px; border:1px solid rgba(255,255,255,0.03);
+      box-shadow: 0 6px 30px rgba(0,0,0,0.5);
+      backdrop-filter: blur(8px);
+      transition: box-shadow .2s ease;
+    }
+    .search:focus-within{ box-shadow: 0 0 30px var(--neon-a), 0 0 50px var(--neon-b) }
+    .search input{
+      background:transparent; border:none; outline:none; color: #eaf6ff;
+      width:320px; font-size:0.98rem; padding:6px 8px;
+    }
+    .search .bot{
+      width:40px; height:40px; border-radius:50%;
+      background: conic-gradient(var(--neon-a), var(--neon-b), var(--neon-c));
+      box-shadow: 0 0 18px var(--neon-a), 0 0 30px var(--neon-b);
+      display:flex;align-items:center;justify-content:center; color:#001; font-weight:700;
+      transform:rotate(0deg);
+      animation: botSpin 6s linear infinite;
+    }
+    @keyframes botSpin{ to{ transform:rotate(360deg) } }
+
+    .chips{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:center; }
+    .chip{
+      padding:8px 14px; border-radius:999px; cursor:pointer; font-weight:600;
+      color:#001; background:linear-gradient(90deg,var(--neon-a),var(--neon-b));
+      box-shadow: 0 6px 28px rgba(0,0,0,0.45), 0 0 18px rgba(255,255,255,0.04);
+      transition: transform .16s ease, box-shadow .16s ease, opacity .18s;
+    }
+    .chip.ghost{ background:transparent; color:#d9f0ff; border:1px solid rgba(255,255,255,0.06); box-shadow:none }
+    .chip:hover{ transform:translateY(-6px); box-shadow:0 18px 50px rgba(0,0,0,0.6) }
+
+    /* car grid */
+    .car-grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fit,minmax(240px,1fr));
+      gap:18px;
+      padding:18px;
+      margin-bottom:36px;
+    }
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:16px; padding:12px; overflow:hidden; position:relative;
+      border:1px solid rgba(255,255,255,0.03);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+      transition: transform .25s cubic-bezier(.2,.9,.3,1), box-shadow .25s;
+      backdrop-filter: blur(8px);
+    }
+    .card:hover{ transform:translateY(-12px) scale(1.02); box-shadow:0 30px 80px rgba(0,0,0,0.7) }
+    .card .thumb{ width:100%; height:150px; border-radius:10px; object-fit:cover; display:block; box-shadow: inset 0 0 40px rgba(0,0,0,0.3) }
+    .card h3{ margin-top:10px; font-size:1.05rem; color:#fff }
+    .card p{ margin-top:6px; font-size:0.9rem; color:rgba(235,245,255,0.85) }
+    .tags{ display:flex; gap:8px; margin-top:10px; flex-wrap:wrap }
+    .tag{ font-size:12px; padding:6px 10px; border-radius:999px; color:#001; font-weight:700; background:linear-gradient(90deg,var(--neon-c),var(--neon-b)); box-shadow: 0 8px 26px rgba(0,0,0,0.45) }
+
+    /* modal */
+    .modal{
+      position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:9999;
+      background:linear-gradient(180deg, rgba(0,0,0,0.6), rgba(0,0,0,0.75));
+      backdrop-filter: blur(6px);
+    }
+    .modal.open{ display:flex }
+    .modal-inner{
+      width:min(900px,94vw); border-radius:14px; padding:18px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      box-shadow: 0 30px 120px rgba(0,0,0,0.8);
+      border:1px solid rgba(255,255,255,0.03);
+      display:flex; gap:16px; align-items:flex-start;
+    }
+    .modal-inner img{ width:320px; height:220px; object-fit:cover; border-radius:10px; flex:0 0 320px }
+    .modal-inner .meta{ flex:1 }
+    .close-btn{ 
+        margin-left:auto; background:transparent; color:#fff; border:none; font-size:1.1rem; cursor:pointer; 
+        transition: color .2s ease; padding:4px 8px; border-radius:4px;
+    }
+    .close-btn:hover{ color:var(--neon-a); text-shadow: 0 0 8px var(--neon-a); }
+
+    /* audio visualizer bar */
+    .vis {
+      height:6px; width:100%; display:flex; gap:2px; margin-top:8px;
+    }
+    .vis span{ flex:1; display:block; height:4px; background:linear-gradient(90deg,var(--neon-a),var(--neon-b)); opacity:0.12; border-radius:4px; transition:height .08s linear, opacity .08s }
+    footer{ text-align:center; padding:18px; color:rgba(220,240,255,0.8); font-size:13px }
+
+    /* responsive tweaks */
+    @media (max-width:720px){
+      .modal-inner{ flex-direction:column; align-items:center }
+      .modal-inner img{ width:90%; height:180px; flex:auto }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-anim" aria-hidden="true"></div>
+  <canvas id="bgParticles" aria-hidden="true"></canvas>
+
+  <header>
+    <h1>🚗 Car AI Hub</h1>
+    <p>Discover cars — filter, preview and listen. Enhanced neon visuals + audio visualizer.</p>
+  </header>
+
+  <main class="container" role="main">
+    <div class="controls" aria-hidden="false">
+      <div class="search" role="search" aria-label="Search cars">
+        <div class="bot" title="CarGenie">AI</div>
+        <input id="search" type="search" placeholder="Search by name or type (e.g. SUV, EV)..." aria-label="Search cars">
+        <button id="clear" class="chip ghost" title="Clear search">Clear</button>
+      </div>
+
+      <div class="chips" aria-label="Categories" id="chips">
+        <button class="chip" data-filter="all">All</button>
+        <button class="chip ghost" data-filter="SUV">SUV</button>
+        <button class="chip ghost" data-filter="Sedan">Sedan</button>
+        <button class="chip ghost" data-filter="EV">EV</button>
+        <button class="chip ghost" data-filter="MPV">MPV</button>
+        <button class="chip ghost" data-filter="Hatchback">Hatchback</button>
+      </div>
+    </div>
+
+    <section class="car-grid" id="carGrid" aria-live="polite"></section>
+
+    <div class="modal" id="modal" role="dialog" aria-modal="true" aria-hidden="true">
+      <div class="modal-inner" role="document">
+        <img id="modalImg" src="" alt="">
+        <div class="meta">
+          <div style="display:flex;gap:8px;align-items:center">
+            <h2 id="modalTitle" style="margin:0"></h2>
+            <button class="close-btn" id="modalClose" aria-label="Close">✕</button>
+          </div>
+          <p id="modalInfo" style="opacity:.9;margin-top:8px"></p>
+          <div class="tags" id="modalTags"></div>
+          <div style="margin-top:12px">
+            <button id="playSample" class="chip">Play Sample</button>
+            <button id="openDetail" class="chip ghost">More Details</button>
+          </div>
+
+          <div style="margin-top:12px">
+            <div style="opacity:.8;font-size:12px">Audio Visualizer</div>
+            <div class="vis" id="visualizer" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    🔥 Neon UI • Car AI Hub — Use keyboard: **Arrow Keys** navigate, **Enter** open, **Esc** close
+  </footer>
+
+  <audio id="bgAudio" crossorigin="anonymous" src="sounds/e.mp3" loop></audio>
+
+  <script>
+    // dataset
+    const cars = [
+      {name:'Tata Nexon', type:'SUV', info:'Compact SUV with strong safety and turbo engine.'},
+      {name:'Mahindra XUV700', type:'SUV', info:'Luxury tech SUV with ADAS and powerful performance.'},
+      {name:'MG Hector', type:'SUV', info:'Connected SUV with iSmart AI and voice control.'},
+      {name:'Hyundai Creta', type:'SUV',  info:'Popular family SUV with bold looks and comfort.'},
+      {name:'Kia Seltos', type:'SUV',  info:'Stylish SUV loaded with features and sporty design.'},
+      {name:'Toyota Fortuner', type:'SUV',  info:'Premium SUV with strong build and performance.'},
+      {name:'Honda City', type:'Sedan', img:'images/honda.jpg', info:'Elegant sedan with refined engine and smooth ride.'},
+      {name:'Maruti Swift', type:'Hatchback', img:'images/maruti.jpg', info:'Sporty hatchback with great mileage and style.'},
+      {name:'Jeep Compass', type:'SUV', img:'images/jeep.jpg', info:'Rugged SUV with 4x4 power and premium interior.'},
+      {name:'Skoda Slavia', type:'Sedan', img:'images/skoda.jpg', info:'European sedan with comfort and turbo performance.'},
+      {name:'Tata Tiago EV', type:'EV', img:'images/ev.jpg', info:'Affordable EV with practical range and compact size.'},
+      {name:'MG ZS EV', type:'EV', img:'images/mg.jpg', info:'Electric SUV with smart connectivity and long range.'},
+      {name:'Hyundai Ioniq 5', type:'EV', img:'images/hyundai.jpg', info:'Premium futuristic EV with ultra-fast charging.'},
+      {name:'Mahindra XUV400', type:'EV', img:'images/mahindra.jpg', info:'Electric SUV with strong torque and long range.'},
+      {name:'Toyota Innova Hycross', type:'MPV', img:'images/toyota.jpg', info:'Hybrid MPV with comfort and luxury features.'},
+      {name:'Kia Carens', type:'MPV', img:'images/kia.jpg', info:'Family MPV with modern tech and flexible seating.'},
+      {name:'Maruti XL6', type:'MPV', img:'images/maruti.jpg', info:'Stylish MPV with premium cabin and hybrid tech.'},
+      {name:'Honda Elevate', type:'SUV', img:'images/honda.jpg', info:'Compact SUV with advanced safety and bold design.'},
+      {name:'Skoda Kushaq', type:'SUV', img:'images/skoda.jpg', info:'Compact SUV with turbo engine and solid build.'},
+      {name:'Jeep Meridian', type:'SUV', img:'images/jeep.jpg', info:'Luxury 7-seater SUV with offroad power.'}
+    ];
+
+    // DOM refs
+    const grid = document.getElementById('carGrid');
+    const search = document.getElementById('search');
+    const chips = document.getElementById('chips');
+    const clearBtn = document.getElementById('clear');
+    const modal = document.getElementById('modal');
+    const modalImg = document.getElementById('modalImg');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalInfo = document.getElementById('modalInfo');
+    const modalTags = document.getElementById('modalTags');
+    const modalClose = document.getElementById('modalClose');
+    const playSample = document.getElementById('playSample');
+    const visualizerEl = document.getElementById('visualizer');
+    const bgAudio = document.getElementById('bgAudio');
+
+    // util: debounce
+    function debounce(fn, delay=200){
+      let t; return (...args)=>{ clearTimeout(t); t=setTimeout(()=>fn(...args),delay) }
+    }
+
+    // render grid
+    function cardHTML(car, idx){
+      // Added data-name attribute for easier targeting
+      return `
+        <article class="card" tabindex="0" data-idx="${idx}" data-name="${car.name.toLowerCase().replace(/\s/g,'-')}" role="button" aria-pressed="false">
+          <img class="thumb" src="${car.img}" alt="${car.name}">
+          <h3>${car.name}</h3>
+          <p>${car.info}</p>
+          <div class="tags"><span class="tag">${car.type}</span></div>
+        </article>
+      `;
+    }
+    
+    // Global function to update display
+    function display(list){
+      if(!list.length) grid.innerHTML = '<div style="padding:40px;text-align:center;opacity:.8">No results found.</div>';
+      else grid.innerHTML = list.map((c,i)=>cardHTML(c,i)).join('');
+      attachCardHandlers();
+      announceCount(); // Call announceCount here
+      // Reset focus index and focus first item if available
+      focusedIndex = 0;
+      const firstCard = grid.querySelector('.card');
+      if (firstCard) firstCard.focus();
+    }
+
+    // initial
+    display(cars);
+
+    // filtering
+    function filterBy(q, type){
+      q = (q||'').trim().toLowerCase();
+      let res = cars.filter(c=>{
+        const matchesQ = !q || c.name.toLowerCase().includes(q) || c.info.toLowerCase().includes(q) || c.type.toLowerCase().includes(q);
+        const matchesType = !type || type==='all' ? true : c.type === type;
+        return matchesQ && matchesType;
+      });
+      return res;
+    }
+
+    let activeFilter = 'all';
+    function applyFilter(){
+      const q = search.value;
+      display(filterBy(q, activeFilter));
+    }
+
+    const debouncedApply = debounce(applyFilter, 180);
+    search.addEventListener('input', debouncedApply);
+    clearBtn.addEventListener('click', ()=>{ search.value=''; applyFilter(); });
+
+    // chips click
+    chips.addEventListener('click', (e)=>{
+      const btn = e.target.closest('[data-filter]');
+      if(!btn) return;
+      activeFilter = btn.dataset.filter;
+      // update visual state
+      Array.from(chips.children).forEach(c=>c.classList.add('ghost'));
+      btn.classList.remove('ghost');
+      applyFilter();
+    });
+
+    // keyboard nav for cards
+    function attachCardHandlers(){
+      const items = Array.from(grid.querySelectorAll('.card'));
+      items.forEach(it=>{
+        it.addEventListener('click', ()=>openCard(parseInt(it.dataset.idx)));
+        it.addEventListener('keydown', (ev)=>{
+          if(ev.key === 'Enter') openCard(parseInt(it.dataset.idx));
+        });
+      });
+    }
+
+    // open modal
+    function openCard(idx){
+      const car = cars[idx];
+      if(!car) return;
+      modalImg.src = car.img;
+      modalImg.alt = car.name;
+      modalTitle.textContent = car.name;
+      modalInfo.textContent = car.info;
+      modalTags.innerHTML = `<span class="tag">${car.type}</span>`;
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden','false');
+      // Set focus to the close button for modal accessibility
+      modalClose.focus();
+      // start audio analyzer when modal opens
+      startVisualizer();
+      playSample.textContent = 'Play Sample'; // Reset text on open
+    }
+    
+    modalClose.addEventListener('click', closeModal);
+    modal.addEventListener('click', (e)=>{ if(e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeModal(); });
+
+    function closeModal(){
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden','true');
+      stopVisualizer();
+      // Return focus to the card that opened the modal
+      const focusedCard = document.querySelector(`.card[data-name="${modalTitle.textContent.toLowerCase().replace(/\s/g,'-')}"]`);
+      if (focusedCard) focusedCard.focus();
+    }
+
+    // Handle audio play/pause on button click
+    playSample.addEventListener('click', ()=>{
+        if(bgAudio.paused){
+            bgAudio.play().catch(()=>{});
+            playSample.textContent = 'Pause Sample';
+        } else {
+            bgAudio.pause();
+            playSample.textContent = 'Play Sample';
+        }
+    });
+
+
+    // particles background
+    const pCanvas = document.getElementById('bgParticles');
+    const pCtx = pCanvas.getContext('2d');
+    let pArr = [];
+    function resizeCanvas(){ pCanvas.width = innerWidth; pCanvas.height = innerHeight; }
+    window.addEventListener('resize', resizeCanvas); resizeCanvas();
+
+    function spawnParticles(n=90){
+      pArr = [];
+      for(let i=0;i<n;i++){
+        pArr.push({
+          x: Math.random()*pCanvas.width,
+          y: Math.random()*pCanvas.height,
+          vx: (Math.random()-0.5)*0.6,
+          vy: (Math.random()-0.5)*0.6,
+          r: 0.8 + Math.random()*2.4,
+          hue: Math.random()*360,
+          a: 0.06 + Math.random()*0.3
+        });
+      }
+    }
+    spawnParticles(120);
+    function drawParticles(){
+      pCtx.clearRect(0,0,pCanvas.width,pCanvas.height);
+      for(let p of pArr){
+        p.x += p.vx; p.y += p.vy;
+        p.a *= 0.999;
+        if(p.x < -10) p.x = pCanvas.width + 10;
+        if(p.x > pCanvas.width + 10) p.x = -10;
+        if(p.y < -10) p.y = pCanvas.height + 10;
+        if(p.y > pCanvas.height + 10) p.y = -10;
+        const g = pCtx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*6);
+        g.addColorStop(0, `hsla(${p.hue},100%,60%,${p.a})`);
+        g.addColorStop(1, `hsla(${(p.hue+40)%360},80%,40%,0)`);
+        pCtx.fillStyle = g;
+        pCtx.beginPath(); pCtx.arc(p.x,p.y,p.r,0,Math.PI*2); pCtx.fill();
+      }
+      requestAnimationFrame(drawParticles);
+    }
+    drawParticles();
+
+    // Audio visualizer setup
+    let audioCtx, analyser, dataArr, sourceNode, rafVis;
+    function ensureAudio(){
+      if(!audioCtx){
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 128;
+        dataArr = new Uint8Array(analyser.frequencyBinCount);
+        sourceNode = audioCtx.createMediaElementSource(bgAudio);
+        sourceNode.connect(analyser);
+        analyser.connect(audioCtx.destination);
+      }
+    }
+
+    // create visualizer bars
+    function createBars(n=32){
+      visualizerEl.innerHTML = '';
+      for(let i=0;i<n;i++){
+        const s = document.createElement('span');
+        visualizerEl.appendChild(s);
+      }
+    }
+    createBars(36);
+
+    function startVisualizer(){
+      ensureAudio();
+      if(audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{});
+      
+      // We only start rendering the visualizer, audio play is tied to the 'Play Sample' button now
+      function render(){
+        analyser.getByteFrequencyData(dataArr);
+        const bars = visualizerEl.children;
+        // Determine the number of bars to process based on analyser.frequencyBinCount
+        const numBars = Math.min(bars.length, analyser.frequencyBinCount); 
+        for(let i=0;i<numBars;i++){
+          const v = dataArr[i] || 0;
+          const h = Math.max(3, (v/255)*36);
+          bars[i].style.height = h + 'px';
+          bars[i].style.opacity = Math.min(1, 0.12 + v/255);
+        }
+        rafVis = requestAnimationFrame(render);
+      }
+      if(!rafVis) render(); // Only start the loop if it's not running
+    }
+    function stopVisualizer(){
+      if(rafVis) cancelAnimationFrame(rafVis);
+      rafVis = null;
+      // fade bars away
+      Array.from(visualizerEl.children).forEach(s=>{ s.style.height='4px'; s.style.opacity='0.08' });
+      // Pause audio and reset button text when modal is closed
+      bgAudio.pause();
+      playSample.textContent = 'Play Sample'; 
+    }
+
+    // Provide keyboard shortcuts: arrow navigation through cards
+    let focusedIndex = 0;
+    document.addEventListener('keydown', (e)=>{
+      if (modal.classList.contains('open')) return; // Ignore if modal is open
+
+      const items = Array.from(document.querySelectorAll('.card'));
+      if(!items.length) return;
+
+      const currentFocused = document.activeElement;
+      let currentIndex = items.findIndex(item => item === currentFocused);
+      
+      if (currentIndex === -1 && items.length > 0) currentIndex = focusedIndex;
+
+      let newIndex = currentIndex;
+
+      if(e.key === 'ArrowDown'){ 
+        newIndex = Math.min(items.length-1, currentIndex + Math.floor(grid.clientWidth / items[0].offsetWidth) || 1); 
+        e.preventDefault(); 
+      }
+      if(e.key === 'ArrowUp'){ 
+        newIndex = Math.max(0, currentIndex - (Math.floor(grid.clientWidth / items[0].offsetWidth) || 1)); 
+        e.preventDefault(); 
+      }
+      if(e.key === 'ArrowRight'){ 
+        newIndex = Math.min(items.length-1, currentIndex + 1); 
+        e.preventDefault(); 
+      }
+      if(e.key === 'ArrowLeft'){ 
+        newIndex = Math.max(0, currentIndex - 1); 
+        e.preventDefault(); 
+      }
+      
+      if (newIndex !== currentIndex) {
+        focusedIndex = newIndex;
+        items[focusedIndex].focus(); 
+        items[focusedIndex].scrollIntoView({behavior:'smooth',block:'center'}); 
+      }
+    });
+
+    // make sure images have fallback if not found
+    window.addEventListener('error', (ev)=>{
+      if(ev.target.tagName === 'IMG'){
+        // Using a public placeholder URL as a safer fallback
+        ev.target.src = 'https://via.placeholder.com/320x150?text=Image+Not+Found';
+      }
+    }, true);
+
+    // accessibility: announce number of results
+    const resultsAnnounce = document.createElement('div');
+    resultsAnnounce.setAttribute('aria-live','polite');
+    resultsAnnounce.style.position='absolute'; resultsAnnounce.style.left='-9999px';
+    document.body.appendChild(resultsAnnounce);
+    
+    function announceCount(){
+      const count = grid.querySelectorAll('.card').length;
+      resultsAnnounce.textContent = `${count} results displayed.`;
+    }
+
+    // init focus first card after load
+    window.addEventListener('load', ()=>{ 
+        setTimeout(()=>{ 
+            const it = document.querySelector('.card'); 
+            if(it) it.focus(); 
+        }, 300);
+    });
+  </script>
+</body>
+</html>

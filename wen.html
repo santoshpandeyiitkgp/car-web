@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Car infoHub</title>
+    <link rel="icon" href="icon.png" type="image/png">
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --primary:#ff4d4d;
+  --bg:#0b0b0b;
+  --card:#141414;
+  --glass:rgba(255,255,255,0.08);
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Inter',sans-serif;
+}
+
+body{
+  background:var(--bg);
+  color:#fff;
+}
+
+/* ===== NAV ===== */
+nav{
+  position:sticky;
+  top:0;
+  z-index:1000;
+  padding:1rem 5%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  background:rgba(0,0,0,.75);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+
+.logo{
+  font-weight:900;
+  letter-spacing:1px;
+  font-size:1.5rem;
+  color:var(--primary);
+}
+
+/* ===== HERO ===== */
+.hero{
+  height:55vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+  background:radial-gradient(circle at top,#1a1a1a,#000);
+}
+
+.hero h1{
+  font-size:clamp(2.2rem,5vw,4rem);
+  font-weight:900;
+}
+
+.hero p{
+  margin-top:1rem;
+  max-width:600px;
+  opacity:.75;
+}
+
+/* ===== FILTERS ===== */
+.filter-container{
+  padding:2.5rem 1rem;
+  text-align:center;
+}
+
+.filter-btn{
+  padding:12px 30px;
+  margin:6px;
+  border-radius:30px;
+  background:transparent;
+  border:1px solid rgba(255,255,255,.15);
+  color:#fff;
+  cursor:pointer;
+  font-weight:600;
+  transition:.3s;
+}
+
+.filter-btn:hover{
+  background:var(--glass);
+}
+
+.filter-btn.active{
+  background:var(--primary);
+  border-color:var(--primary);
+}
+
+/* ===== GRID ===== */
+.car-grid{
+  max-width:1300px;
+  margin:auto;
+  padding:0 5% 5rem;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:28px;
+}
+
+/* ===== CARD ===== */
+.car-card{
+  background:linear-gradient(180deg,#171717,#0e0e0e);
+  border-radius:18px;
+  padding:2rem;
+  box-shadow:0 30px 60px rgba(0,0,0,.6);
+  transition:.35s;
+  position:relative;
+  overflow:hidden;
+}
+
+.car-card::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(120deg,transparent,rgba(255,255,255,.06),transparent);
+  opacity:0;
+  transition:.4s;
+}
+
+.car-card:hover::before{
+  opacity:1;
+}
+
+.car-card:hover{
+  transform:translateY(-10px) scale(1.02);
+}
+
+.category{
+  font-size:.75rem;
+  letter-spacing:1px;
+  opacity:.6;
+  text-transform:uppercase;
+}
+
+.car-name{
+  font-size:1.4rem;
+  font-weight:800;
+  margin:.6rem 0;
+}
+
+.car-type{
+  opacity:.75;
+  font-size:.9rem;
+}
+
+.price{
+  margin-top:1rem;
+  font-size:1.2rem;
+  font-weight:700;
+  color:#2ecc71;
+}
+
+/* ===== FOOTER ===== */
+footer{
+  background:#050505;
+  text-align:center;
+  padding:2rem;
+  opacity:.5;
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+  <div class="logo">CARORA INDIA</div>
+  <span>Best Sellers • 2025</span>
+</nav>
+
+<header class="hero">
+  <h1>Cars, No Distractions.</h1>
+  <p>Specs, style, and status — clean cards, zero images.</p>
+</header>
+
+<div class="filter-container">
+  <button class="filter-btn active" data-filter="all">All</button>
+  <button class="filter-btn" data-filter="Indian">Indian</button>
+  <button class="filter-btn" data-filter="SUV">SUV</button>
+  <button class="filter-btn" data-filter="Luxury">Luxury</button>
+  <button class="filter-btn" data-filter="Electric">Electric</button>
+</div>
+
+<section class="car-grid" id="carGrid"></section>
+
+<footer>
+  © 2025 Carora Motors • Minimal hits different ✨
+</footer>
+
+<script>
+const cars = [
+ {name:"Tata Nexon",category:"Indian",type:"SUV",price:"₹8.00 – 15.50 Lakh"},
+ {name:"Mahindra Thar",category:"Indian",type:"SUV",price:"₹11.35 – 17.60 Lakh"},
+ {name:"Mahindra XUV700",category:"Indian",type:"SUV",price:"₹14.00 – 26.99 Lakh"},
+ {name:"BMW 3 Series",category:"Luxury",type:"Sedan",price:"₹60.60 – 71.50 Lakh"},
+ {name:"Mercedes C-Class",category:"Luxury",type:"Sedan",price:"₹60 – 66 Lakh"},
+ {name:"Lamborghini Urus",category:"Luxury",type:"SUV",price:"₹4.18 Cr+"},
+ {name:"Tesla Model 3",category:"Electric",type:"Sedan",price:"₹70 – 90 Lakh"},
+ {name:"Tata Tiago EV",category:"Electric",type:"Hatchback",price:"₹7.99 – 11.89 Lakh"}
+];
+
+const grid = document.getElementById("carGrid");
+const buttons = document.querySelectorAll(".filter-btn");
+
+function render(list){
+  grid.innerHTML="";
+  list.forEach(c=>{
+    grid.innerHTML+=`
+      <div class="car-card">
+        <div class="category">${c.category}</div>
+        <div class="car-name">${c.name}</div>
+        <div class="car-type">${c.type}</div>
+        <div class="price">${c.price}</div>
+      </div>
+    `;
+  });
+}
+
+buttons.forEach(btn=>{
+  btn.onclick=()=>{
+    buttons.forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    const f=btn.dataset.filter;
+    render(f==="all"?cars:cars.filter(c=>c.category===f||c.type===f));
+  };
+});
+
+render(cars);
+</script>
+
+</body>
+</html>
+
